@@ -52,6 +52,38 @@ The game is structured as a single class `DreamRoomsGame` that manages:
 - Door traversal and room transitions
 - Event handling (room entry events)
 
+### Performance Optimizations
+
+The game is heavily optimized for smooth performance, preparing for future asset additions:
+
+#### Draw Call Reduction (CPU Optimization)
+- **Shared Materials**: All rooms reuse the same material instances, drastically reducing draw calls
+- **Shared Geometries**: Floor, ceiling, wall, and door frame geometries are created once and reused across all rooms
+- **Material Reuse**: Same color materials are shared across multiple meshes
+
+#### GPU Optimizations
+- **MeshLambertMaterial**: Uses simpler Lambert shading instead of Standard/PBR materials
+- **Flat Shading**: Enabled for performance with minimal visual quality loss
+- **No Antialiasing**: Disabled for better frame rates
+- **Limited Pixel Ratio**: Capped at 2x for high-DPI displays
+- **No Shadows**: Shadow mapping disabled for significant performance gain
+
+#### Lighting Optimizations
+- **Hemisphere Light**: Single efficient light replacing expensive point lights
+- **Global Lighting Only**: No per-room lights to minimize light calculations
+- **Scene Fog**: Hides distant objects and reduces rendering load
+
+#### JavaScript & Render Loop
+- **Static Matrix Updates**: `matrixAutoUpdate = false` for static objects (walls, floors, ceilings)
+- **Reusable Objects**: Vectors and objects created once, not in the render loop
+- **Efficient Collision Detection**: Simple AABB collision without expensive raycasting
+
+#### Performance Monitoring
+- **Real-time Stats Display**: Shows FPS, draw calls, triangles, and memory usage
+- Live monitoring in bottom-left corner helps identify performance regressions
+
+These optimizations ensure the game runs smoothly even with many rooms, and provides headroom for adding furniture, decorations, and other assets in the future.
+
 ### Customization
 
 The game can be easily extended by modifying the `enterNewRoom()` method to trigger custom events:

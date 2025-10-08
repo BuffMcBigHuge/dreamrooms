@@ -5,7 +5,12 @@ class DreamRoomsGame {
     constructor() {
         this.scene = new THREE.Scene();
         this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        this.renderer = new THREE.WebGLRenderer({ antialias: true });
+        this.renderer = new THREE.WebGLRenderer({ 
+            antialias: false, // Disable antialiasing for better performance
+            powerPreference: "high-performance",
+            stencil: false,
+            depth: true
+        });
         
         this.rooms = [];
         this.currentRoomIndex = 0;
@@ -25,15 +30,32 @@ class DreamRoomsGame {
         this.moveSpeed = 50.0;
         this.collisionRadius = 0.5;
         
+        // Shared materials for reuse (optimization)
+        this.sharedMaterials = {};
+        
+        // Reusable objects to avoid garbage collection
+        this.tempVector = new THREE.Vector3();
+        
+        // Performance tracking
+        this.frameCount = 0;
+        this.lastStatsUpdate = performance.now();
+        this.fps = 0;
+        
         this.init();
     }
     
     init() {
         // Setup renderer
         this.renderer.setSize(window.innerWidth, window.innerHeight);
-        this.renderer.shadowMap.enabled = true;
-        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        // Limit pixel ratio for performance on high-DPI screens
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        // Disable shadows for better performance - we'll use simpler lighting
+        this.renderer.shadowMap.enabled = false;
         document.getElementById('canvas-container').appendChild(this.renderer.domElement);
+        
+        // Add fog to hide distant objects and improve performance
+        this.scene.fog = new THREE.Fog(0x000000, 5, 25);
+        this.scene.background = new THREE.Color(0x000000);
         
         // Setup camera
         this.camera.position.set(0, this.playerHeight, 0);
@@ -70,15 +92,16 @@ class DreamRoomsGame {
     }
     
     setupLights() {
-        // Ambient light for overall illumination
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
-        this.scene.add(ambientLight);
+        // Use only ambient light for best performance
+        // Single hemisphere light provides more interesting lighting than pure ambient
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 1.0);
+        hemiLight.position.set(0, 20, 0);
+        this.scene.add(hemiLight);
         
-        // Point light to follow player
-        this.playerLight = new THREE.PointLight(0xffffff, 0.8, 20);
-        this.playerLight.position.set(0, this.playerHeight, 0);
-        this.playerLight.castShadow = true;
-        this.scene.add(this.playerLight);
+        // Optional: Single directional light for subtle definition
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.3);
+        dirLight.position.set(5, 10, 7.5);
+        this.scene.add(dirLight);
     }
     
     createRoom(offsetX, offsetY, offsetZ) {
@@ -102,52 +125,73 @@ class DreamRoomsGame {
         const floorColor = new THREE.Color().setHSL(roomHue, 0.4, 0.3);
         const ceilingColor = new THREE.Color().setHSL(roomHue, 0.2, 0.2);
         
-        // Floor
-        const floorGeometry = new THREE.PlaneGeometry(roomSize, roomSize);
-        const floorMaterial = new THREE.MeshStandardMaterial({ 
-            color: floorColor,
-            roughness: 0.8,
-            metalness: 0.2
+        // Get or create shared materials - MAJOR OPTIMIZATION
+        const floorMaterial = this.getSharedMaterial('floor_' + floorColor.getHexString(), () => {
+            return new THREE.MeshLambertMaterial({ 
+                color: floorColor,
+                flatShading: true
+            });
         });
-        const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+        
+        const ceilingMaterial = this.getSharedMaterial('ceiling_' + ceilingColor.getHexString(), () => {
+            return new THREE.MeshLambertMaterial({ 
+                color: ceilingColor,
+                flatShading: true
+            });
+        });
+        
+        const wallMaterial = this.getSharedMaterial('wall_' + wallColor.getHexString(), () => {
+            return new THREE.MeshLambertMaterial({ 
+                color: wallColor,
+                flatShading: true
+            });
+        });
+        
+        // Shared geometries - MAJOR OPTIMIZATION
+        if (!this.sharedGeometries) {
+            this.sharedGeometries = {
+                floor: new THREE.PlaneGeometry(roomSize, roomSize),
+                ceiling: new THREE.PlaneGeometry(roomSize, roomSize)
+            };
+        }
+        
+        // Floor
+        const floor = new THREE.Mesh(this.sharedGeometries.floor, floorMaterial);
         floor.rotation.x = -Math.PI / 2;
         floor.position.set(offsetX, offsetY, offsetZ);
-        floor.receiveShadow = true;
+        floor.matrixAutoUpdate = false; // Static object optimization
+        floor.updateMatrix();
         this.scene.add(floor);
         room.meshes.push(floor);
         
         // Ceiling
-        const ceilingGeometry = new THREE.PlaneGeometry(roomSize, roomSize);
-        const ceilingMaterial = new THREE.MeshStandardMaterial({ 
-            color: ceilingColor,
-            side: THREE.DoubleSide 
-        });
-        const ceiling = new THREE.Mesh(ceilingGeometry, ceilingMaterial);
+        const ceiling = new THREE.Mesh(this.sharedGeometries.ceiling, ceilingMaterial);
         ceiling.rotation.x = Math.PI / 2;
         ceiling.position.set(offsetX, offsetY + 4, offsetZ);
-        ceiling.receiveShadow = true;
+        ceiling.matrixAutoUpdate = false; // Static object optimization
+        ceiling.updateMatrix();
         this.scene.add(ceiling);
         room.meshes.push(ceiling);
         
-        // Walls with door
-        this.createWall(room, offsetX, offsetY + 2, offsetZ - roomSize/2, roomSize, 4, wallThickness, wallColor, 'north', doorWidth, doorHeight);
-        this.createWall(room, offsetX, offsetY + 2, offsetZ + roomSize/2, roomSize, 4, wallThickness, wallColor, 'south');
-        this.createWall(room, offsetX - roomSize/2, offsetY + 2, offsetZ, wallThickness, 4, roomSize, wallColor, 'west');
-        this.createWall(room, offsetX + roomSize/2, offsetY + 2, offsetZ, wallThickness, 4, roomSize, wallColor, 'east');
-        
-        // Add some ceiling lights
-        this.addRoomLights(room, offsetX, offsetY, offsetZ);
+        // Walls with door - pass shared material
+        this.createWall(room, offsetX, offsetY + 2, offsetZ - roomSize/2, roomSize, 4, wallThickness, wallMaterial, 'north', doorWidth, doorHeight);
+        this.createWall(room, offsetX, offsetY + 2, offsetZ + roomSize/2, roomSize, 4, wallThickness, wallMaterial, 'south');
+        this.createWall(room, offsetX - roomSize/2, offsetY + 2, offsetZ, wallThickness, 4, roomSize, wallMaterial, 'west');
+        this.createWall(room, offsetX + roomSize/2, offsetY + 2, offsetZ, wallThickness, 4, roomSize, wallMaterial, 'east');
         
         this.rooms.push(room);
         return room;
     }
     
-    createWall(room, x, y, z, width, height, depth, color, side, doorWidth = 0, doorHeight = 0) {
-        const wallMaterial = new THREE.MeshStandardMaterial({ 
-            color: color,
-            roughness: 0.9,
-            metalness: 0.1
-        });
+    getSharedMaterial(key, createFn) {
+        if (!this.sharedMaterials[key]) {
+            this.sharedMaterials[key] = createFn();
+        }
+        return this.sharedMaterials[key];
+    }
+    
+    createWall(room, x, y, z, width, height, depth, material, side, doorWidth = 0, doorHeight = 0) {
+        // material is now passed in (shared material)
         
         if (doorWidth > 0 && doorHeight > 0) {
             // Wall with door - create two parts
@@ -155,57 +199,75 @@ class DreamRoomsGame {
             const rightWidth = leftWidth;
             const topHeight = height - doorHeight;
             
+            // Shared geometries for door walls
+            if (!this.sharedGeometries.doorWalls) {
+                this.sharedGeometries.doorWalls = {
+                    left: new THREE.BoxGeometry(leftWidth, height, depth),
+                    right: new THREE.BoxGeometry(rightWidth, height, depth),
+                    top: new THREE.BoxGeometry(doorWidth, topHeight, depth)
+                };
+            }
+            
             // Left wall piece
-            const leftGeometry = new THREE.BoxGeometry(leftWidth, height, depth);
-            const leftWall = new THREE.Mesh(leftGeometry, wallMaterial);
+            const leftWall = new THREE.Mesh(this.sharedGeometries.doorWalls.left, material);
             leftWall.position.set(x - doorWidth/2 - leftWidth/2, y, z);
-            leftWall.castShadow = true;
-            leftWall.receiveShadow = true;
+            leftWall.matrixAutoUpdate = false;
+            leftWall.updateMatrix();
             this.scene.add(leftWall);
             room.meshes.push(leftWall);
             
             // Right wall piece
-            const rightGeometry = new THREE.BoxGeometry(rightWidth, height, depth);
-            const rightWall = new THREE.Mesh(rightGeometry, wallMaterial);
+            const rightWall = new THREE.Mesh(this.sharedGeometries.doorWalls.right, material);
             rightWall.position.set(x + doorWidth/2 + rightWidth/2, y, z);
-            rightWall.castShadow = true;
-            rightWall.receiveShadow = true;
+            rightWall.matrixAutoUpdate = false;
+            rightWall.updateMatrix();
             this.scene.add(rightWall);
             room.meshes.push(rightWall);
             
             // Top piece above door
-            const topGeometry = new THREE.BoxGeometry(doorWidth, topHeight, depth);
-            const topWall = new THREE.Mesh(topGeometry, wallMaterial);
+            const topWall = new THREE.Mesh(this.sharedGeometries.doorWalls.top, material);
             topWall.position.set(x, y + doorHeight/2 + topHeight/2, z);
-            topWall.castShadow = true;
-            topWall.receiveShadow = true;
+            topWall.matrixAutoUpdate = false;
+            topWall.updateMatrix();
             this.scene.add(topWall);
             room.meshes.push(topWall);
             
-            // Door frame
-            const doorFrameMaterial = new THREE.MeshStandardMaterial({ 
-                color: 0x8B4513,
-                roughness: 0.7,
-                metalness: 0.3
+            // Door frame - use shared material
+            const doorFrameMaterial = this.getSharedMaterial('doorFrame', () => {
+                return new THREE.MeshLambertMaterial({ 
+                    color: 0x8B4513,
+                    flatShading: true
+                });
             });
             const frameThickness = 0.15;
             
-            // Door frame geometry
-            const frameLeftGeometry = new THREE.BoxGeometry(frameThickness, doorHeight, depth * 2);
-            const frameLeft = new THREE.Mesh(frameLeftGeometry, doorFrameMaterial);
+            // Shared door frame geometries
+            if (!this.sharedGeometries.doorFrame) {
+                this.sharedGeometries.doorFrame = {
+                    side: new THREE.BoxGeometry(frameThickness, doorHeight, depth * 2),
+                    top: new THREE.BoxGeometry(doorWidth, frameThickness, depth * 2)
+                };
+            }
+            
+            // Door frame pieces
+            const frameLeft = new THREE.Mesh(this.sharedGeometries.doorFrame.side, doorFrameMaterial);
             frameLeft.position.set(x - doorWidth/2, y - height/2 + doorHeight/2, z);
+            frameLeft.matrixAutoUpdate = false;
+            frameLeft.updateMatrix();
             this.scene.add(frameLeft);
             room.meshes.push(frameLeft);
             
-            const frameRightGeometry = new THREE.BoxGeometry(frameThickness, doorHeight, depth * 2);
-            const frameRight = new THREE.Mesh(frameRightGeometry, doorFrameMaterial);
+            const frameRight = new THREE.Mesh(this.sharedGeometries.doorFrame.side, doorFrameMaterial);
             frameRight.position.set(x + doorWidth/2, y - height/2 + doorHeight/2, z);
+            frameRight.matrixAutoUpdate = false;
+            frameRight.updateMatrix();
             this.scene.add(frameRight);
             room.meshes.push(frameRight);
             
-            const frameTopGeometry = new THREE.BoxGeometry(doorWidth, frameThickness, depth * 2);
-            const frameTop = new THREE.Mesh(frameTopGeometry, doorFrameMaterial);
+            const frameTop = new THREE.Mesh(this.sharedGeometries.doorFrame.top, doorFrameMaterial);
             frameTop.position.set(x, y - height/2 + doorHeight, z);
+            frameTop.matrixAutoUpdate = false;
+            frameTop.updateMatrix();
             this.scene.add(frameTop);
             room.meshes.push(frameTop);
             
@@ -219,31 +281,22 @@ class DreamRoomsGame {
                 height: doorHeight
             });
         } else {
-            // Regular wall without door
-            const wallGeometry = new THREE.BoxGeometry(width, height, depth);
-            const wall = new THREE.Mesh(wallGeometry, wallMaterial);
+            // Regular wall without door - use shared geometry
+            const geometryKey = `wall_${width}_${height}_${depth}`;
+            if (!this.sharedGeometries[geometryKey]) {
+                this.sharedGeometries[geometryKey] = new THREE.BoxGeometry(width, height, depth);
+            }
+            
+            const wall = new THREE.Mesh(this.sharedGeometries[geometryKey], material);
             wall.position.set(x, y, z);
-            wall.castShadow = true;
-            wall.receiveShadow = true;
+            wall.matrixAutoUpdate = false;
+            wall.updateMatrix();
             this.scene.add(wall);
             room.meshes.push(wall);
         }
     }
     
-    addRoomLights(room, offsetX, offsetY, offsetZ) {
-        // Add a couple of point lights to the ceiling
-        const light1 = new THREE.PointLight(0xffffee, 0.6, 15);
-        light1.position.set(offsetX - 2, offsetY + 3.5, offsetZ - 2);
-        light1.castShadow = true;
-        this.scene.add(light1);
-        room.meshes.push(light1);
-        
-        const light2 = new THREE.PointLight(0xffffee, 0.6, 15);
-        light2.position.set(offsetX + 2, offsetY + 3.5, offsetZ + 2);
-        light2.castShadow = true;
-        this.scene.add(light2);
-        room.meshes.push(light2);
-    }
+    // Removed per-room lights for performance - using global lighting only
     
     setupEventListeners() {
         const onKeyDown = (event) => {
@@ -412,6 +465,31 @@ class DreamRoomsGame {
         }
     }
     
+    updateStats() {
+        this.frameCount++;
+        const now = performance.now();
+        const elapsed = now - this.lastStatsUpdate;
+        
+        if (elapsed >= 1000) {
+            this.fps = Math.round((this.frameCount * 1000) / elapsed);
+            this.frameCount = 0;
+            this.lastStatsUpdate = now;
+            
+            // Update stats display
+            const statsDiv = document.getElementById('stats');
+            if (statsDiv) {
+                const info = this.renderer.info;
+                statsDiv.innerHTML = `
+                    FPS: ${this.fps}<br>
+                    Draw Calls: ${info.render.calls}<br>
+                    Triangles: ${info.render.triangles}<br>
+                    Geometries: ${info.memory.geometries}<br>
+                    Textures: ${info.memory.textures}
+                `;
+            }
+        }
+    }
+    
     animate() {
         requestAnimationFrame(() => this.animate());
         
@@ -440,15 +518,13 @@ class DreamRoomsGame {
             // Keep player at constant height
             this.controls.getObject().position.y = this.playerHeight;
             
-            // Update player light position
-            this.playerLight.position.copy(this.controls.getObject().position);
-            
             // Check collisions
             this.checkWallCollisions();
             this.checkDoorCollision();
         }
         
         this.prevTime = time;
+        this.updateStats();
         this.renderer.render(this.scene, this.camera);
     }
 }
