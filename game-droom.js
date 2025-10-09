@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { FurnitureFactory } from './furniture/furniture.js';
 
 class DreamRoomsDroomGame {
     constructor() {
@@ -16,6 +17,11 @@ class DreamRoomsDroomGame {
         this.currentRoomIndex = 0;
         this.roomsVisited = 1;
         this.spzData = null;
+        
+        // Room transition cooldown to prevent continuous triggering
+        this.transitionCooldown = false;
+        this.lastTransitionTime = 0;
+        this.transitionCooldownDuration = 1000; // 1 second cooldown
         
         // Movement
         this.moveForward = false;
@@ -40,6 +46,9 @@ class DreamRoomsDroomGame {
         // Asset geometries cache
         this.assetGeometries = null;
         
+        // Furniture factory
+        this.furnitureFactory = null;
+        
         // Performance tracking
         this.frameCount = 0;
         this.lastStatsUpdate = performance.now();
@@ -54,6 +63,16 @@ class DreamRoomsDroomGame {
         this.originalCanvas = null;
         this.originalCtx = null;
         this.aiOutputVisible = false;
+        
+        // Game timer
+        this.timeRemaining = 60;
+        this.timerActive = false;
+        this.lastTimerUpdate = 0;
+        this.gameOver = false;
+        
+        // Available droom files (loaded dynamically)
+        this.availableDrooms = [];
+        this.currentDroomPath = null;
         
         this.init();
     }
@@ -97,7 +116,7 @@ class DreamRoomsDroomGame {
         
         // Event listeners
         this.setupEventListeners();
-        this.setupFileLoader();
+        this.setupRestartButton();
         
         // Setup Daydream API controls
         this.setupDaydreamControls();
@@ -105,11 +124,17 @@ class DreamRoomsDroomGame {
         // Setup original canvas for display
         this.setupOriginalCanvas();
         
-        // Start animation loop
-        this.animate();
-        
-        // Hide loading screen initially
-        document.getElementById('loading-screen').classList.add('hidden');
+        // Load droom manifest first, then start the game
+        this.loadDroomManifest().then(() => {
+            // Start animation loop
+            this.animate();
+
+            // Auto-load a random droom
+            this.loadRandomDroom();
+        }).catch(error => {
+            console.error('Failed to load droom manifest:', error);
+            this.showToast('Error loading droom files!');
+        });
     }
     
     setupLights() {
@@ -122,125 +147,81 @@ class DreamRoomsDroomGame {
         this.scene.add(dirLight);
     }
     
-    setupFileLoader() {
-        const fileInput = document.getElementById('spz-file');
-        const loadDefaultBtn = document.getElementById('load-default');
-        
-        fileInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) {
-                this.loadSPZFile(file);
+    async loadDroomManifest() {
+        try {
+            const response = await fetch('drooms/manifest.json');
+            if (!response.ok) {
+                throw new Error(`Failed to load manifest: ${response.status}`);
             }
-        });
-        
-        loadDefaultBtn.addEventListener('click', () => {
-            this.loadDefaultEnvironment();
-        });
+            const manifest = await response.json();
+            this.availableDrooms = manifest.drooms || [];
+            console.log('Loaded droom manifest with', this.availableDrooms.length, 'drooms:', this.availableDrooms);
+        } catch (error) {
+            console.error('Error loading droom manifest:', error);
+            // Fallback to hardcoded list if manifest fails to load
+            this.availableDrooms = [
+                'drooms/test-simple.droom',
+                'drooms/old/autumn-mansion.droom',
+                'drooms/old/cosmic-chambers.droom'
+            ];
+            console.warn('Using fallback droom list:', this.availableDrooms);
+        }
     }
-    
-    async loadSPZFile(file) {
+
+    async loadRandomDroom() {
+        if (this.availableDrooms.length === 0) {
+            console.error('No droom files available');
+            this.showToast('No droom files available!');
+            return;
+        }
+
+        // Pick a random droom from the list
+        const randomIndex = Math.floor(Math.random() * this.availableDrooms.length);
+        const droomPath = this.availableDrooms[randomIndex];
+
         document.getElementById('loading-screen').classList.remove('hidden');
-        document.querySelector('.loading-text').textContent = 'Loading SPZ File...';
-        document.querySelector('.loading-info').textContent = file.name;
-        
+        document.querySelector('.loading-text').textContent = 'Loading Dream Environment...';
+        document.querySelector('.loading-info').textContent = 'Generating reality...';
+
         try {
-            const text = await file.text();
-            const data = JSON.parse(text);
+            const response = await fetch(droomPath);
+            if (!response.ok) {
+                throw new Error(`Failed to load droom: ${response.status}`);
+            }
+            const data = await response.json();
+            this.currentDroomPath = droomPath;
             await this.loadEnvironment(data);
-            this.showToast(`Loaded: ${data.name || 'Unknown Environment'}`);
+            this.showToast(`Entered: ${data.name || 'Unknown Droom'}`);
+            this.startTimer();
         } catch (error) {
-            console.error('Error loading SPZ file:', error);
-            this.showToast('Error loading SPZ file!');
-            alert('Error loading SPZ file: ' + error.message);
+            console.error('Error loading droom:', error);
+            this.showToast('Error loading droom!');
+            alert('Error loading droom: ' + error.message);
         } finally {
             document.getElementById('loading-screen').classList.add('hidden');
         }
     }
     
-    async loadDefaultEnvironment() {
-        document.getElementById('loading-screen').classList.remove('hidden');
-        document.querySelector('.loading-text').textContent = 'Loading Default Environment...';
+    setupRestartButton() {
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            this.restartGame();
+        });
+    }
+    
+    restartGame() {
+        // Hide game over screen
+        document.getElementById('game-over-screen').style.display = 'none';
         
-        // Create a default environment structure
-        const defaultEnv = {
-            name: "Default Dream Environment",
-            author: "DreamRooms",
-            version: "1.0",
-            rooms: [
-                {
-                    id: 0,
-                    name: "Entry Hall",
-                    position: { x: 0, y: 0, z: 0 },
-                    size: 10,
-                    colors: {
-                        walls: "#8B7355",
-                        floor: "#654321",
-                        ceiling: "#3D2817"
-                    },
-                    doors: [
-                        { side: "north", width: 2, height: 3 }
-                    ],
-                    furniture: [
-                        { type: "couch", position: { x: 0, y: 0, z: 3.5 }, rotation: 3.14159 },
-                        { type: "table", position: { x: -3, y: 0, z: 3 }, variant: 0 },
-                        { type: "planter", position: { x: -3, y: 0.8, z: 3 }, variant: 1 },
-                        { type: "boxPile", position: { x: 3, y: 0, z: 3 } }
-                    ]
-                },
-                {
-                    id: 1,
-                    name: "Garden Room",
-                    position: { x: 0, y: 0, z: -10 },
-                    size: 10,
-                    colors: {
-                        walls: "#556B2F",
-                        floor: "#3D5229",
-                        ceiling: "#2F4F2F"
-                    },
-                    doors: [
-                        { side: "south", width: 2, height: 3 },
-                        { side: "east", width: 2, height: 3 }
-                    ],
-                    furniture: [
-                        { type: "planter", position: { x: -3, y: 0, z: -3 }, variant: 2 },
-                        { type: "planter", position: { x: 3, y: 0, z: -3 }, variant: 1 },
-                        { type: "planter", position: { x: -3, y: 0, z: 3 }, variant: 0 },
-                        { type: "planter", position: { x: 3, y: 0, z: 3 }, variant: 2 },
-                        { type: "table", position: { x: 0, y: 0, z: 0 }, variant: 2 }
-                    ]
-                },
-                {
-                    id: 2,
-                    name: "Storage Room",
-                    position: { x: 10, y: 0, z: -10 },
-                    size: 10,
-                    colors: {
-                        walls: "#8B4513",
-                        floor: "#654321",
-                        ceiling: "#4A2511"
-                    },
-                    doors: [
-                        { side: "west", width: 2, height: 3 }
-                    ],
-                    furniture: [
-                        { type: "boxPile", position: { x: -3, y: 0, z: -3 } },
-                        { type: "boxPile", position: { x: 3, y: 0, z: -3 } },
-                        { type: "boxPile", position: { x: -3, y: 0, z: 3 } },
-                        { type: "table", position: { x: 2, y: 0, z: 0 }, variant: 1 }
-                    ]
-                }
-            ]
-        };
+        // Reset vignette
+        document.getElementById('vignette-overlay').style.opacity = '0';
         
-        try {
-            await this.loadEnvironment(defaultEnv);
-            this.showToast('Default Environment Loaded');
-        } catch (error) {
-            console.error('Error loading default environment:', error);
-            this.showToast('Error loading environment!');
-        } finally {
-            document.getElementById('loading-screen').classList.add('hidden');
-        }
+        // Reset game state
+        this.gameOver = false;
+        this.timeRemaining = 60;
+        this.timerActive = false;
+        
+        // Load a new random droom
+        this.loadRandomDroom();
     }
     
     async loadEnvironment(spzData) {
@@ -301,8 +282,15 @@ class DreamRoomsDroomGame {
     
     createRoomFromSPZ(roomData) {
         const roomSize = roomData.size || 10;
-        const wallThickness = 0.2;
+        const wallThickness = 0.3; // Increased for better visibility and doorframe alignment
         const position = roomData.position || { x: 0, y: 0, z: 0 };
+        
+        // Spacing calculation:
+        // - Inner room size: roomSize
+        // - Wall thickness on each side: wallThickness * 2
+        // - Gap between adjacent rooms: wallThickness (allows doorframe to bridge)
+        // Total spacing = roomSize + wallThickness * 3
+        const roomSpacing = roomSize + wallThickness * 3;
         
         const room = {
             id: roomData.id,
@@ -311,6 +299,8 @@ class DreamRoomsDroomGame {
             offsetY: position.y,
             offsetZ: position.z,
             size: roomSize,
+            wallThickness: wallThickness,
+            spacing: roomSpacing,
             meshes: [],
             doors: []
         };
@@ -381,7 +371,8 @@ class DreamRoomsDroomGame {
             roomSize, 4, wallThickness, wallMaterial, 'north',
             northDoor ? northDoor.width : 0,
             northDoor ? northDoor.height : 0,
-            noiseIntensity * 0.8, noiseFrequency
+            noiseIntensity * 0.8, noiseFrequency,
+            northDoor ? northDoor.exit : false
         );
         
         // South wall
@@ -391,7 +382,8 @@ class DreamRoomsDroomGame {
             roomSize, 4, wallThickness, wallMaterial, 'south',
             southDoor ? southDoor.width : 0,
             southDoor ? southDoor.height : 0,
-            noiseIntensity * 0.8, noiseFrequency
+            noiseIntensity * 0.8, noiseFrequency,
+            southDoor ? southDoor.exit : false
         );
         
         // West wall
@@ -401,7 +393,8 @@ class DreamRoomsDroomGame {
             wallThickness, 4, roomSize, wallMaterial, 'west',
             westDoor ? westDoor.width : 0,
             westDoor ? westDoor.height : 0,
-            noiseIntensity * 0.8, noiseFrequency
+            noiseIntensity * 0.8, noiseFrequency,
+            westDoor ? westDoor.exit : false
         );
         
         // East wall
@@ -411,7 +404,8 @@ class DreamRoomsDroomGame {
             wallThickness, 4, roomSize, wallMaterial, 'east',
             eastDoor ? eastDoor.width : 0,
             eastDoor ? eastDoor.height : 0,
-            noiseIntensity * 0.8, noiseFrequency
+            noiseIntensity * 0.8, noiseFrequency,
+            eastDoor ? eastDoor.exit : false
         );
         
         // Add furniture from SPZ data
@@ -426,35 +420,8 @@ class DreamRoomsDroomGame {
     }
     
     createFurnitureFromSPZ(room, furniture, roomPosition) {
-        const type = furniture.type;
-        const pos = furniture.position || { x: 0, y: 0, z: 0 };
-        const rotation = furniture.rotation || 0;
-        const variant = furniture.variant || 0;
-        
-        // Calculate absolute position
-        const x = roomPosition.x + pos.x;
-        const y = roomPosition.y + pos.y;
-        const z = roomPosition.z + pos.z;
-        
-        switch (type) {
-            case 'couch':
-                this.createCouch(room, x, y, z, rotation);
-                break;
-            case 'table':
-                this.createTable(room, x, y, z, variant);
-                break;
-            case 'planter':
-                this.createPlanter(room, x, y, z, variant);
-                break;
-            case 'boxPile':
-                this.createBoxPile(room, x, y, z);
-                break;
-            case 'pictureFrame':
-                this.createPictureFrame(room, x, y, z, rotation, variant);
-                break;
-            default:
-                console.warn('Unknown furniture type:', type);
-        }
+        // Delegate to furniture factory
+        this.furnitureFactory.createFurnitureFromSPZ(room, furniture, roomPosition);
     }
     
     getSharedMaterial(key, createFn) {
@@ -491,390 +458,156 @@ class DreamRoomsDroomGame {
     initializeAssetGeometries() {
         if (this.assetGeometries) return;
         
-        this.assetGeometries = {
-            // Couch components
-            couchBase: new THREE.BoxGeometry(3, 0.6, 1.2),
-            couchBack: new THREE.BoxGeometry(3, 0.9, 0.2),
-            couchArmrest: new THREE.BoxGeometry(0.25, 0.75, 1.2),
-            couchCushion: new THREE.BoxGeometry(1.35, 0.3, 1.0),
-            
-            // Planter variants
-            planterPotSmall: new THREE.CylinderGeometry(0.25, 0.2, 0.4, 6),
-            planterPotMedium: new THREE.CylinderGeometry(0.35, 0.25, 0.5, 6),
-            planterPotLarge: new THREE.CylinderGeometry(0.45, 0.35, 0.6, 6),
-            planterPlantSmall: new THREE.ConeGeometry(0.3, 0.5, 6),
-            planterPlantMedium: new THREE.ConeGeometry(0.4, 0.6, 6),
-            planterPlantLarge: new THREE.ConeGeometry(0.5, 0.7, 6),
-            
-            // Boxes
-            boxSmall: new THREE.BoxGeometry(0.45, 0.45, 0.45),
-            boxMedium: new THREE.BoxGeometry(0.6, 0.55, 0.6),
-            boxLarge: new THREE.BoxGeometry(0.75, 0.6, 0.75),
-            
-            // Table variants
-            tableTopSmall: new THREE.BoxGeometry(1.5, 0.1, 1.0),
-            tableTopMedium: new THREE.BoxGeometry(1.8, 0.12, 1.2),
-            tableTopLarge: new THREE.BoxGeometry(2.1, 0.12, 1.5),
-            tableLeg: new THREE.BoxGeometry(0.08, 0.7, 0.08),
-            
-            // Picture frame variants
-            frameOuterSmall: new THREE.BoxGeometry(0.8, 1.0, 0.08),
-            frameInnerSmall: new THREE.PlaneGeometry(0.65, 0.85),
-            frameOuterMedium: new THREE.BoxGeometry(1.0, 1.3, 0.08),
-            frameInnerMedium: new THREE.PlaneGeometry(0.85, 1.15),
-            frameOuterLarge: new THREE.BoxGeometry(1.3, 1.6, 0.08),
-            frameInnerLarge: new THREE.PlaneGeometry(1.15, 1.45)
-        };
+        // Initialize geometries using FurnitureFactory
+        this.assetGeometries = FurnitureFactory.initializeAssetGeometries();
+        
+        // Create furniture factory instance
+        this.furnitureFactory = new FurnitureFactory(
+            this.scene,
+            this.sharedMaterials,
+            this.assetGeometries
+        );
     }
     
-    createCouch(room, x, y, z, rotation) {
-        const couchMaterial = this.getSharedMaterial('couch', () => {
-            return new THREE.MeshLambertMaterial({ 
-                color: 0x8B4513,
-                flatShading: true 
-            });
-        });
-        
-        const cushionMaterial = this.getSharedMaterial('cushion', () => {
-            return new THREE.MeshLambertMaterial({ 
-                color: 0xA0522D,
-                flatShading: true 
-            });
-        });
-        
-        const group = new THREE.Group();
-        
-        const base = new THREE.Mesh(this.assetGeometries.couchBase, couchMaterial);
-        base.position.set(0, 0.3, 0);
-        group.add(base);
-        
-        const back = new THREE.Mesh(this.assetGeometries.couchBack, couchMaterial);
-        back.position.set(0, 0.75, -0.5);
-        group.add(back);
-        
-        const armLeft = new THREE.Mesh(this.assetGeometries.couchArmrest, couchMaterial);
-        armLeft.position.set(-1.375, 0.675, 0);
-        group.add(armLeft);
-        
-        const armRight = new THREE.Mesh(this.assetGeometries.couchArmrest, couchMaterial);
-        armRight.position.set(1.375, 0.675, 0);
-        group.add(armRight);
-        
-        const cushionLeft = new THREE.Mesh(this.assetGeometries.couchCushion, cushionMaterial);
-        cushionLeft.position.set(-0.75, 0.75, 0.1);
-        group.add(cushionLeft);
-        
-        const cushionRight = new THREE.Mesh(this.assetGeometries.couchCushion, cushionMaterial);
-        cushionRight.position.set(0.75, 0.75, 0.1);
-        group.add(cushionRight);
-        
-        group.position.set(x, y, z);
-        group.rotation.y = rotation;
-        
-        group.traverse((child) => {
-            if (child.isMesh) {
-                child.matrixAutoUpdate = false;
-                child.updateMatrix();
-            }
-        });
-        
-        this.scene.add(group);
-        room.meshes.push(group);
-    }
-    
-    createPlanter(room, x, y, z, variant = 1) {
-        const potMaterial = this.getSharedMaterial('pot', () => {
-            return new THREE.MeshLambertMaterial({ 
-                color: 0x8B4513,
-                flatShading: true 
-            });
-        });
-        
-        const plantMaterial = this.getSharedMaterial('plant', () => {
-            return new THREE.MeshLambertMaterial({ 
-                color: 0x228B22,
-                flatShading: true 
-            });
-        });
-        
-        let potGeometry, plantGeometry, potHeight, plantHeight;
-        if (variant === 0) {
-            potGeometry = this.assetGeometries.planterPotSmall;
-            plantGeometry = this.assetGeometries.planterPlantSmall;
-            potHeight = 0.2;
-            plantHeight = 0.55;
-        } else if (variant === 2) {
-            potGeometry = this.assetGeometries.planterPotLarge;
-            plantGeometry = this.assetGeometries.planterPlantLarge;
-            potHeight = 0.3;
-            plantHeight = 0.75;
-        } else {
-            potGeometry = this.assetGeometries.planterPotMedium;
-            plantGeometry = this.assetGeometries.planterPlantMedium;
-            potHeight = 0.25;
-            plantHeight = 0.65;
-        }
-        
-        const group = new THREE.Group();
-        
-        const pot = new THREE.Mesh(potGeometry, potMaterial);
-        pot.position.set(0, potHeight, 0);
-        group.add(pot);
-        
-        const plant1 = new THREE.Mesh(plantGeometry, plantMaterial);
-        plant1.position.set(0, plantHeight, 0);
-        group.add(plant1);
-        
-        const plant2 = new THREE.Mesh(plantGeometry, plantMaterial);
-        plant2.position.set(0.15, plantHeight + 0.1, 0.08);
-        plant2.rotation.z = 0.3;
-        group.add(plant2);
-        
-        const plant3 = new THREE.Mesh(plantGeometry, plantMaterial);
-        plant3.position.set(-0.12, plantHeight + 0.05, -0.08);
-        plant3.rotation.z = -0.2;
-        group.add(plant3);
-        
-        group.position.set(x, y, z);
-        
-        group.traverse((child) => {
-            if (child.isMesh) {
-                child.matrixAutoUpdate = false;
-                child.updateMatrix();
-            }
-        });
-        
-        this.scene.add(group);
-        room.meshes.push(group);
-    }
-    
-    createBoxPile(room, x, y, z) {
-        const boxMaterial = this.getSharedMaterial('box', () => {
-            return new THREE.MeshLambertMaterial({ 
-                color: 0xD2691E,
-                flatShading: true 
-            });
-        });
-        
-        const group = new THREE.Group();
-        
-        const box1 = new THREE.Mesh(this.assetGeometries.boxLarge, boxMaterial);
-        box1.position.set(0, 0.3, 0);
-        box1.rotation.y = 0.2;
-        group.add(box1);
-        
-        const box2 = new THREE.Mesh(this.assetGeometries.boxMedium, boxMaterial);
-        box2.position.set(0.15, 0.875, 0.08);
-        box2.rotation.y = -0.5;
-        group.add(box2);
-        
-        const box3 = new THREE.Mesh(this.assetGeometries.boxSmall, boxMaterial);
-        box3.position.set(-0.15, 1.45, -0.08);
-        box3.rotation.y = 0.8;
-        group.add(box3);
-        
-        group.position.set(x, y, z);
-        
-        group.traverse((child) => {
-            if (child.isMesh) {
-                child.matrixAutoUpdate = false;
-                child.updateMatrix();
-            }
-        });
-        
-        this.scene.add(group);
-        room.meshes.push(group);
-    }
-    
-    createTable(room, x, y, z, variant = 1) {
-        const tableMaterial = this.getSharedMaterial('table', () => {
-            return new THREE.MeshLambertMaterial({ 
-                color: 0x654321,
-                flatShading: true 
-            });
-        });
-        
-        let tableTopGeometry, legPositions;
-        if (variant === 0) {
-            tableTopGeometry = this.assetGeometries.tableTopSmall;
-            legPositions = [
-                [-0.65, 0.35, -0.45],
-                [0.65, 0.35, -0.45],
-                [-0.65, 0.35, 0.45],
-                [0.65, 0.35, 0.45]
-            ];
-        } else if (variant === 2) {
-            tableTopGeometry = this.assetGeometries.tableTopLarge;
-            legPositions = [
-                [-0.95, 0.35, -0.7],
-                [0.95, 0.35, -0.7],
-                [-0.95, 0.35, 0.7],
-                [0.95, 0.35, 0.7]
-            ];
-        } else {
-            tableTopGeometry = this.assetGeometries.tableTopMedium;
-            legPositions = [
-                [-0.8, 0.35, -0.55],
-                [0.8, 0.35, -0.55],
-                [-0.8, 0.35, 0.55],
-                [0.8, 0.35, 0.55]
-            ];
-        }
-        
-        const group = new THREE.Group();
-        
-        const top = new THREE.Mesh(tableTopGeometry, tableMaterial);
-        top.position.set(0, 0.7, 0);
-        group.add(top);
-        
-        legPositions.forEach(pos => {
-            const leg = new THREE.Mesh(this.assetGeometries.tableLeg, tableMaterial);
-            leg.position.set(...pos);
-            group.add(leg);
-        });
-        
-        group.position.set(x, y, z);
-        
-        group.traverse((child) => {
-            if (child.isMesh) {
-                child.matrixAutoUpdate = false;
-                child.updateMatrix();
-            }
-        });
-        
-        this.scene.add(group);
-        room.meshes.push(group);
-    }
-    
-    createPictureFrame(room, x, y, z, rotation, variant = 1) {
-        const frameMaterial = this.getSharedMaterial('frame', () => {
-            return new THREE.MeshLambertMaterial({ 
-                color: 0x8B7355,
-                flatShading: true 
-            });
-        });
-        
-        const pictureHue = Math.random();
-        const pictureColor = new THREE.Color().setHSL(pictureHue, 0.6, 0.5);
-        const pictureMaterial = this.getSharedMaterial('picture_' + pictureColor.getHexString(), () => {
-            return new THREE.MeshLambertMaterial({ 
-                color: pictureColor,
-                flatShading: true 
-            });
-        });
-        
-        let frameOuterGeometry, frameInnerGeometry;
-        if (variant === 0) {
-            frameOuterGeometry = this.assetGeometries.frameOuterSmall;
-            frameInnerGeometry = this.assetGeometries.frameInnerSmall;
-        } else if (variant === 2) {
-            frameOuterGeometry = this.assetGeometries.frameOuterLarge;
-            frameInnerGeometry = this.assetGeometries.frameInnerLarge;
-        } else {
-            frameOuterGeometry = this.assetGeometries.frameOuterMedium;
-            frameInnerGeometry = this.assetGeometries.frameInnerMedium;
-        }
-        
-        const group = new THREE.Group();
-        
-        const frame = new THREE.Mesh(frameOuterGeometry, frameMaterial);
-        group.add(frame);
-        
-        const picture = new THREE.Mesh(frameInnerGeometry, pictureMaterial);
-        picture.position.set(0, 0, 0.05);
-        group.add(picture);
-        
-        group.position.set(x, y, z);
-        group.rotation.y = rotation;
-        
-        group.traverse((child) => {
-            if (child.isMesh) {
-                child.matrixAutoUpdate = false;
-                child.updateMatrix();
-            }
-        });
-        
-        this.scene.add(group);
-        room.meshes.push(group);
-    }
-    
-    createWall(room, x, y, z, width, height, depth, material, side, doorWidth = 0, doorHeight = 0, noiseIntensity = 0, noiseFrequency = 1) {
+    createWall(room, x, y, z, width, height, depth, material, side, doorWidth = 0, doorHeight = 0, noiseIntensity = 0, noiseFrequency = 1, isExitDoor = false) {
         if (doorWidth > 0 && doorHeight > 0) {
-            const leftWidth = (width - doorWidth) / 2;
-            const rightWidth = leftWidth;
+            // Determine if this is a north/south wall or east/west wall
+            const isNorthSouth = (side === 'north' || side === 'south');
+            
+            // For north/south: door cuts into width dimension (horizontal)
+            // For east/west: door cuts into depth dimension (horizontal along wall)
+            const wallSpan = isNorthSouth ? width : depth;
+            const wallThick = isNorthSouth ? depth : width;
+            
+            // Calculate wall segments around the door
+            const leftSpan = (wallSpan - doorWidth) / 2;
+            const rightSpan = leftSpan;
             const topHeight = height - doorHeight;
             
-            const leftGeometry = new THREE.BoxGeometry(leftWidth, height, depth, Math.floor(leftWidth * 2), Math.floor(height * 2), 1);
-            if (noiseIntensity > 0) this.applyGaussianNoise(leftGeometry, noiseIntensity, noiseFrequency);
+            // Create wall segments with correct orientation
+            let leftGeometry, rightGeometry, topGeometry;
             
-            const rightGeometry = new THREE.BoxGeometry(rightWidth, height, depth, Math.floor(rightWidth * 2), Math.floor(height * 2), 1);
-            if (noiseIntensity > 0) this.applyGaussianNoise(rightGeometry, noiseIntensity, noiseFrequency);
+            if (isNorthSouth) {
+                // North/South walls: door cuts horizontally (X axis)
+                leftGeometry = new THREE.BoxGeometry(leftSpan, height, wallThick, Math.floor(leftSpan * 2), Math.floor(height * 2), 1);
+                rightGeometry = new THREE.BoxGeometry(rightSpan, height, wallThick, Math.floor(rightSpan * 2), Math.floor(height * 2), 1);
+                topGeometry = new THREE.BoxGeometry(doorWidth, topHeight, wallThick, Math.floor(doorWidth * 2), Math.floor(topHeight * 2), 1);
+            } else {
+                // East/West walls: door cuts horizontally (Z axis)
+                leftGeometry = new THREE.BoxGeometry(wallThick, height, leftSpan, Math.floor(wallThick * 2), Math.floor(height * 2), Math.floor(leftSpan * 2));
+                rightGeometry = new THREE.BoxGeometry(wallThick, height, rightSpan, Math.floor(wallThick * 2), Math.floor(height * 2), Math.floor(rightSpan * 2));
+                topGeometry = new THREE.BoxGeometry(wallThick, topHeight, doorWidth, Math.floor(wallThick * 2), Math.floor(topHeight * 2), Math.floor(doorWidth * 2));
+            }
             
-            const topGeometry = new THREE.BoxGeometry(doorWidth, topHeight, depth, Math.floor(doorWidth * 2), Math.floor(topHeight * 2), 1);
-            if (noiseIntensity > 0) this.applyGaussianNoise(topGeometry, noiseIntensity, noiseFrequency);
+            if (noiseIntensity > 0) {
+                this.applyGaussianNoise(leftGeometry, noiseIntensity, noiseFrequency);
+                this.applyGaussianNoise(rightGeometry, noiseIntensity, noiseFrequency);
+                this.applyGaussianNoise(topGeometry, noiseIntensity, noiseFrequency);
+            }
             
+            // Position wall segments
             const leftWall = new THREE.Mesh(leftGeometry, material);
-            leftWall.position.set(x - doorWidth/2 - leftWidth/2, y, z);
+            const rightWall = new THREE.Mesh(rightGeometry, material);
+            const topWall = new THREE.Mesh(topGeometry, material);
+            
+            if (isNorthSouth) {
+                // North/South: segments along X axis
+                leftWall.position.set(x - doorWidth/2 - leftSpan/2, y, z);
+                rightWall.position.set(x + doorWidth/2 + rightSpan/2, y, z);
+                topWall.position.set(x, y + doorHeight/2 + topHeight/2, z);
+            } else {
+                // East/West: segments along Z axis
+                leftWall.position.set(x, y, z - doorWidth/2 - leftSpan/2);
+                rightWall.position.set(x, y, z + doorWidth/2 + rightSpan/2);
+                topWall.position.set(x, y + doorHeight/2 + topHeight/2, z);
+            }
+            
             leftWall.matrixAutoUpdate = false;
             leftWall.updateMatrix();
             this.scene.add(leftWall);
             room.meshes.push(leftWall);
             
-            const rightWall = new THREE.Mesh(rightGeometry, material);
-            rightWall.position.set(x + doorWidth/2 + rightWidth/2, y, z);
             rightWall.matrixAutoUpdate = false;
             rightWall.updateMatrix();
             this.scene.add(rightWall);
             room.meshes.push(rightWall);
             
-            const topWall = new THREE.Mesh(topGeometry, material);
-            topWall.position.set(x, y + doorHeight/2 + topHeight/2, z);
             topWall.matrixAutoUpdate = false;
             topWall.updateMatrix();
             this.scene.add(topWall);
             room.meshes.push(topWall);
             
-            const doorFrameMaterial = this.getSharedMaterial('doorFrame', () => {
+            // Create doorframe that bridges the gap between rooms
+            const frameColor = isExitDoor ? 0x000000 : 0x8B4513;
+            const doorFrameMaterial = this.getSharedMaterial(isExitDoor ? 'exitDoorFrame' : 'doorFrame', () => {
                 return new THREE.MeshLambertMaterial({ 
-                    color: 0x8B4513,
+                    color: frameColor,
                     flatShading: true
                 });
             });
+            
+            // Frame dimensions
             const frameThickness = 0.15;
+            // Frame depth should bridge the gap: current wall + gap + adjacent wall
+            const frameDepth = wallThick + room.wallThickness * 2;
             
-            const frameSideGeometry = new THREE.BoxGeometry(frameThickness, doorHeight, depth * 2);
-            const frameTopGeometry = new THREE.BoxGeometry(doorWidth, frameThickness, depth * 2);
+            // Create frame geometries based on orientation
+            let frameSideGeometry, frameTopGeometry;
             
+            if (isNorthSouth) {
+                // North/South: frame extends in Z direction
+                frameSideGeometry = new THREE.BoxGeometry(frameThickness, doorHeight, frameDepth);
+                frameTopGeometry = new THREE.BoxGeometry(doorWidth + frameThickness * 2, frameThickness, frameDepth);
+            } else {
+                // East/West: frame extends in X direction
+                frameSideGeometry = new THREE.BoxGeometry(frameDepth, doorHeight, frameThickness);
+                frameTopGeometry = new THREE.BoxGeometry(frameDepth, frameThickness, doorWidth + frameThickness * 2);
+            }
+            
+            // Position frames
             const frameLeft = new THREE.Mesh(frameSideGeometry, doorFrameMaterial);
-            frameLeft.position.set(x - doorWidth/2, y - height/2 + doorHeight/2, z);
+            const frameRight = new THREE.Mesh(frameSideGeometry.clone(), doorFrameMaterial);
+            const frameTop = new THREE.Mesh(frameTopGeometry, doorFrameMaterial);
+            
+            if (isNorthSouth) {
+                // North/South: frame sides along X axis
+                frameLeft.position.set(x - doorWidth/2 - frameThickness/2, y - height/2 + doorHeight/2, z);
+                frameRight.position.set(x + doorWidth/2 + frameThickness/2, y - height/2 + doorHeight/2, z);
+                frameTop.position.set(x, y - height/2 + doorHeight + frameThickness/2, z);
+            } else {
+                // East/West: frame sides along Z axis
+                frameLeft.position.set(x, y - height/2 + doorHeight/2, z - doorWidth/2 - frameThickness/2);
+                frameRight.position.set(x, y - height/2 + doorHeight/2, z + doorWidth/2 + frameThickness/2);
+                frameTop.position.set(x, y - height/2 + doorHeight + frameThickness/2, z);
+            }
+            
             frameLeft.matrixAutoUpdate = false;
             frameLeft.updateMatrix();
             this.scene.add(frameLeft);
             room.meshes.push(frameLeft);
             
-            const frameRight = new THREE.Mesh(frameSideGeometry.clone(), doorFrameMaterial);
-            frameRight.position.set(x + doorWidth/2, y - height/2 + doorHeight/2, z);
             frameRight.matrixAutoUpdate = false;
             frameRight.updateMatrix();
             this.scene.add(frameRight);
             room.meshes.push(frameRight);
             
-            const frameTop = new THREE.Mesh(frameTopGeometry, doorFrameMaterial);
-            frameTop.position.set(x, y - height/2 + doorHeight, z);
             frameTop.matrixAutoUpdate = false;
             frameTop.updateMatrix();
             this.scene.add(frameTop);
             room.meshes.push(frameTop);
             
+            // Store door info
             room.doors.push({
                 side: side,
                 x: x,
                 y: y - height/2 + doorHeight/2,
                 z: z,
                 width: doorWidth,
-                height: doorHeight
+                height: doorHeight,
+                isExit: isExitDoor
             });
         } else {
+            // Solid wall (no door)
             const segments = Math.floor(Math.max(width, height) * 2);
             const wallGeometry = new THREE.BoxGeometry(width, height, depth, segments, segments, 1);
             if (noiseIntensity > 0) {
@@ -944,7 +677,13 @@ class DreamRoomsDroomGame {
     }
     
     checkDoorCollision() {
-        if (!this.spzData) return; // No environment loaded
+        if (!this.spzData || this.gameOver) return; // No environment loaded or game over
+        
+        // Check cooldown - prevent rapid re-triggering
+        const now = performance.now();
+        if (this.transitionCooldown && (now - this.lastTransitionTime) < this.transitionCooldownDuration) {
+            return; // Still in cooldown
+        }
         
         const currentRoom = this.rooms[this.currentRoomIndex];
         const playerPos = this.controls.getObject().position;
@@ -954,45 +693,99 @@ class DreamRoomsDroomGame {
             const distZ = Math.abs(playerPos.z - door.z);
             const distY = Math.abs(playerPos.y - door.y);
             
-            // Check if player is passing through the door
-            const threshold = 1.0;
-            if (distY < door.height / 2) {
-                if (door.side === 'north' && distX < door.width / 2 && playerPos.z < door.z && Math.abs(playerPos.z - door.z) < threshold) {
-                    this.tryEnterAdjacentRoom(door.side, currentRoom);
-                } else if (door.side === 'south' && distX < door.width / 2 && playerPos.z > door.z && Math.abs(playerPos.z - door.z) < threshold) {
-                    this.tryEnterAdjacentRoom(door.side, currentRoom);
-                } else if (door.side === 'east' && distZ < door.width / 2 && playerPos.x > door.x && Math.abs(playerPos.x - door.x) < threshold) {
-                    this.tryEnterAdjacentRoom(door.side, currentRoom);
-                } else if (door.side === 'west' && distZ < door.width / 2 && playerPos.x < door.x && Math.abs(playerPos.x - door.x) < threshold) {
-                    this.tryEnterAdjacentRoom(door.side, currentRoom);
+            // Tighter threshold for more precise door detection
+            const alignmentThreshold = door.width / 2 + 0.5; // Must be aligned with door width
+            const depthThreshold = 0.5; // Must be very close to door plane
+            
+            if (distY < door.height / 2 + 0.5) {
+                let shouldTransition = false;
+                let transitionDirection = null;
+                
+                if (door.side === 'north') {
+                    // For north doors: check X alignment and Z crossing
+                    if (distX < alignmentThreshold && Math.abs(playerPos.z - door.z) < depthThreshold) {
+                        shouldTransition = true;
+                        transitionDirection = 'north';
+                    }
+                } else if (door.side === 'south') {
+                    // For south doors: check X alignment and Z crossing
+                    if (distX < alignmentThreshold && Math.abs(playerPos.z - door.z) < depthThreshold) {
+                        shouldTransition = true;
+                        transitionDirection = 'south';
+                    }
+                } else if (door.side === 'east') {
+                    // For east doors: check Z alignment and X crossing
+                    if (distZ < alignmentThreshold && Math.abs(playerPos.x - door.x) < depthThreshold) {
+                        shouldTransition = true;
+                        transitionDirection = 'east';
+                    }
+                } else if (door.side === 'west') {
+                    // For west doors: check Z alignment and X crossing
+                    if (distZ < alignmentThreshold && Math.abs(playerPos.x - door.x) < depthThreshold) {
+                        shouldTransition = true;
+                        transitionDirection = 'west';
+                    }
+                }
+                
+                if (shouldTransition) {
+                    // Set cooldown
+                    this.transitionCooldown = true;
+                    this.lastTransitionTime = now;
+                    
+                    if (door.isExit) {
+                        console.log('Exiting through exit door!');
+                        this.exitDroom();
+                    } else {
+                        console.log(`Transitioning through ${transitionDirection} door`);
+                        this.tryEnterAdjacentRoom(door.side, currentRoom);
+                    }
+                    
+                    // Reset cooldown after duration
+                    setTimeout(() => {
+                        this.transitionCooldown = false;
+                    }, this.transitionCooldownDuration);
                 }
             }
         });
     }
     
+    exitDroom() {
+        // Stop the timer
+        this.timerActive = false;
+        
+        // Load a new random droom
+        this.loadRandomDroom();
+    }
+    
     tryEnterAdjacentRoom(doorSide, currentRoom) {
         // Find adjacent room based on door direction
+        // Use spacing instead of size to account for gaps between rooms
+        const spacing = currentRoom.spacing || (currentRoom.size + 2);
         let targetX = currentRoom.offsetX;
         let targetZ = currentRoom.offsetZ;
         
         switch (doorSide) {
             case 'north':
-                targetZ -= currentRoom.size;
+                targetZ -= spacing;
                 break;
             case 'south':
-                targetZ += currentRoom.size;
+                targetZ += spacing;
                 break;
             case 'east':
-                targetX += currentRoom.size;
+                targetX += spacing;
                 break;
             case 'west':
-                targetX -= currentRoom.size;
+                targetX -= spacing;
                 break;
         }
         
-        // Find room at target position
+        console.log(`Looking for room at (${targetX}, ${targetZ}) from ${doorSide} door of ${currentRoom.name} (spacing: ${spacing})`);
+        
+        // Find room at target position with tolerance for floating point errors
+        const tolerance = 0.1;
         const adjacentRoom = this.rooms.find(room => 
-            room.offsetX === targetX && room.offsetZ === targetZ
+            Math.abs(room.offsetX - targetX) < tolerance && 
+            Math.abs(room.offsetZ - targetZ) < tolerance
         );
         
         if (adjacentRoom) {
@@ -1002,8 +795,12 @@ class DreamRoomsDroomGame {
                 this.roomsVisited++;
                 document.getElementById('room-number').textContent = this.roomsVisited;
                 this.showToast(`Entered: ${adjacentRoom.name}`);
-                console.log('Entered room:', adjacentRoom.name);
+                console.log('Successfully entered room:', adjacentRoom.name, `(index ${newIndex})`);
             }
+        } else {
+            console.log(`No room found at target position (${targetX}, ${targetZ})`);
+            // List all rooms for debugging
+            console.log('Available rooms:', this.rooms.map(r => `${r.name} at (${r.offsetX}, ${r.offsetZ})`));
         }
     }
     
@@ -1019,6 +816,199 @@ class DreamRoomsDroomGame {
         }, 3000);
     }
     
+    startTimer() {
+        this.timeRemaining = 60;
+        this.timerActive = true;
+        this.lastTimerUpdate = performance.now();
+        this.updateTimerDisplay();
+    }
+    
+    updateTimer(currentTime) {
+        if (!this.timerActive || this.gameOver) return;
+        
+        const deltaTime = (currentTime - this.lastTimerUpdate) / 1000;
+        this.lastTimerUpdate = currentTime;
+        
+        this.timeRemaining -= deltaTime;
+        
+        if (this.timeRemaining <= 0) {
+            this.timeRemaining = 0;
+            this.timerActive = false;
+            this.triggerGameOver();
+        }
+        
+        this.updateTimerDisplay();
+        this.updateVignette();
+        this.updateDenoiseParameter();
+    }
+    
+    updateTimerDisplay() {
+        const timerValue = document.getElementById('timer-value');
+        const seconds = Math.ceil(this.timeRemaining);
+        timerValue.textContent = seconds;
+        
+        // Change color based on time remaining
+        const timerDisplay = document.getElementById('timer-display');
+        if (seconds <= 5) {
+            timerDisplay.style.color = '#ff0000';
+            timerDisplay.style.borderColor = 'rgba(255, 0, 0, 0.5)';
+        } else if (seconds <= 10) {
+            timerDisplay.style.color = '#ff9900';
+            timerDisplay.style.borderColor = 'rgba(255, 153, 0, 0.5)';
+        } else {
+            timerDisplay.style.color = '#ffffff';
+            timerDisplay.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+        }
+    }
+    
+    updateVignette() {
+        if (this.timeRemaining <= 5) {
+            // Scale from 0 to 1 as time goes from 5 to 0
+            const vignetteStrength = 1 - (this.timeRemaining / 5);
+            document.getElementById('vignette-overlay').style.opacity = vignetteStrength.toString();
+        } else {
+            document.getElementById('vignette-overlay').style.opacity = '0';
+        }
+    }
+    
+    updateDenoiseParameter() {
+        if (!this.streamId) return;
+        
+        // Calculate delta based on time: 0.2 at 60s, 1.0 at 0s
+        // Linear interpolation: delta = 0.2 + (1.0 - 0.2) * (1 - timeRemaining/60)
+        const normalizedTime = Math.max(0, Math.min(1, this.timeRemaining / 60));
+        const delta = 0.2 + (1.0 - 0.2) * (1 - normalizedTime);
+        
+        // Only update if delta changed significantly (avoid too many API calls)
+        if (!this.lastDelta || Math.abs(delta - this.lastDelta) > 0.05) {
+            this.lastDelta = delta;
+            this.updateParametersWithDelta(delta);
+        }
+    }
+    
+    async updateParametersWithDelta(delta) {
+        if (!this.streamId) return;
+        
+        const apiKey = document.getElementById('apiKey').value.trim();
+        if (!apiKey) return;
+        
+        const pipelineParamsText = document.getElementById('pipelineParams').value.trim();
+        
+        let pipelineParams = {
+            seed: 42,
+            delta: delta,
+            width: 512,
+            height: 512,
+            prompt: "Room",
+            model_id: 'stabilityai/sdxl-turbo',
+            lora_dict: null,
+            ip_adapter: {
+                type: 'regular',
+                scale: 1,
+                enabled: false
+            },
+            controlnets: [
+                {
+                    enabled: true,
+                    model_id: 'xinsir/controlnet-depth-sdxl-1.0',
+                    preprocessor: 'depth_tensorrt',
+                    conditioning_scale: 0.58,
+                    preprocessor_params: {},
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                },
+                {
+                    enabled: true,
+                    model_id: 'xinsir/controlnet-canny-sdxl-1.0',
+                    preprocessor: 'canny',
+                    conditioning_scale: 0,
+                    preprocessor_params: {
+                        low_threshold: 100,
+                        high_threshold: 200
+                    },
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                },
+                {
+                    enabled: true,
+                    model_id: 'xinsir/controlnet-tile-sdxl-1.0',
+                    preprocessor: 'feedback',
+                    conditioning_scale: 0.21,
+                    preprocessor_params: {
+                        feedback_strength: 0.5
+                    },
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                }
+            ],
+            acceleration: 'tensorrt',
+            do_add_noise: true,
+            t_index_list: [5],
+            use_lcm_lora: true,
+            guidance_scale: 1,
+            negative_prompt: "blurry, low quality, flat, 2d",
+            num_inference_steps: 50,
+            use_denoising_batch: true,
+            normalize_seed_weights: true,
+            normalize_prompt_weights: true,
+            seed_interpolation_method: 'linear',
+            ip_adapter_style_image_url: 'https://storage.googleapis.com/thom-vod-testing/style-presets/default_preset.png',
+            enable_similar_image_filter: false,
+            prompt_interpolation_method: 'linear',
+            similar_image_filter_threshold: 0.98,
+            similar_image_filter_max_skip_frame: 10
+        };
+        
+        if (pipelineParamsText) {
+            try {
+                const customParams = JSON.parse(pipelineParamsText);
+                pipelineParams = { ...pipelineParams, ...customParams, delta: delta };
+            } catch (error) {
+                console.error('Error parsing custom pipeline parameters:', error);
+            }
+        }
+        
+        const params = {
+            model_id: 'streamdiffusion-sdxl',
+            pipeline: 'live-video-to-video',
+            params: pipelineParams
+        };
+        
+        try {
+            const response = await fetch(
+                `https://api.daydream.live/beta/streams/${this.streamId}/prompts`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${apiKey}`,
+                    },
+                    body: JSON.stringify(params),
+                }
+            );
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('Parameter update failed:', errorText);
+            }
+        } catch (error) {
+            console.error('Error updating parameters:', error);
+        }
+    }
+    
+    triggerGameOver() {
+        this.gameOver = true;
+        this.timerActive = false;
+        
+        // Show game over screen
+        document.getElementById('game-over-screen').style.display = 'flex';
+        
+        // Unlock pointer controls
+        if (this.controls.isLocked) {
+            this.controls.unlock();
+        }
+    }
+    
     checkWallCollisions() {
         if (this.rooms.length === 0) return;
         
@@ -1027,27 +1017,37 @@ class DreamRoomsDroomGame {
         const roomSize = currentRoom.size;
         const halfSize = roomSize / 2;
         
+        // Base collision bounds
         const minX = currentRoom.offsetX - halfSize + this.collisionRadius;
         const maxX = currentRoom.offsetX + halfSize - this.collisionRadius;
         const minZ = currentRoom.offsetZ - halfSize + this.collisionRadius;
         const maxZ = currentRoom.offsetZ + halfSize - this.collisionRadius;
         
+        // Check if player is in a doorway with tighter, more precise bounds
         let inDoorway = false;
+        const doorwayDepthThreshold = 1.5; // How far from door plane to allow passage
+        const doorwayWidthMargin = 0.8; // Extra margin beyond door width
+        
         currentRoom.doors.forEach(door => {
             const distX = Math.abs(playerPos.x - door.x);
             const distZ = Math.abs(playerPos.z - door.z);
             
             if (door.side === 'north' || door.side === 'south') {
-                if (distX < door.width / 2 && Math.abs(distZ) < 1) {
+                // For north/south doors, check X alignment (width) and Z proximity (depth)
+                if (distX < (door.width / 2 + doorwayWidthMargin) && 
+                    distZ < doorwayDepthThreshold) {
                     inDoorway = true;
                 }
             } else {
-                if (distZ < door.width / 2 && Math.abs(distX) < 1) {
+                // For east/west doors, check Z alignment (width) and X proximity (depth)
+                if (distZ < (door.width / 2 + doorwayWidthMargin) && 
+                    distX < doorwayDepthThreshold) {
                     inDoorway = true;
                 }
             }
         });
         
+        // Only apply wall collisions if not in a doorway
         if (!inDoorway) {
             if (playerPos.x < minX) playerPos.x = minX;
             if (playerPos.x > maxX) playerPos.x = maxX;
@@ -1550,7 +1550,10 @@ class DreamRoomsDroomGame {
         
         const time = performance.now();
         
-        if (this.controls.isLocked && this.spzData) {
+        // Update timer
+        this.updateTimer(time);
+        
+        if (this.controls.isLocked && this.spzData && !this.gameOver) {
             const delta = (time - this.prevTime) / 1000;
             
             this.velocity.x -= this.velocity.x * 10.0 * delta;

@@ -1,0 +1,88 @@
+{
+  "name": "Simple Test Maze - Seamless Doorframes",
+  "author": "DreamRooms Team",
+  "version": "3.0",
+  "description": "Test maze with proper spacing calculation: spacing = size + wallThickness*3 = 8 + 0.9 = 8.9. Doorframes bridge gaps seamlessly.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Center Room (RED)",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#FF0000",
+        "floor": "#330000",
+        "ceiling": "#660000"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "furniture": []
+    },
+    {
+      "id": 1,
+      "name": "North Room (GREEN)",
+      "position": { "x": 0, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#00FF00",
+        "floor": "#003300",
+        "ceiling": "#006600"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "furniture": []
+    },
+    {
+      "id": 2,
+      "name": "South Room (BLUE)",
+      "position": { "x": 0, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#0000FF",
+        "floor": "#000033",
+        "ceiling": "#000066"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "furniture": []
+    },
+    {
+      "id": 3,
+      "name": "East Room (YELLOW)",
+      "position": { "x": 8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFFF00",
+        "floor": "#333300",
+        "ceiling": "#666600"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "furniture": []
+    },
+    {
+      "id": 4,
+      "name": "West Room (MAGENTA)",
+      "position": { "x": -8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#FF00FF",
+        "floor": "#330033",
+        "ceiling": "#660066"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "furniture": []
+    }
+  ]
+}
+

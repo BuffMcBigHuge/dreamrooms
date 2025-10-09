@@ -283,11 +283,6 @@
         <div class="loading-info">Please wait</div>
     </div>
 
-        <div id="file-selector">
-        <label for="spz-file">Load Environment:</label>
-        <input type="file" id="spz-file" accept=".droom,.drm,.json">
-        <button id="load-default">Load Default</button>
-    </div>
     
     <div id="instructions">
         <h2>Controls</h2>
@@ -296,19 +291,31 @@
             <li>Mouse - Look around</li>
             <li>Click to lock pointer</li>
             <li>ESC - Release pointer</li>
-            <li>Load .droom/.drm environment files</li>
+            <li>Find the black exit door!</li>
         </ul>
     </div>
 
-    <div id="room-info">
+    <div id="timer-display" style="position: absolute; top: 20px; right: 20px; background: rgba(0, 0, 0, 0.8); color: #fff; padding: 20px 30px; border-radius: 10px; font-size: 36px; font-weight: bold; backdrop-filter: blur(10px); border: 2px solid rgba(255, 255, 255, 0.2); z-index: 150; font-family: 'Courier New', monospace;">
+        <span id="timer-value">60</span>
+    </div>
+
+    <div id="room-info" style="position: absolute; top: 100px; right: 20px;">
         Room: <span id="room-number">1</span>
     </div>
 
-    <div id="environment-info">
+    <div id="environment-info" style="position: absolute; top: 160px; right: 20px;">
         <h3>Environment</h3>
         <p><strong>Name:</strong> <span id="env-name">None</span></p>
         <p><strong>Author:</strong> <span id="env-author">Unknown</span></p>
         <p><strong>Rooms:</strong> <span id="env-rooms">0</span></p>
+    </div>
+
+    <div id="vignette-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 500; opacity: 0; background: radial-gradient(circle, transparent 0%, white 100%); transition: opacity 0.1s linear;"></div>
+    
+    <div id="game-over-screen" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; display: none; align-items: center; justify-content: center; z-index: 1000; flex-direction: column;">
+        <h1 style="font-size: 72px; color: #000; margin-bottom: 20px; font-weight: bold;">TIME'S UP</h1>
+        <p style="font-size: 24px; color: #333; margin-bottom: 40px;">You couldn't escape in time!</p>
+        <button id="restart-btn" style="padding: 20px 40px; font-size: 24px; background: #4CAF50; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold;">Try Again</button>
     </div>
 
     <div id="crosshair"></div>
