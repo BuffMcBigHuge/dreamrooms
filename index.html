@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dreamrooms</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dosis:wght@200..800&display=swap" rel="stylesheet">
+
     <style>
         * {
             margin: 0;
@@ -12,9 +17,9 @@
         }
 
         body {
-            font-family: 'Arial', sans-serif;
-            overflow: hidden;
-            background: #000;
+          font-family: "Dosis", sans-serif;
+          overflow: hidden;
+          background: #000;
         }
 
         #canvas-container {
@@ -543,14 +548,14 @@
                 </div>
             </div>
         </section>
-    </div>
 
-    <!-- Original Canvas Panel -->
-    <div id="original-canvas-panel" style="position: absolute; top: 20px; right: 20px; width: 200px; height: 150px; background: rgba(0, 0, 0, 0.8); border-radius: 10px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); z-index: 200; display: none;">
-        <div style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">
-            <h3 style="margin: 0; color: #4CAF50; font-size: 12px;">🎮 Original</h3>
-        </div>
-        <canvas id="originalCanvas" style="width: 100%; height: calc(100% - 30px); border: none; border-radius: 0 0 10px 10px;"></canvas>
+        <!-- Original Canvas -->
+        <section id="original-canvas-section" style="display: none;">
+            <h4>🎮 Original Canvas</h4>
+            <div class="settings-content">
+                <canvas id="originalCanvas" style="width: 100%; height: 150px; border: 1px solid rgba(255,255,255,0.1); border-radius: 5px; background: rgba(0,0,0,0.3);"></canvas>
+            </div>
+        </section>
     </div>
 
     <script type="module" src="game-droom.js"></script>

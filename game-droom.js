@@ -143,6 +143,9 @@ class DreamRoomsDroomGame {
         // Setup settings icon
         this.setupSettingsIcon();
         
+        // Set default API key and auto-create stream
+        this.setDefaultAPIKeyAndCreateStream();
+        
         // Start animation loop
         this.animate();
 
@@ -195,7 +198,11 @@ class DreamRoomsDroomGame {
             this.currentDroomPath = droomPath;
             await this.loadEnvironment(data);
             this.showToast(`Entered: ${data.name || 'Unknown Droom'}`);
-            this.startTimer();
+
+            // Don't start timer for the first droom (apartments)
+            if (this.currentDroomIndex > 0) {
+                this.startTimer();
+            }
 
             // Show start message on first load only
             if (!this.startMessageShown) {
@@ -381,43 +388,43 @@ class DreamRoomsDroomGame {
             doorMap[door.side] = door;
         });
         
-        // North wall
+        // North wall - position so outer surface is at room boundary
         const northDoor = doorMap['north'];
         this.createWall(
-            room, position.x, position.y + 2, position.z - roomSize/2,
+            room, position.x, position.y + 2, position.z - roomSize/2 + wallThickness/2,
             roomSize, 4, wallThickness, wallMaterial, 'north',
             northDoor ? northDoor.width : 0,
             northDoor ? northDoor.height : 0,
             noiseIntensity * 0.8, noiseFrequency,
             northDoor ? northDoor.exit : false
         );
-        
-        // South wall
+
+        // South wall - position so outer surface is at room boundary
         const southDoor = doorMap['south'];
         this.createWall(
-            room, position.x, position.y + 2, position.z + roomSize/2,
+            room, position.x, position.y + 2, position.z + roomSize/2 - wallThickness/2,
             roomSize, 4, wallThickness, wallMaterial, 'south',
             southDoor ? southDoor.width : 0,
             southDoor ? southDoor.height : 0,
             noiseIntensity * 0.8, noiseFrequency,
             southDoor ? southDoor.exit : false
         );
-        
-        // West wall
+
+        // West wall - position so outer surface is at room boundary
         const westDoor = doorMap['west'];
         this.createWall(
-            room, position.x - roomSize/2, position.y + 2, position.z,
+            room, position.x - roomSize/2 + wallThickness/2, position.y + 2, position.z,
             wallThickness, 4, roomSize, wallMaterial, 'west',
             westDoor ? westDoor.width : 0,
             westDoor ? westDoor.height : 0,
             noiseIntensity * 0.8, noiseFrequency,
             westDoor ? westDoor.exit : false
         );
-        
-        // East wall
+
+        // East wall - position so outer surface is at room boundary
         const eastDoor = doorMap['east'];
         this.createWall(
-            room, position.x + roomSize/2, position.y + 2, position.z,
+            room, position.x + roomSize/2 - wallThickness/2, position.y + 2, position.z,
             wallThickness, 4, roomSize, wallMaterial, 'east',
             eastDoor ? eastDoor.width : 0,
             eastDoor ? eastDoor.height : 0,
@@ -564,9 +571,9 @@ class DreamRoomsDroomGame {
             });
             
             // Frame dimensions
-            const frameThickness = 0.15;
-            // Frame depth should bridge the gap: current wall + gap + adjacent wall
-            const frameDepth = wallThick + room.wallThickness * 2;
+            const frameThickness = 0.1;
+            // Frame depth should be just thick enough to be visible but not interfere
+            const frameDepth = wallThick + room.wallThickness;
             
             // Create frame geometries based on orientation
             let frameSideGeometry, frameTopGeometry;
@@ -581,18 +588,18 @@ class DreamRoomsDroomGame {
                 frameTopGeometry = new THREE.BoxGeometry(frameDepth, frameThickness, doorWidth + frameThickness * 2);
             }
             
-            // Position frames
+            // Position frames - fix positioning to avoid interference with door opening
             const frameLeft = new THREE.Mesh(frameSideGeometry, doorFrameMaterial);
             const frameRight = new THREE.Mesh(frameSideGeometry.clone(), doorFrameMaterial);
             const frameTop = new THREE.Mesh(frameTopGeometry, doorFrameMaterial);
-            
+
             if (isNorthSouth) {
-                // North/South: frame sides along X axis
+                // North/South: frame sides along X axis, positioned outside door opening
                 frameLeft.position.set(x - doorWidth/2 - frameThickness/2, y - height/2 + doorHeight/2, z);
                 frameRight.position.set(x + doorWidth/2 + frameThickness/2, y - height/2 + doorHeight/2, z);
                 frameTop.position.set(x, y - height/2 + doorHeight + frameThickness/2, z);
             } else {
-                // East/West: frame sides along Z axis
+                // East/West: frame sides along Z axis, positioned outside door opening
                 frameLeft.position.set(x, y - height/2 + doorHeight/2, z - doorWidth/2 - frameThickness/2);
                 frameRight.position.set(x, y - height/2 + doorHeight/2, z + doorWidth/2 + frameThickness/2);
                 frameTop.position.set(x, y - height/2 + doorHeight + frameThickness/2, z);
@@ -613,12 +620,23 @@ class DreamRoomsDroomGame {
             this.scene.add(frameTop);
             room.meshes.push(frameTop);
             
-            // Store door info
+            // Store door info - fix door position for proper collision detection
+            let doorX = x, doorZ = z;
+            if (isNorthSouth) {
+                // North/South walls: door is centered on X axis at wall position
+                doorX = x;
+                doorZ = z;
+            } else {
+                // East/West walls: door is centered on Z axis at wall position
+                doorX = x;
+                doorZ = z;
+            }
+
             room.doors.push({
                 side: side,
-                x: x,
+                x: doorX,
                 y: y - height/2 + doorHeight/2,
-                z: z,
+                z: doorZ,
                 width: doorWidth,
                 height: doorHeight,
                 isExit: isExitDoor
@@ -1512,6 +1530,22 @@ class DreamRoomsDroomGame {
         this.startCanvasStream();
     }
     
+    // Set default API key and automatically create stream
+    setDefaultAPIKeyAndCreateStream() {
+        /* const defaultAPIKey = '';
+        const apiKeyInput = document.getElementById('apiKey');
+        
+        if (apiKeyInput) {
+            apiKeyInput.value = defaultAPIKey;
+            console.log('Default API key set, auto-creating stream...');
+            
+            // Wait a short moment for everything to be initialized, then create stream
+            setTimeout(() => {
+                this.createStream();
+            }, 1000);
+        } */
+    }
+    
     // Populate the textarea with default pipeline parameters
     populateDefaultParams() {
         const defaultParams = {
@@ -1587,8 +1621,9 @@ class DreamRoomsDroomGame {
     setupOriginalCanvas() {
         this.originalCanvas = document.getElementById('originalCanvas');
         this.originalCtx = this.originalCanvas.getContext('2d');
-        this.originalCanvas.width = 200;
-        this.originalCanvas.height = 120;
+        // Set canvas resolution (will be scaled by CSS)
+        this.originalCanvas.width = 400;
+        this.originalCanvas.height = 300;
     }
     
     // Setup settings icon toggle
@@ -1656,9 +1691,11 @@ class DreamRoomsDroomGame {
         aiIframe.src = playbackUrl;
         this.aiOutputVisible = true;
         
-        // Show original canvas panel
-        const originalPanel = document.getElementById('original-canvas-panel');
-        originalPanel.style.display = 'block';
+        // Show original canvas section in settings panel
+        const originalSection = document.getElementById('original-canvas-section');
+        if (originalSection) {
+            originalSection.style.display = 'block';
+        }
         
         // Start copying canvas to original panel
         this.startCanvasCopying();
