@@ -1127,13 +1127,9 @@ class DreamRoomsGame {
         }
         
         const apiKey = document.getElementById('apiKey').value.trim();
-        const prompt = document.getElementById('aiPrompt').value || 'Room';
-        const negativePrompt = document.getElementById('negativePrompt').value || 'blurry, low quality, flat, 2d';
         const pipelineParamsText = document.getElementById('pipelineParams').value.trim();
         
         console.log('updateParameters called with:', {
-            prompt,
-            negativePrompt,
             streamId: this.streamId,
             hasCustomParams: !!pipelineParamsText
         });
@@ -1144,7 +1140,7 @@ class DreamRoomsGame {
             delta: 0.7,
             width: 512,
             height: 512,
-            prompt: prompt,
+            prompt: "Room",
             model_id: 'stabilityai/sdxl-turbo',
             lora_dict: null,
             ip_adapter: {
@@ -1191,7 +1187,7 @@ class DreamRoomsGame {
             t_index_list: [5],
             use_lcm_lora: true,
             guidance_scale: 1,
-            negative_prompt: negativePrompt,
+            negative_prompt: "blurry, low quality, flat, 2d",
             num_inference_steps: 50,
             use_denoising_batch: true,
             normalize_seed_weights: true,
@@ -1361,8 +1357,8 @@ class DreamRoomsGame {
     setupOriginalCanvas() {
         this.originalCanvas = document.getElementById('originalCanvas');
         this.originalCtx = this.originalCanvas.getContext('2d');
-        this.originalCanvas.width = 400;
-        this.originalCanvas.height = 250;
+        this.originalCanvas.width = 200;
+        this.originalCanvas.height = 120;
     }
     
     // Copy main canvas to original canvas

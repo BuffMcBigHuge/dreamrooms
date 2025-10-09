@@ -193,11 +193,6 @@
             Ready to create stream
         </div>
         
-        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-            <input type="text" id="aiPrompt" placeholder="AI prompt (e.g., 'dreamy room')" style="flex: 1; padding: 8px; border: 1px solid #555; border-radius: 4px; background: rgba(255,255,255,0.1); color: #fff; font-size: 12px;">
-            <input type="text" id="negativePrompt" placeholder="Negative prompt" style="flex: 1; padding: 8px; border: 1px solid #555; border-radius: 4px; background: rgba(255,255,255,0.1); color: #fff; font-size: 12px;" value="blurry, low quality">
-        </div>
-        
         <div style="margin-bottom: 10px;">
             <label for="pipelineParams" style="display: block; margin-bottom: 5px; color: #4CAF50; font-size: 12px; font-weight: bold;">Pipeline Parameters (JSON):</label>
             <textarea id="pipelineParams" placeholder="Paste your pipeline_params JSON here..." style="width: 100%; height: 120px; padding: 8px; border: 1px solid #555; border-radius: 4px; background: rgba(255,255,255,0.1); color: #fff; font-size: 11px; font-family: monospace; resize: vertical;"></textarea>
@@ -205,11 +200,11 @@
     </div>
 
     <!-- Original Canvas Panel -->
-    <div id="original-canvas-panel" style="position: absolute; top: 20px; right: 20px; width: 400px; height: 300px; background: rgba(0, 0, 0, 0.8); border-radius: 10px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); z-index: 200; display: none;">
-        <div style="padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.1);">
-            <h3 style="margin: 0; color: #4CAF50; font-size: 16px;">🎮 Original</h3>
+    <div id="original-canvas-panel" style="position: absolute; top: 20px; right: 20px; width: 200px; height: 150px; background: rgba(0, 0, 0, 0.8); border-radius: 10px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); z-index: 200; display: none;">
+        <div style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <h3 style="margin: 0; color: #4CAF50; font-size: 12px;">🎮 Original</h3>
         </div>
-        <canvas id="originalCanvas" style="width: 100%; height: calc(100% - 50px); border: none; border-radius: 0 0 10px 10px;"></canvas>
+        <canvas id="originalCanvas" style="width: 100%; height: calc(100% - 30px); border: none; border-radius: 0 0 10px 10px;"></canvas>
     </div>
 
     <script type="importmap">
