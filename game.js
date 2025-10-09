@@ -44,6 +44,13 @@ class DreamRoomsGame {
         this.lastStatsUpdate = performance.now();
         this.fps = 0;
         
+        // Daydream API integration
+        this.stream = null;
+        this.streamId = null;
+        this.peerConnection = null;
+        this.animationId = null;
+        this.animationTime = 0;
+        
         this.init();
     }
     
@@ -79,7 +86,7 @@ class DreamRoomsGame {
             console.log('Pointer unlocked');
         });
         
-        this.scene.add(this.controls.getObject());
+        this.scene.add(this.controls.object);
         
         // Setup lights
         this.setupLights();
@@ -89,6 +96,9 @@ class DreamRoomsGame {
         
         // Event listeners
         this.setupEventListeners();
+        
+        // Setup Daydream API controls
+        this.setupDaydreamControls();
         
         // Start animation loop
         this.animate();
@@ -816,7 +826,7 @@ class DreamRoomsGame {
     
     checkDoorCollision() {
         const currentRoom = this.rooms[this.currentRoomIndex];
-        const playerPos = this.controls.getObject().position;
+        const playerPos = this.controls.object.position;
         
         currentRoom.doors.forEach(door => {
             const distX = Math.abs(playerPos.x - door.x);
@@ -860,7 +870,7 @@ class DreamRoomsGame {
         this.showToast(`Entered Room ${this.roomsVisited}`);
         
         // Move player into new room
-        const playerPos = this.controls.getObject().position;
+        const playerPos = this.controls.object.position;
         if (door.side === 'north') {
             playerPos.z = newOffsetZ + currentRoom.size / 2 - 1;
         } else if (door.side === 'south') {
@@ -892,7 +902,7 @@ class DreamRoomsGame {
     
     checkWallCollisions() {
         const currentRoom = this.rooms[this.currentRoomIndex];
-        const playerPos = this.controls.getObject().position;
+        const playerPos = this.controls.object.position;
         const roomSize = currentRoom.size;
         const halfSize = roomSize / 2;
         
@@ -953,6 +963,283 @@ class DreamRoomsGame {
         }
     }
     
+    // Daydream API Integration Methods
+    
+    // Animation function to keep canvas stream alive
+    animateCanvas() {
+        this.animationTime += 0.016; // ~60fps
+        
+        // For Three.js WebGL renderer, we don't need to manually draw anything
+        // The renderer already produces frames continuously
+        // We just need to ensure the animation loop keeps running
+        
+        this.animationId = requestAnimationFrame(() => this.animateCanvas());
+    }
+    
+    // Start canvas streaming
+    startCanvasStream() {
+        try {
+            // Check if we're in a secure context (required for WebRTC)
+            if (!window.isSecureContext) {
+                throw new Error(
+                    'WebRTC requires HTTPS or localhost. Please serve this page over HTTPS or from localhost.'
+                );
+            }
+            
+            // Start continuous animation to keep stream alive
+            this.animateCanvas();
+            
+            // Create the stream - simplified like working example
+            this.stream = this.renderer.domElement.captureStream(30); // 30 FPS
+            console.log('Canvas stream created successfully with continuous animation');
+        } catch (error) {
+            console.error('Failed to create canvas stream:', error);
+            this.updateStreamStatus(`Failed to create canvas stream: ${error.message}`, 'error');
+        }
+    }
+    
+    // WebRTC streaming setup
+    async setupWebRTCStreaming(whipUrl) {
+        try {
+            console.log('Setting up WebRTC streaming to:', whipUrl);
+            
+            // Capture the canvas as a stream
+            this.stream = this.renderer.domElement.captureStream(30); // 30 FPS
+            console.log('Canvas stream created with tracks:', this.stream.getTracks().length);
+            
+            // Create peer connection
+            this.peerConnection = new RTCPeerConnection({
+                iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+            });
+            
+            // Add the canvas stream tracks to peer connection
+            this.stream.getTracks().forEach((track) => {
+                console.log('Adding track to peer connection:', track.kind, track.label);
+                this.peerConnection.addTrack(track, this.stream);
+            });
+            
+            // Create offer and set local description
+            const offer = await this.peerConnection.createOffer();
+            await this.peerConnection.setLocalDescription(offer);
+            console.log('Created WebRTC offer');
+            
+            // Send offer to WHIP endpoint
+            console.log('Sending offer to WHIP endpoint...');
+            const response = await fetch(whipUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/sdp',
+                },
+                body: offer.sdp,
+            });
+            
+            console.log('WHIP response status:', response.status);
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('WHIP error response:', errorText);
+                throw new Error(`WHIP error! status: ${response.status} - ${errorText}`);
+            }
+            
+            const answerSdp = await response.text();
+            console.log('Received WHIP answer, setting remote description...');
+            await this.peerConnection.setRemoteDescription({
+                type: 'answer',
+                sdp: answerSdp,
+            });
+            
+            console.log('WebRTC connection established successfully');
+            this.updateStreamStatus('Canvas streaming to AI pipeline active!', 'success');
+        } catch (error) {
+            console.error('WebRTC setup error:', error);
+            this.updateStreamStatus('Canvas streaming setup failed: ' + error.message, 'error');
+        }
+    }
+    
+    // Create Daydream stream
+    async createStream() {
+        const apiKey = document.getElementById('apiKey').value.trim();
+        
+        if (!apiKey || apiKey === 'Enter your Daydream API key') {
+            this.updateStreamStatus('Please enter a valid API key', 'error');
+            return;
+        }
+        
+        this.updateStreamStatus('Creating AI stream...', 'warning');
+        
+        try {
+            const response = await fetch('https://api.daydream.live/v1/streams', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${apiKey}`,
+                },
+                body: JSON.stringify({
+                    pipeline_id: 'pip_qpUgXycjWF6YMeSL',
+                }),
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const streamData = await response.json();
+            this.streamId = streamData.id;
+            const outputPlaybackId = streamData.output_playback_id;
+            
+            this.updateStreamStatus('Stream created! Setting up canvas streaming...', 'success');
+            
+            // Set up WebRTC streaming to send canvas to StreamDiffusion
+            await this.setupWebRTCStreaming(streamData.whip_url);
+            
+            // Show output iframe
+            const outputFrame = document.getElementById('aiOutput');
+            const aiPanel = document.getElementById('ai-output-panel');
+            const playbackUrl = `https://lvpr.tv/?v=${outputPlaybackId}&lowLatency=force`;
+            console.log('Setting iframe src to:', playbackUrl);
+            
+            outputFrame.src = playbackUrl;
+            aiPanel.style.display = 'block';
+            
+            // Add iframe load event listener to debug
+            outputFrame.onload = () => {
+                console.log('AI output iframe loaded successfully');
+            };
+            
+            outputFrame.onerror = (error) => {
+                console.error('AI output iframe failed to load:', error);
+            };
+            
+            document.getElementById('updateParamsBtn').disabled = false;
+            
+            // Set initial parameters after a short delay
+            console.log('Will submit initial parameters in 2 seconds...');
+            setTimeout(async () => {
+                console.log('Submitting initial parameters...');
+                await this.updateParameters();
+            }, 2000);
+            
+        } catch (error) {
+            console.error('Error creating stream:', error);
+            this.updateStreamStatus('Failed to create stream: ' + error.message, 'error');
+        }
+    }
+    
+    // Update AI parameters
+    async updateParameters() {
+        if (!this.streamId) {
+            this.updateStreamStatus('No active stream to update', 'error');
+            return;
+        }
+        
+        const apiKey = document.getElementById('apiKey').value.trim();
+        const prompt = document.getElementById('aiPrompt').value || 'dreamy room';
+        const negativePrompt = document.getElementById('negativePrompt').value || 'blurry, low quality, flat, 2d';
+        
+        console.log('updateParameters called with:', {
+            prompt,
+            negativePrompt,
+            streamId: this.streamId,
+        });
+        
+        const params = {
+            model_id: 'streamdiffusion',
+            pipeline: 'live-video-to-video',
+            params: {
+                model_id: 'stabilityai/sd-turbo',
+                prompt: prompt,
+                prompt_interpolation_method: 'slerp',
+                normalize_prompt_weights: true,
+                normalize_seed_weights: true,
+                negative_prompt: negativePrompt,
+                num_inference_steps: 50,
+                seed: 42,
+                t_index_list: [0, 8, 17],
+                controlnets: [
+                    {
+                        conditioning_scale: 0.22,
+                        control_guidance_end: 1,
+                        control_guidance_start: 0,
+                        enabled: true,
+                        model_id: 'thibaud/controlnet-sd21-openpose-diffusers',
+                        preprocessor: 'pose_tensorrt',
+                        preprocessor_params: {},
+                    },
+                    {
+                        conditioning_scale: 0.18,
+                        control_guidance_end: 1,
+                        control_guidance_start: 0,
+                        enabled: true,
+                        model_id: 'thibaud/controlnet-sd21-canny-diffusers',
+                        preprocessor: 'canny',
+                        preprocessor_params: {
+                            high_threshold: 200,
+                            low_threshold: 100,
+                        },
+                    },
+                ],
+            },
+        };
+        
+        try {
+            this.updateStreamStatus('Updating parameters...', 'warning');
+            console.log('Sending parameters to stream:', params);
+            
+            const response = await fetch(
+                `https://api.daydream.live/beta/streams/${this.streamId}/prompts`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${apiKey}`,
+                    },
+                    body: JSON.stringify(params),
+                }
+            );
+            
+            console.log('Parameter update response status:', response.status);
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('Parameter update failed:', errorText);
+                throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
+            }
+            
+            const responseData = await response.json();
+            console.log('Parameter update response:', responseData);
+            this.updateStreamStatus('Parameters updated successfully!', 'success');
+            
+        } catch (error) {
+            console.error('Error updating parameters:', error);
+            this.updateStreamStatus('Failed to update parameters: ' + error.message, 'error');
+        }
+    }
+    
+    // Update stream status display
+    updateStreamStatus(message, type) {
+        const statusEl = document.getElementById('streamStatus');
+        statusEl.textContent = message;
+        statusEl.className = `status ${type}`;
+        statusEl.style.background = type === 'success' ? 'rgba(76, 175, 80, 0.2)' : 
+                                   type === 'error' ? 'rgba(244, 67, 54, 0.2)' : 
+                                   type === 'warning' ? 'rgba(255, 152, 0, 0.2)' : 
+                                   'rgba(255,255,255,0.1)';
+    }
+    
+    // Setup Daydream API event listeners
+    setupDaydreamControls() {
+        document.getElementById('createStreamBtn').addEventListener('click', () => {
+            this.createStream();
+        });
+        
+        document.getElementById('updateParamsBtn').addEventListener('click', () => {
+            this.updateParameters();
+        });
+        
+        // Start canvas streaming when game initializes
+        this.startCanvasStream();
+    }
+    
     animate() {
         requestAnimationFrame(() => this.animate());
         
@@ -979,7 +1266,7 @@ class DreamRoomsGame {
             this.controls.moveForward(-this.velocity.z * delta);
             
             // Keep player at constant height
-            this.controls.getObject().position.y = this.playerHeight;
+            this.controls.object.position.y = this.playerHeight;
             
             // Check collisions
             this.checkWallCollisions();
