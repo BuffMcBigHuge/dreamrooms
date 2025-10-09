@@ -105,7 +105,8 @@
       },
       "doors": [
         { "side": "west", "width": 2, "height": 3 },
-        { "side": "south", "width": 2, "height": 3 }
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
       ],
       "prompt": "art deco apartment, geometric patterns, gold accents, black and gold color scheme, luxurious materials, 1920s glamour, marble, photorealistic",
       "furniture": [
@@ -129,7 +130,8 @@
       "doors": [
         { "side": "west", "width": 2, "height": 3 },
         { "side": "north", "width": 2, "height": 3 },
-        { "side": "south", "width": 2, "height": 3 }
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
       ],
       "prompt": "bohemian apartment, colorful textiles, plants everywhere, eclectic furniture, macrame, vibrant patterns, cozy atmosphere, photorealistic",
       "furniture": [
@@ -152,8 +154,8 @@
         "ceiling": "#FFFAF0"
       },
       "doors": [
-        { "side": "south", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 }
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "japanese zen apartment, tatami mats, shoji screens, minimalist design, natural materials, bamboo, peaceful atmosphere, photorealistic",
       "furniture": [
@@ -174,7 +176,7 @@
       },
       "doors": [
         { "side": "west", "width": 2, "height": 3 },
-        { "side": "north", "width": 2, "height": 3 }
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "scandinavian hygge apartment, cozy textiles, soft lighting, white walls, wood accents, comfortable furniture, warm atmosphere, photorealistic",
       "furniture": [
@@ -196,8 +198,8 @@
         "ceiling": "#F8F8FF"
       },
       "doors": [
-        { "side": "south", "width": 2, "height": 3 },
-        { "side": "west", "width": 2, "height": 3 }
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
       ],
       "prompt": "contemporary glass apartment, floor to ceiling windows, modern furniture, city views, sleek design, metallic accents, photorealistic",
       "furniture": [

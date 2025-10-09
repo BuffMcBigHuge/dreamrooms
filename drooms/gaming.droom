@@ -40,7 +40,8 @@
       },
       "doors": [
         { "side": "south", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 }
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
       ],
       "prompt": "super mario bros mushroom kingdom interior, bright colors, question blocks, pipes, brick walls, princess peach castle, nintendo aesthetic, cartoony style",
       "furniture": [
@@ -82,7 +83,8 @@
       },
       "doors": [
         { "side": "east", "width": 2, "height": 3 },
-        { "side": "north", "width": 2, "height": 3 }
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "minecraft interior, blocky voxel aesthetic, pixelated textures, grass blocks, wooden planks, cubic geometry, low poly style, sandbox game look",
       "furniture": [
@@ -191,7 +193,8 @@
       },
       "doors": [
         { "side": "north", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 }
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
       ],
       "prompt": "pokemon center interior, healing station, bright pink and white colors, pokeballs, nurse joy counter, nintendo game aesthetic, cheerful atmosphere",
       "furniture": [
@@ -232,7 +235,6 @@
         "ceiling": "#87CEEB"
       },
       "doors": [
-        { "side": "south", "width": 2, "height": 3 },
         { "side": "east", "width": 2, "height": 3 }
       ],
       "prompt": "sonic the hedgehog green hill zone interior, checkered patterns, loops and springs, bright cartoon style, sega genesis aesthetic, speed rings, retro game",

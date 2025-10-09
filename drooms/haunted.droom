@@ -16,7 +16,9 @@
       },
       "doors": [
         { "side": "north", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 }
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "dark haunted mansion entry hall, gothic interior, cobwebs, dusty chandelier, moonlight through windows, eerie atmosphere, horror setting, photorealistic",
       "furniture": [
@@ -126,7 +128,9 @@
       },
       "doors": [
         { "side": "west", "width": 2, "height": 3 },
-        { "side": "north", "width": 2, "height": 3 }
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "forbidden bedroom, dusty four-poster bed, tattered canopy, purple shadows, mysterious atmosphere, haunted chamber, gothic horror, photorealistic",
       "furniture": [
@@ -240,7 +244,8 @@
       },
       "doors": [
         { "side": "south", "width": 2, "height": 3 },
-        { "side": "north", "width": 2, "height": 3 }
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
       ],
       "prompt": "haunted attic, dusty old trunks, forgotten memories, cobwebs, slanted ceiling, mysterious shadows, abandoned storage, spooky atmosphere, photorealistic",
       "furniture": [
@@ -262,7 +267,6 @@
         "ceiling": "#272727"
       },
       "doors": [
-        { "side": "south", "width": 2, "height": 3 },
         { "side": "north", "width": 2, "height": 3, "exit": true }
       ],
       "prompt": "final escape chamber, stone walls, ancient door, flickering torchlight, freedom ahead, haunted mansion exit, dramatic lighting, photorealistic",

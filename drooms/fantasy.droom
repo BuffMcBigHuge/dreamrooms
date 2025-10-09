@@ -16,7 +16,9 @@
       },
       "doors": [
         { "side": "north", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 }
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "fantasy castle entrance hall, stone walls, medieval architecture, torches on walls, grand staircase, magical atmosphere, photorealistic",
       "furniture": [
@@ -127,7 +129,8 @@
       },
       "doors": [
         { "side": "west", "width": 2, "height": 3 },
-        { "side": "north", "width": 2, "height": 3 }
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
       ],
       "prompt": "alchemist laboratory, bubbling potions, glass vials, mystical ingredients, green glowing liquids, fantasy chemistry, medieval science, photorealistic",
       "furniture": [
@@ -219,8 +222,8 @@
       },
       "doors": [
         { "side": "west", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 },
-        { "side": "north", "width": 2, "height": 3 }
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "fantasy castle library, towering bookshelves, ancient manuscripts, magical grimoires, leather-bound books, scholarly atmosphere, medieval study, photorealistic",
       "furniture": [
@@ -263,7 +266,6 @@
         "ceiling": "#40E0D0"
       },
       "doors": [
-        { "side": "south", "width": 2, "height": 3 },
         { "side": "north", "width": 2, "height": 3, "exit": true }
       ],
       "prompt": "magical portal chamber, glowing arcane circle, mystical energy, swirling vortex, fantasy teleportation room, dimensional gateway, ethereal blue light, photorealistic",

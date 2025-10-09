@@ -39,7 +39,8 @@
       },
       "doors": [
         { "side": "south", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 }
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
       ],
       "prompt": "the simpsons living room style, yellow walls, cartoon aesthetic, flat colors, cel shaded, iconic couch, retro TV set, matt groening art style",
       "furniture": [
@@ -146,8 +147,7 @@
         "ceiling": "#F4A460"
       },
       "doors": [
-        { "side": "east", "width": 2, "height": 3 },
-        { "side": "south", "width": 2, "height": 3 }
+        { "side": "east", "width": 2, "height": 3 }
       ],
       "prompt": "claymation workshop, plasticine texture, stop motion set, handcrafted props, warm lighting, cozy workshop atmosphere, artisan crafted",
       "furniture": [

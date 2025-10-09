@@ -40,7 +40,8 @@
       },
       "doors": [
         { "side": "south", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 }
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
       ],
       "prompt": "fire chamber, walls of flame, lava flows, intense heat, burning embers, volcanic interior, red and orange glow, fantasy art",
       "furniture": [
@@ -80,7 +81,8 @@
       },
       "doors": [
         { "side": "north", "width": 2, "height": 3 },
-        { "side": "west", "width": 2, "height": 3 }
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
       ],
       "prompt": "underwater chamber, deep ocean, coral reefs, bioluminescent creatures, water flowing, aquatic atmosphere, blue depths, fantasy art",
       "furniture": [

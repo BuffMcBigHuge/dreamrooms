@@ -17,7 +17,8 @@
       "doors": [
         { "side": "north", "width": 2, "height": 3 },
         { "side": "east", "width": 2, "height": 3 },
-        { "side": "west", "width": 2, "height": 3 }
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "wild west town square, wooden buildings, dusty streets, old west architecture, frontier town, western atmosphere, photorealistic",
       "furniture": [
@@ -126,7 +127,8 @@
       },
       "doors": [
         { "side": "west", "width": 2, "height": 3 },
-        { "side": "north", "width": 2, "height": 3 }
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
       ],
       "prompt": "old west doctor's office, medical cabinet, examination table, vintage medicine bottles, frontier clinic, rustic medical room, photorealistic",
       "furniture": [
@@ -214,7 +216,6 @@
       },
       "doors": [
         { "side": "west", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 },
         { "side": "north", "width": 2, "height": 3 }
       ],
       "prompt": "old west church interior, wooden pews, simple altar, cross on wall, frontier chapel, peaceful atmosphere, western church, photorealistic",
@@ -236,7 +237,6 @@
         "ceiling": "#A0826D"
       },
       "doors": [
-        { "side": "south", "width": 2, "height": 3 },
         { "side": "north", "width": 2, "height": 3, "exit": true }
       ],
       "prompt": "old west train station, railway platform, ticket office, steam locomotive in distance, frontier depot, western travel hub, photorealistic",

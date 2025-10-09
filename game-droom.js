@@ -284,6 +284,12 @@ class DreamRoomsDroomGame {
             this.currentRoomIndex = 0;
             this.roomsVisited = 1;
             document.getElementById('settings-room-number').textContent = this.roomsVisited;
+            
+            // Update AI prompt for the first room
+            if (this.streamId && firstRoom.prompt) {
+                console.log('Setting initial room prompt:', firstRoom.prompt);
+                await this.updateParameters(firstRoom.prompt);
+            }
         }
         
         console.log('Environment loaded:', spzData.name, 'with', spzData.rooms.length, 'rooms');
@@ -319,6 +325,7 @@ class DreamRoomsDroomGame {
         const room = {
             id: roomData.id,
             name: roomData.name || `Room ${roomData.id}`,
+            prompt: roomData.prompt || "Room", // Store room prompt for Daydream API
             offsetX: position.x,
             offsetY: position.y,
             offsetZ: position.z,
@@ -460,7 +467,9 @@ class DreamRoomsDroomGame {
         let u2 = Math.random();
         while (u1 === 0) u1 = Math.random();
         const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
-        return z0 * stdDev + mean;
+        const result = z0 * stdDev + mean;
+        // Validate the result is a valid number
+        return isFinite(result) ? result : 0;
     }
     
     applyGaussianNoise(geometry, intensity, frequency = 1) {
@@ -472,7 +481,12 @@ class DreamRoomsDroomGame {
             const noise1 = this.generateGaussianNoise(0, intensity);
             const noise2 = this.generateGaussianNoise(0, intensity * 0.5);
             const combinedNoise = noise1 + noise2;
-            positionAttribute.setZ(i, vertex.z + combinedNoise);
+            const newZ = vertex.z + combinedNoise;
+            
+            // Validate the new position is a valid number
+            if (isFinite(newZ)) {
+                positionAttribute.setZ(i, newZ);
+            }
         }
         
         positionAttribute.needsUpdate = true;
@@ -513,14 +527,14 @@ class DreamRoomsDroomGame {
             
             if (isNorthSouth) {
                 // North/South walls: door cuts horizontally (X axis)
-                leftGeometry = new THREE.BoxGeometry(leftSpan, height, wallThick, Math.floor(leftSpan * 2), Math.floor(height * 2), 1);
-                rightGeometry = new THREE.BoxGeometry(rightSpan, height, wallThick, Math.floor(rightSpan * 2), Math.floor(height * 2), 1);
-                topGeometry = new THREE.BoxGeometry(doorWidth, topHeight, wallThick, Math.floor(doorWidth * 2), Math.floor(topHeight * 2), 1);
+                leftGeometry = new THREE.BoxGeometry(leftSpan, height, wallThick, Math.max(1, Math.floor(leftSpan * 2)), Math.max(1, Math.floor(height * 2)), 1);
+                rightGeometry = new THREE.BoxGeometry(rightSpan, height, wallThick, Math.max(1, Math.floor(rightSpan * 2)), Math.max(1, Math.floor(height * 2)), 1);
+                topGeometry = new THREE.BoxGeometry(doorWidth, topHeight, wallThick, Math.max(1, Math.floor(doorWidth * 2)), Math.max(1, Math.floor(topHeight * 2)), 1);
             } else {
                 // East/West walls: door cuts horizontally (Z axis)
-                leftGeometry = new THREE.BoxGeometry(wallThick, height, leftSpan, Math.floor(wallThick * 2), Math.floor(height * 2), Math.floor(leftSpan * 2));
-                rightGeometry = new THREE.BoxGeometry(wallThick, height, rightSpan, Math.floor(wallThick * 2), Math.floor(height * 2), Math.floor(rightSpan * 2));
-                topGeometry = new THREE.BoxGeometry(wallThick, topHeight, doorWidth, Math.floor(wallThick * 2), Math.floor(topHeight * 2), Math.floor(doorWidth * 2));
+                leftGeometry = new THREE.BoxGeometry(wallThick, height, leftSpan, Math.max(1, Math.floor(wallThick * 2)), Math.max(1, Math.floor(height * 2)), Math.max(1, Math.floor(leftSpan * 2)));
+                rightGeometry = new THREE.BoxGeometry(wallThick, height, rightSpan, Math.max(1, Math.floor(wallThick * 2)), Math.max(1, Math.floor(height * 2)), Math.max(1, Math.floor(rightSpan * 2)));
+                topGeometry = new THREE.BoxGeometry(wallThick, topHeight, doorWidth, Math.max(1, Math.floor(wallThick * 2)), Math.max(1, Math.floor(topHeight * 2)), Math.max(1, Math.floor(doorWidth * 2)));
             }
             
             if (noiseIntensity > 0) {
@@ -643,7 +657,7 @@ class DreamRoomsDroomGame {
             });
         } else {
             // Solid wall (no door)
-            const segments = Math.floor(Math.max(width, height) * 2);
+            const segments = Math.max(1, Math.floor(Math.max(width, height) * 2));
             const wallGeometry = new THREE.BoxGeometry(width, height, depth, segments, segments, 1);
             if (noiseIntensity > 0) {
                 this.applyGaussianNoise(wallGeometry, noiseIntensity, noiseFrequency);
@@ -799,55 +813,86 @@ class DreamRoomsDroomGame {
 
     async tryEnterAdjacentRoom(doorSide, currentRoom) {
         // Find adjacent room based on door direction
-        // Use spacing instead of size to account for gaps between rooms
-        const spacing = currentRoom.spacing || (currentRoom.size + currentRoom.wallThickness * 3 + 0.1);
-        let targetX = currentRoom.offsetX;
-        let targetZ = currentRoom.offsetZ;
+        // Instead of using calculated spacing, search for the nearest room in the direction of the door
+        let targetRooms = [];
+        const searchTolerance = 0.2; // Tolerance for alignment perpendicular to door direction
         
         switch (doorSide) {
             case 'north':
-                targetZ -= spacing;
+                // Find rooms with same X, but smaller Z (north is negative Z)
+                targetRooms = this.rooms.filter(room => 
+                    Math.abs(room.offsetX - currentRoom.offsetX) < searchTolerance && 
+                    room.offsetZ < currentRoom.offsetZ - 1 // Must be at least 1 unit away
+                );
+                // Sort by Z descending (closest to current room first)
+                targetRooms.sort((a, b) => b.offsetZ - a.offsetZ);
                 break;
             case 'south':
-                targetZ += spacing;
+                // Find rooms with same X, but larger Z (south is positive Z)
+                targetRooms = this.rooms.filter(room => 
+                    Math.abs(room.offsetX - currentRoom.offsetX) < searchTolerance && 
+                    room.offsetZ > currentRoom.offsetZ + 1
+                );
+                // Sort by Z ascending (closest to current room first)
+                targetRooms.sort((a, b) => a.offsetZ - b.offsetZ);
                 break;
             case 'east':
-                targetX += spacing;
+                // Find rooms with same Z, but larger X (east is positive X)
+                targetRooms = this.rooms.filter(room => 
+                    Math.abs(room.offsetZ - currentRoom.offsetZ) < searchTolerance && 
+                    room.offsetX > currentRoom.offsetX + 1
+                );
+                // Sort by X ascending (closest to current room first)
+                targetRooms.sort((a, b) => a.offsetX - b.offsetX);
                 break;
             case 'west':
-                targetX -= spacing;
+                // Find rooms with same Z, but smaller X (west is negative X)
+                targetRooms = this.rooms.filter(room => 
+                    Math.abs(room.offsetZ - currentRoom.offsetZ) < searchTolerance && 
+                    room.offsetX < currentRoom.offsetX - 1
+                );
+                // Sort by X descending (closest to current room first)
+                targetRooms.sort((a, b) => b.offsetX - a.offsetX);
                 break;
         }
         
-        console.log(`Looking for room at (${targetX}, ${targetZ}) from ${doorSide} door of ${currentRoom.name} (spacing: ${spacing})`);
+        console.log(`Looking for room ${doorSide} of ${currentRoom.name} at (${currentRoom.offsetX}, ${currentRoom.offsetZ})`);
+        console.log(`Found ${targetRooms.length} potential rooms:`, targetRooms.map(r => `${r.name} at (${r.offsetX}, ${r.offsetZ})`));
         
-        // Find room at target position with tolerance for floating point errors
-        const tolerance = 0.1;
-        const adjacentRoom = this.rooms.find(room => 
-            Math.abs(room.offsetX - targetX) < tolerance && 
-            Math.abs(room.offsetZ - targetZ) < tolerance
-        );
+        // Take the closest room in the direction (first in sorted array)
+        const adjacentRoom = targetRooms[0];
         
         if (adjacentRoom) {
-            const newIndex = this.rooms.indexOf(adjacentRoom);
-            if (newIndex !== this.currentRoomIndex) {
-                this.currentRoomIndex = newIndex;
-                this.roomsVisited++;
-                document.getElementById('settings-room-number').textContent = this.roomsVisited;
-                this.showToast(`Entered: ${adjacentRoom.name}`);
+            // Verify the adjacent room has a connecting door on the opposite side
+            const oppositeSide = {
+                'north': 'south',
+                'south': 'north',
+                'east': 'west',
+                'west': 'east'
+            }[doorSide];
+            
+            const hasConnectingDoor = adjacentRoom.doors.some(door => door.side === oppositeSide);
+            
+            if (hasConnectingDoor) {
+                const newIndex = this.rooms.indexOf(adjacentRoom);
+                if (newIndex !== this.currentRoomIndex) {
+                    this.currentRoomIndex = newIndex;
+                    this.roomsVisited++;
+                    document.getElementById('settings-room-number').textContent = this.roomsVisited;
+                    this.showToast(`Entered: ${adjacentRoom.name}`);
 
-                console.log('Entered room:', adjacentRoom.name);                
-                // Update AI prompt based on room type
-                if (this.streamId) {
-                    const prompt = this.getPromptForRoom(adjacentRoom.name);
-                    console.log('Updating AI prompt to:', prompt);
-                    await this.updateParameters(prompt);
+                    console.log('Entered room:', adjacentRoom.name);                
+                    // Update AI prompt based on room's prompt field
+                    if (this.streamId && adjacentRoom.prompt) {
+                        console.log('Updating AI prompt to:', adjacentRoom.prompt);
+                        await this.updateParameters(adjacentRoom.prompt);
+                    }
                 }
+            } else {
+                console.log(`Adjacent room ${adjacentRoom.name} found but no connecting door on ${oppositeSide} side`);
             }
         } else {
-            console.log(`No room found at target position (${targetX}, ${targetZ})`);
-            // List all rooms for debugging
-            console.log('Available rooms:', this.rooms.map(r => `${r.name} at (${r.offsetX}, ${r.offsetZ})`));
+            console.log(`No adjacent room found ${doorSide} of ${currentRoom.name}`);
         }
     }
     
@@ -1151,6 +1196,7 @@ class DreamRoomsDroomGame {
         const doorwayDepthThreshold = 1.5; // How far from door plane to allow passage
         const doorwayWidthMargin = 0.8; // Extra margin beyond door width
         
+        // Check current room's doors
         currentRoom.doors.forEach(door => {
             const distX = Math.abs(playerPos.x - door.x);
             const distZ = Math.abs(playerPos.z - door.z);
@@ -1169,6 +1215,44 @@ class DreamRoomsDroomGame {
                 }
             }
         });
+        
+        // Also check adjacent rooms' doors to allow entry from outside
+        if (!inDoorway) {
+            const spacing = currentRoom.spacing || (currentRoom.size + currentRoom.wallThickness * 3 + 0.1);
+            const tolerance = 0.1;
+            
+            // Check all adjacent rooms
+            this.rooms.forEach(room => {
+                if (room === currentRoom) return;
+                
+                // Check if this room is adjacent to current room
+                const isAdjacent = 
+                    (Math.abs(room.offsetX - currentRoom.offsetX) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ - spacing) < tolerance) || // south
+                    (Math.abs(room.offsetX - currentRoom.offsetX) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ + spacing) < tolerance) || // north
+                    (Math.abs(room.offsetX - currentRoom.offsetX - spacing) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ) < tolerance) || // east
+                    (Math.abs(room.offsetX - currentRoom.offsetX + spacing) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ) < tolerance);   // west
+                
+                if (isAdjacent) {
+                    // Check this adjacent room's doors
+                    room.doors.forEach(door => {
+                        const distX = Math.abs(playerPos.x - door.x);
+                        const distZ = Math.abs(playerPos.z - door.z);
+                        
+                        if (door.side === 'north' || door.side === 'south') {
+                            if (distX < (door.width / 2 + doorwayWidthMargin) && 
+                                distZ < doorwayDepthThreshold) {
+                                inDoorway = true;
+                            }
+                        } else {
+                            if (distZ < (door.width / 2 + doorwayWidthMargin) && 
+                                distX < doorwayDepthThreshold) {
+                                inDoorway = true;
+                            }
+                        }
+                    });
+                }
+            });
+        }
         
         // Only apply wall collisions if not in a doorway
         if (!inDoorway) {
@@ -1358,12 +1442,6 @@ class DreamRoomsDroomGame {
             console.error('Error creating stream:', error);
             this.updateStreamStatus('Failed to create stream: ' + error.message, 'error');
         }
-    }
-    
-    // Get prompt based on room type
-    getPromptForRoom(roomName) {
-        const prompts = ["Fire", "Water", "Room"];
-        return prompts[Math.floor(Math.random() * prompts.length)];
     }
     
     // Update AI parameters

@@ -16,7 +16,8 @@
       },
       "doors": [
         { "side": "north", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 }
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
       ],
       "prompt": "underwater research station airlock, steel walls, blue lighting, water pressure gauges, submarine interior, deep sea facility, photorealistic",
       "furniture": [
@@ -104,8 +105,7 @@
         "ceiling": "#4B6E8A"
       },
       "doors": [
-        { "side": "north", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 }
+        { "side": "north", "width": 2, "height": 3 }
       ],
       "prompt": "underwater station crew quarters, bunk beds, personal lockers, submarine living space, compact design, blue lighting, photorealistic",
       "furniture": [
@@ -127,7 +127,8 @@
       },
       "doors": [
         { "side": "west", "width": 2, "height": 3 },
-        { "side": "north", "width": 2, "height": 3 }
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
       ],
       "prompt": "underwater hydroponics bay, growing plants, LED grow lights, green atmosphere, food production, sustainable farming, submarine interior, photorealistic",
       "furniture": [

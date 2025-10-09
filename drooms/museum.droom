@@ -17,7 +17,8 @@
       "doors": [
         { "side": "north", "width": 2, "height": 3 },
         { "side": "east", "width": 2, "height": 3 },
-        { "side": "west", "width": 2, "height": 3 }
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "grand museum entrance hall, marble columns, high ceiling, classical architecture, golden lighting, elegant interior, photorealistic, architectural photography",
       "furniture": [
@@ -38,7 +39,8 @@
       },
       "doors": [
         { "side": "east", "width": 2, "height": 3 },
-        { "side": "north", "width": 2, "height": 3 }
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "ancient egyptian museum gallery, hieroglyphics on walls, sandstone textures, golden artifacts, pharaoh statues, warm lighting, photorealistic",
       "furniture": [
@@ -175,7 +177,8 @@
       "doors": [
         { "side": "east", "width": 2, "height": 3 },
         { "side": "north", "width": 2, "height": 3 },
-        { "side": "west", "width": 2, "height": 3 }
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "african tribal museum gallery, wooden masks, vibrant textiles, tribal sculptures, earthy colors, traditional crafts, cultural heritage, photorealistic",
       "furniture": [
@@ -220,7 +223,6 @@
         "ceiling": "#778899"
       },
       "doors": [
-        { "side": "south", "width": 2, "height": 3 },
         { "side": "east", "width": 2, "height": 3 }
       ],
       "prompt": "industrial revolution museum gallery, iron machinery, steam engine displays, Victorian era technology, gears and cogs, factory aesthetic, photorealistic",
@@ -266,7 +268,6 @@
         "ceiling": "#FFFFFF"
       },
       "doors": [
-        { "side": "south", "width": 2, "height": 3 },
         { "side": "north", "width": 2, "height": 3, "exit": true }
       ],
       "prompt": "modern contemporary museum gallery, minimalist design, white walls, contemporary art, clean lines, gallery lighting, 21st century aesthetic, photorealistic",

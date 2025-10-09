@@ -16,7 +16,9 @@
       },
       "doors": [
         { "side": "north", "width": 2, "height": 3 },
-        { "side": "east", "width": 2, "height": 3 }
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "futuristic space station docking bay, metallic walls, neon blue lighting, sci-fi interior, airlock doors, spacecraft hangar, photorealistic",
       "furniture": [
@@ -194,7 +196,8 @@
       "doors": [
         { "side": "west", "width": 2, "height": 3 },
         { "side": "east", "width": 2, "height": 3 },
-        { "side": "north", "width": 2, "height": 3 }
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
       ],
       "prompt": "space station mess hall, metallic dining tables, futuristic cafeteria, gray industrial design, communal eating area, sci-fi interior, photorealistic",
       "furniture": [
@@ -258,7 +261,6 @@
         "ceiling": "#6A2A2A"
       },
       "doors": [
-        { "side": "south", "width": 2, "height": 3 },
         { "side": "north", "width": 2, "height": 3, "exit": true }
       ],
       "prompt": "space station escape pod bay, red emergency lighting, evacuation pods, alarm systems, emergency exit, dramatic sci-fi atmosphere, photorealistic",
