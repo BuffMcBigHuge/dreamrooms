@@ -1075,7 +1075,7 @@ class DreamRoomsGame {
                     Authorization: `Bearer ${apiKey}`,
                 },
                 body: JSON.stringify({
-                    pipeline_id: 'pip_qpUgXycjWF6YMeSL',
+                    pipeline_id: 'pip_SDXL-turbo',
                 }),
             });
             
@@ -1133,52 +1133,101 @@ class DreamRoomsGame {
         }
         
         const apiKey = document.getElementById('apiKey').value.trim();
-        const prompt = document.getElementById('aiPrompt').value || 'dreamy room';
+        const prompt = document.getElementById('aiPrompt').value || 'Room';
         const negativePrompt = document.getElementById('negativePrompt').value || 'blurry, low quality, flat, 2d';
+        const pipelineParamsText = document.getElementById('pipelineParams').value.trim();
         
         console.log('updateParameters called with:', {
             prompt,
             negativePrompt,
             streamId: this.streamId,
+            hasCustomParams: !!pipelineParamsText
         });
         
-        const params = {
-            model_id: 'streamdiffusion',
-            pipeline: 'live-video-to-video',
-            params: {
-                model_id: 'stabilityai/sd-turbo',
-                prompt: prompt,
-                prompt_interpolation_method: 'slerp',
-                normalize_prompt_weights: true,
-                normalize_seed_weights: true,
-                negative_prompt: negativePrompt,
-                num_inference_steps: 50,
-                seed: 42,
-                t_index_list: [0, 8, 17],
-                controlnets: [
-                    {
-                        conditioning_scale: 0.22,
-                        control_guidance_end: 1,
-                        control_guidance_start: 0,
-                        enabled: true,
-                        model_id: 'thibaud/controlnet-sd21-openpose-diffusers',
-                        preprocessor: 'pose_tensorrt',
-                        preprocessor_params: {},
-                    },
-                    {
-                        conditioning_scale: 0.18,
-                        control_guidance_end: 1,
-                        control_guidance_start: 0,
-                        enabled: true,
-                        model_id: 'thibaud/controlnet-sd21-canny-diffusers',
-                        preprocessor: 'canny',
-                        preprocessor_params: {
-                            high_threshold: 200,
-                            low_threshold: 100,
-                        },
-                    },
-                ],
+        // Default pipeline parameters (SDXL-turbo)
+        let pipelineParams = {
+            seed: 42,
+            delta: 0.7,
+            width: 512,
+            height: 512,
+            prompt: prompt,
+            model_id: 'stabilityai/sdxl-turbo',
+            lora_dict: null,
+            ip_adapter: {
+                type: 'regular',
+                scale: 1,
+                enabled: false
             },
+            controlnets: [
+                {
+                    enabled: true,
+                    model_id: 'xinsir/controlnet-depth-sdxl-1.0',
+                    preprocessor: 'depth_tensorrt',
+                    conditioning_scale: 0.58,
+                    preprocessor_params: {},
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                },
+                {
+                    enabled: true,
+                    model_id: 'xinsir/controlnet-canny-sdxl-1.0',
+                    preprocessor: 'canny',
+                    conditioning_scale: 0,
+                    preprocessor_params: {
+                        low_threshold: 100,
+                        high_threshold: 200
+                    },
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                },
+                {
+                    enabled: true,
+                    model_id: 'xinsir/controlnet-tile-sdxl-1.0',
+                    preprocessor: 'feedback',
+                    conditioning_scale: 0.21,
+                    preprocessor_params: {
+                        feedback_strength: 0.5
+                    },
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                }
+            ],
+            acceleration: 'tensorrt',
+            do_add_noise: true,
+            t_index_list: [5],
+            use_lcm_lora: true,
+            guidance_scale: 1,
+            negative_prompt: negativePrompt,
+            num_inference_steps: 50,
+            use_denoising_batch: true,
+            normalize_seed_weights: true,
+            normalize_prompt_weights: true,
+            seed_interpolation_method: 'linear',
+            ip_adapter_style_image_url: 'https://storage.googleapis.com/thom-vod-testing/style-presets/default_preset.png',
+            enable_similar_image_filter: false,
+            prompt_interpolation_method: 'linear',
+            similar_image_filter_threshold: 0.98,
+            similar_image_filter_max_skip_frame: 10
+        };
+        
+        // If custom JSON is provided, parse and merge it
+        if (pipelineParamsText) {
+            try {
+                const customParams = JSON.parse(pipelineParamsText);
+                // Merge custom params with defaults, custom takes precedence
+                pipelineParams = { ...pipelineParams, ...customParams };
+                console.log('Using custom pipeline parameters:', customParams);
+            } catch (error) {
+                console.error('Error parsing custom pipeline parameters:', error);
+                this.updateStreamStatus('Invalid JSON in pipeline parameters', 'error');
+                return;
+            }
+        }
+        
+        const params = {
+            model_id: 'streamdiffusion-sdxl',
+            pipeline: 'live-video-to-video',
+            params: pipelineParams
         };
         
         try {
@@ -1236,8 +1285,82 @@ class DreamRoomsGame {
             this.updateParameters();
         });
         
+        // Populate default pipeline parameters
+        this.populateDefaultParams();
+        
         // Start canvas streaming when game initializes
         this.startCanvasStream();
+    }
+    
+    // Populate the textarea with default pipeline parameters
+    populateDefaultParams() {
+        const defaultParams = {
+            seed: 42,
+            delta: 0.7,
+            width: 512,
+            height: 512,
+            prompt: "Room",
+            model_id: "stabilityai/sdxl-turbo",
+            lora_dict: null,
+            ip_adapter: {
+                type: "regular",
+                scale: 1,
+                enabled: false
+            },
+            controlnets: [
+                {
+                    enabled: true,
+                    model_id: "xinsir/controlnet-depth-sdxl-1.0",
+                    preprocessor: "depth_tensorrt",
+                    conditioning_scale: 0.58,
+                    preprocessor_params: {},
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                },
+                {
+                    enabled: true,
+                    model_id: "xinsir/controlnet-canny-sdxl-1.0",
+                    preprocessor: "canny",
+                    conditioning_scale: 0,
+                    preprocessor_params: {
+                        low_threshold: 100,
+                        high_threshold: 200
+                    },
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                },
+                {
+                    enabled: true,
+                    model_id: "xinsir/controlnet-tile-sdxl-1.0",
+                    preprocessor: "feedback",
+                    conditioning_scale: 0.21,
+                    preprocessor_params: {
+                        feedback_strength: 0.5
+                    },
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                }
+            ],
+            acceleration: "tensorrt",
+            do_add_noise: true,
+            t_index_list: [5],
+            use_lcm_lora: true,
+            guidance_scale: 1,
+            negative_prompt: "blurry, low quality, flat, 2d",
+            num_inference_steps: 50,
+            use_denoising_batch: true,
+            normalize_seed_weights: true,
+            normalize_prompt_weights: true,
+            seed_interpolation_method: "linear",
+            ip_adapter_style_image_url: "https://storage.googleapis.com/thom-vod-testing/style-presets/default_preset.png",
+            enable_similar_image_filter: false,
+            prompt_interpolation_method: "linear",
+            similar_image_filter_threshold: 0.98,
+            similar_image_filter_max_skip_frame: 10
+        };
+        
+        const textarea = document.getElementById('pipelineParams');
+        textarea.value = JSON.stringify(defaultParams, null, 2);
     }
     
     animate() {
