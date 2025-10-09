@@ -308,13 +308,13 @@ class DreamRoomsDroomGame {
         const roomSize = roomData.size || 10;
         const wallThickness = 0.3; // Increased for better visibility and doorframe alignment
         const position = roomData.position || { x: 0, y: 0, z: 0 };
-        
+
         // Spacing calculation:
         // - Inner room size: roomSize
         // - Wall thickness on each side: wallThickness * 2
-        // - Gap between adjacent rooms: wallThickness (allows doorframe to bridge)
-        // Total spacing = roomSize + wallThickness * 3
-        const roomSpacing = roomSize + wallThickness * 3;
+        // - Gap between adjacent rooms: wallThickness + 0.1 (allows doorframe to bridge and prevents visual artifacts)
+        // Total spacing = roomSize + wallThickness * 3 + 0.1
+        const roomSpacing = roomSize + wallThickness * 3 + 0.1;
         
         const room = {
             id: roomData.id,
@@ -388,43 +388,43 @@ class DreamRoomsDroomGame {
             doorMap[door.side] = door;
         });
         
-        // North wall - position so outer surface is at room boundary
+        // North wall
         const northDoor = doorMap['north'];
         this.createWall(
-            room, position.x, position.y + 2, position.z - roomSize/2 + wallThickness/2,
+            room, position.x, position.y + 2, position.z - roomSize/2,
             roomSize, 4, wallThickness, wallMaterial, 'north',
             northDoor ? northDoor.width : 0,
             northDoor ? northDoor.height : 0,
             noiseIntensity * 0.8, noiseFrequency,
             northDoor ? northDoor.exit : false
         );
-
-        // South wall - position so outer surface is at room boundary
+        
+        // South wall
         const southDoor = doorMap['south'];
         this.createWall(
-            room, position.x, position.y + 2, position.z + roomSize/2 - wallThickness/2,
+            room, position.x, position.y + 2, position.z + roomSize/2,
             roomSize, 4, wallThickness, wallMaterial, 'south',
             southDoor ? southDoor.width : 0,
             southDoor ? southDoor.height : 0,
             noiseIntensity * 0.8, noiseFrequency,
             southDoor ? southDoor.exit : false
         );
-
-        // West wall - position so outer surface is at room boundary
+        
+        // West wall
         const westDoor = doorMap['west'];
         this.createWall(
-            room, position.x - roomSize/2 + wallThickness/2, position.y + 2, position.z,
+            room, position.x - roomSize/2, position.y + 2, position.z,
             wallThickness, 4, roomSize, wallMaterial, 'west',
             westDoor ? westDoor.width : 0,
             westDoor ? westDoor.height : 0,
             noiseIntensity * 0.8, noiseFrequency,
             westDoor ? westDoor.exit : false
         );
-
-        // East wall - position so outer surface is at room boundary
+        
+        // East wall
         const eastDoor = doorMap['east'];
         this.createWall(
-            room, position.x + roomSize/2 - wallThickness/2, position.y + 2, position.z,
+            room, position.x + roomSize/2, position.y + 2, position.z,
             wallThickness, 4, roomSize, wallMaterial, 'east',
             eastDoor ? eastDoor.width : 0,
             eastDoor ? eastDoor.height : 0,
@@ -571,9 +571,9 @@ class DreamRoomsDroomGame {
             });
             
             // Frame dimensions
-            const frameThickness = 0.1;
-            // Frame depth should be just thick enough to be visible but not interfere
-            const frameDepth = wallThick + room.wallThickness;
+            const frameThickness = 0.15;
+            // Frame depth should bridge the gap: current wall + gap + adjacent wall
+            const frameDepth = wallThick + room.wallThickness * 2;
             
             // Create frame geometries based on orientation
             let frameSideGeometry, frameTopGeometry;
@@ -800,7 +800,7 @@ class DreamRoomsDroomGame {
     async tryEnterAdjacentRoom(doorSide, currentRoom) {
         // Find adjacent room based on door direction
         // Use spacing instead of size to account for gaps between rooms
-        const spacing = currentRoom.spacing || (currentRoom.size + 2);
+        const spacing = currentRoom.spacing || (currentRoom.size + currentRoom.wallThickness * 3 + 0.1);
         let targetX = currentRoom.offsetX;
         let targetZ = currentRoom.offsetZ;
         

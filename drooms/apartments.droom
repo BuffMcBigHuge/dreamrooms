@@ -144,7 +144,7 @@
     {
       "id": 6,
       "name": "Japanese Zen",
-      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "position": { "x": 8.9, "y": 0, "z": 8.9 },
       "size": 8,
       "colors": {
         "walls": "#F5F5DC",
@@ -210,7 +210,7 @@
     {
       "id": 9,
       "name": "Victorian Parlor",
-      "position": { "x": 8.9, "y": 0, "z": 8.9 },
+      "position": { "x": 8.9, "y": 0, "z": 17.8 },
       "size": 8,
       "colors": {
         "walls": "#8B0000",
@@ -233,7 +233,7 @@
     {
       "id": 10,
       "name": "Coastal Beach House",
-      "position": { "x": 17.8, "y": 0, "z": 8.9 },
+      "position": { "x": 17.8, "y": 0, "z": 17.8 },
       "size": 8,
       "colors": {
         "walls": "#87CEEB",
@@ -256,7 +256,7 @@
     {
       "id": 11,
       "name": "Penthouse Luxury",
-      "position": { "x": 17.8, "y": 0, "z": 17.8 },
+      "position": { "x": 17.8, "y": 0, "z": 26.7 },
       "size": 8,
       "colors": {
         "walls": "#2F4F4F",
@@ -264,8 +264,8 @@
         "ceiling": "#000000"
       },
       "doors": [
-        { "side": "south", "width": 2, "height": 3 },
-        { "side": "north", "width": 2, "height": 3, "exit": true }
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3, "exit": true }
       ],
       "prompt": "luxurious penthouse apartment, high ceiling, marble floors, gold accents, designer furniture, opulent decor, city skyline, photorealistic",
       "furniture": [
