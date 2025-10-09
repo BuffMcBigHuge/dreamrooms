@@ -1,0 +1,29 @@
+{
+  "name": "dreamrooms",
+  "version": "1.0.0",
+  "description": "DreamRooms - A first-person 3D room navigation game built with Three.js",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server . -p 8080 -c-1 --cors",
+    "dev": "http-server . -p 8080 -c-1 --cors -o",
+    "droom": "http-server . -p 8080 -c-1 --cors -o /index-droom.html"
+  },
+  "keywords": [
+    "three.js",
+    "3d",
+    "game",
+    "webgl",
+    "first-person"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "^0.1.9"
+  }
+}

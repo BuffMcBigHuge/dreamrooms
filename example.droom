@@ -1,0 +1,122 @@
+{
+  "name": "Dream Garden Gallery",
+  "author": "DreamRooms Team",
+  "version": "1.0",
+  "description": "A beautiful gallery space with garden rooms and art displays",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Main Gallery",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 10,
+      "colors": {
+        "walls": "#9B7653",
+        "floor": "#654321",
+        "ceiling": "#4A3520"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 3.5 }, "rotation": 3.14159 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 0, "y": 0.8, "z": 0 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": -4.9, "y": 2, "z": 0 }, "rotation": 1.5708, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 4.9, "y": 2, "z": 0 }, "rotation": -1.5708, "variant": 1 }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Zen Garden",
+      "position": { "x": 0, "y": 0, "z": -10 },
+      "size": 10,
+      "colors": {
+        "walls": "#556B2F",
+        "floor": "#3D5229",
+        "ceiling": "#2F4F2F"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 0 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Library Corner",
+      "position": { "x": 10, "y": 0, "z": 0 },
+      "size": 10,
+      "colors": {
+        "walls": "#704214",
+        "floor": "#5C3317",
+        "ceiling": "#3E2723"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 3 }, "rotation": 3.14159 },
+        { "type": "table", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 0 },
+        { "type": "planter", "position": { "x": -3, "y": 0.8, "z": -3 }, "variant": 0 },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } },
+        { "type": "pictureFrame", "position": { "x": -4.9, "y": 2.5, "z": 0 }, "rotation": 1.5708, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": 0, "y": 2.2, "z": 4.9 }, "rotation": 3.14159, "variant": 0 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Secret Workshop",
+      "position": { "x": 10, "y": 0, "z": -10 },
+      "size": 10,
+      "colors": {
+        "walls": "#4A4A4A",
+        "floor": "#2F2F2F",
+        "ceiling": "#1A1A1A"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": -3.5, "y": 0, "z": -3.5 } },
+        { "type": "boxPile", "position": { "x": 3.5, "y": 0, "z": -3.5 } },
+        { "type": "boxPile", "position": { "x": -3.5, "y": 0, "z": 3.5 } },
+        { "type": "boxPile", "position": { "x": 3.5, "y": 0, "z": 3.5 } },
+        { "type": "planter", "position": { "x": 0, "y": 0.8, "z": 0 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Reading Nook",
+      "position": { "x": -10, "y": 0, "z": -10 },
+      "size": 10,
+      "colors": {
+        "walls": "#8B5A3C",
+        "floor": "#6B4423",
+        "ceiling": "#4D3319"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 0 }, "rotation": 0 },
+        { "type": "table", "position": { "x": -2.5, "y": 0, "z": 3 }, "variant": 0 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": 0, "y": 2, "z": -4.9 }, "rotation": 0, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -2, "y": 2.5, "z": 4.9 }, "rotation": 3.14159, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": 2, "y": 2.5, "z": 4.9 }, "rotation": 3.14159, "variant": 0 }
+      ]
+    }
+  ]
+}
+
