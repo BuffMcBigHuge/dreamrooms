@@ -1,0 +1,252 @@
+{
+  "name": "Wild West Saloon Town",
+  "author": "DreamRooms Team",
+  "version": "3.0",
+  "description": "Explore an old western town with 11 connected rooms. From saloon to sheriff's office, find your way to the train station exit.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Town Square",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#D2B48C",
+        "floor": "#8B7355",
+        "ceiling": "#87CEEB"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "wild west town square, wooden buildings, dusty streets, old west architecture, frontier town, western atmosphere, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Rusty Nail Saloon",
+      "position": { "x": 0, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B4513",
+        "floor": "#654321",
+        "ceiling": "#A0522D"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "wild west saloon interior, wooden bar counter, whiskey bottles, swinging doors, oil lamps, poker tables, old west tavern, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": -2, "y": 0, "z": -1 }, "variant": 1 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": -1 }, "variant": 0 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 2 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "General Store",
+      "position": { "x": -8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#CD853F",
+        "floor": "#8B7355",
+        "ceiling": "#DEB887"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "old west general store, wooden shelves, barrels and crates, merchandise, frontier supplies, rustic interior, western shop, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": 2.5 } },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 2 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Sheriff's Office",
+      "position": { "x": -8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#A0522D",
+        "floor": "#654321",
+        "ceiling": "#BC8F8F"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "wild west sheriff's office, jail cells, wanted posters on walls, badge on desk, lawman office, frontier justice, old west interior, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": 3 } },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": -2.5 }, "rotation": 1.57, "variant": 1 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Blacksmith Shop",
+      "position": { "x": -8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#696969",
+        "floor": "#2F4F4F",
+        "ceiling": "#808080"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "wild west blacksmith shop, forge fire, anvil, horseshoes, metalworking tools, hot coals, frontier smithy, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Doctor's Office",
+      "position": { "x": 8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#F5DEB3",
+        "floor": "#D2B48C",
+        "ceiling": "#FAEBD7"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "old west doctor's office, medical cabinet, examination table, vintage medicine bottles, frontier clinic, rustic medical room, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2 }, "variant": 2 },
+        { "type": "dresser", "position": { "x": -3, "y": 0, "z": 2.5 }, "rotation": 1.57 },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Boarding House",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#DEB887",
+        "floor": "#BC8F8F",
+        "ceiling": "#F5DEB3"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "wild west boarding house bedroom, simple wooden bed, washbasin, oil lamp, rustic furniture, frontier lodging, old west room, photorealistic",
+      "furniture": [
+        { "type": "bed", "position": { "x": -2.5, "y": 0, "z": -2 }, "rotation": 0, "variant": 0 },
+        { "type": "nightstand", "position": { "x": -2.5, "y": 0, "z": 1 }, "rotation": 0 },
+        { "type": "dresser", "position": { "x": 3, "y": 0, "z": 2.5 }, "rotation": -1.57 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": -2 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Bank Vault",
+      "position": { "x": 17.8, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#4A4A4A",
+        "floor": "#2A2A2A",
+        "ceiling": "#5A5A5A"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "old west bank vault, metal safe, gold bars, money bags, secure room, frontier bank interior, western vault, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": 3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Stable",
+      "position": { "x": 17.8, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B7355",
+        "floor": "#6B5345",
+        "ceiling": "#9B8365"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "wild west stable, horse stalls, hay bales, wooden beams, saddles and tack, frontier barn interior, rustic stable, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": 0, "y": 0, "z": 3 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -1 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Church",
+      "position": { "x": 0, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFFAF0",
+        "floor": "#8B7355",
+        "ceiling": "#FFF8DC"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "old west church interior, wooden pews, simple altar, cross on wall, frontier chapel, peaceful atmosphere, western church, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Train Station",
+      "position": { "x": 0, "y": 0, "z": 17.8 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B6914",
+        "floor": "#654321",
+        "ceiling": "#A0826D"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "prompt": "old west train station, railway platform, ticket office, steam locomotive in distance, frontier depot, western travel hub, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": 3 } }
+      ]
+    }
+  ]
+}
+

@@ -20,7 +20,9 @@
         { "side": "east", "width": 2, "height": 3 },
         { "side": "west", "width": 2, "height": 3 }
       ],
-      "furniture": []
+      "prompt": "",
+      "furniture": [],
+
     },
     {
       "id": 1,
@@ -35,6 +37,7 @@
       "doors": [
         { "side": "south", "width": 2, "height": 3 }
       ],
+      "prompt": "",
       "furniture": []
     },
     {
@@ -50,6 +53,7 @@
       "doors": [
         { "side": "north", "width": 2, "height": 3 }
       ],
+      "prompt": "",
       "furniture": []
     },
     {
@@ -66,6 +70,7 @@
         { "side": "west", "width": 2, "height": 3 },
         { "side": "north", "width": 2, "height": 3, "exit": true }
       ],
+      "prompt": "",
       "furniture": []
     },
     {
@@ -81,6 +86,7 @@
       "doors": [
         { "side": "east", "width": 2, "height": 3 }
       ],
+      "prompt": "",
       "furniture": []
     }
   ]

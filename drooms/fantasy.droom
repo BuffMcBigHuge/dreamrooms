@@ -1,0 +1,278 @@
+{
+  "name": "Enchanted Castle Quest",
+  "author": "DreamRooms Team",
+  "version": "3.0",
+  "description": "Journey through a magical fantasy castle with 12 mystical chambers. From the throne room to the dragon's lair, find the portal exit.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Grand Entrance Hall",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B7355",
+        "floor": "#654321",
+        "ceiling": "#A0826D"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "fantasy castle entrance hall, stone walls, medieval architecture, torches on walls, grand staircase, magical atmosphere, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Throne Room",
+      "position": { "x": 0, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B0000",
+        "floor": "#4B0000",
+        "ceiling": "#A52A2A"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "fantasy throne room, royal throne, red velvet drapes, golden crown, medieval castle interior, regal atmosphere, majestic hall, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": -2.5 }, "rotation": 0 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 2 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Wizard's Tower",
+      "position": { "x": -8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#483D8B",
+        "floor": "#2F2F4F",
+        "ceiling": "#6A5ACD"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "wizard's tower chamber, spell books, magic crystals, glowing potions, arcane symbols, mystical atmosphere, fantasy magic room, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Armory",
+      "position": { "x": -8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#696969",
+        "floor": "#4A4A4A",
+        "ceiling": "#808080"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "medieval castle armory, suits of armor, swords and shields on walls, weapons rack, knight's equipment, fantasy arsenal, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": -2.5 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 2 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": -2.5 }, "rotation": 1.57, "variant": 2 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Royal Banquet Hall",
+      "position": { "x": -8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#CD853F",
+        "floor": "#8B7355",
+        "ceiling": "#DEB887"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "fantasy banquet hall, long feast table, candelabras, royal dining, medieval feast setup, castle dining room, ornate interior, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Alchemist's Laboratory",
+      "position": { "x": 8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#2F4F2F",
+        "floor": "#1A3A1A",
+        "ceiling": "#3D5A3D"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "alchemist laboratory, bubbling potions, glass vials, mystical ingredients, green glowing liquids, fantasy chemistry, medieval science, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": -2, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": 3 } },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Treasury Vault",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFD700",
+        "floor": "#DAA520",
+        "ceiling": "#FFA500"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "fantasy treasury vault, gold coins piles, jewels and gems, treasure chests, glittering wealth, dragon's hoard, magical riches, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": 3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Enchanted Garden",
+      "position": { "x": 17.8, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#90EE90",
+        "floor": "#228B22",
+        "ceiling": "#98FB98"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "enchanted garden, magical flowers, glowing plants, fairy lights, mystical vegetation, fantasy botanical garden, ethereal atmosphere, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 0 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Royal Bedchamber",
+      "position": { "x": 17.8, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B008B",
+        "floor": "#4B0082",
+        "ceiling": "#9370DB"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "royal fantasy bedchamber, canopy bed, purple silk drapes, ornate furniture, luxury medieval bedroom, princess chamber, magical interior, photorealistic",
+      "furniture": [
+        { "type": "bed", "position": { "x": 0, "y": 0, "z": -2 }, "rotation": 0, "variant": 0 },
+        { "type": "nightstand", "position": { "x": -2, "y": 0, "z": -2 }, "rotation": 0 },
+        { "type": "nightstand", "position": { "x": 2, "y": 0, "z": -2 }, "rotation": 0 },
+        { "type": "dresser", "position": { "x": 3, "y": 0, "z": 2.5 }, "rotation": -1.57 },
+        { "type": "mirror", "position": { "x": -3.9, "y": 0, "z": 2.5 }, "rotation": 1.57, "variant": 2 }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Library of Ancient Tomes",
+      "position": { "x": 0, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#654321",
+        "floor": "#4A3728",
+        "ceiling": "#7E5C3F"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "fantasy castle library, towering bookshelves, ancient manuscripts, magical grimoires, leather-bound books, scholarly atmosphere, medieval study, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 2.5 }, "rotation": 3.14 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Chapel of Light",
+      "position": { "x": 0, "y": 0, "z": 17.8 },
+      "size": 8,
+      "colors": {
+        "walls": "#F0E68C",
+        "floor": "#FFD700",
+        "ceiling": "#FFFACD"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "fantasy chapel of light, golden glow, sacred altar, stained glass windows, holy atmosphere, divine architecture, magical sanctuary, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Portal Chamber",
+      "position": { "x": 0, "y": 0, "z": 26.7 },
+      "size": 8,
+      "colors": {
+        "walls": "#00FFFF",
+        "floor": "#008B8B",
+        "ceiling": "#40E0D0"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "prompt": "magical portal chamber, glowing arcane circle, mystical energy, swirling vortex, fantasy teleportation room, dimensional gateway, ethereal blue light, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 2 }, "variant": 2 }
+      ]
+    }
+  ]
+}
+

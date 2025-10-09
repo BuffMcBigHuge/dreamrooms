@@ -1,0 +1,284 @@
+{
+  "name": "Museum of Ancient History",
+  "author": "DreamRooms Team",
+  "version": "3.0",
+  "description": "Journey through a vast museum showcasing different eras of human history. 12 connected exhibition halls with a single exit.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Grand Entrance Hall",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#F5F5DC",
+        "floor": "#8B7355",
+        "ceiling": "#FFFAF0"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "grand museum entrance hall, marble columns, high ceiling, classical architecture, golden lighting, elegant interior, photorealistic, architectural photography",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Ancient Egypt Gallery",
+      "position": { "x": -8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#D4A574",
+        "floor": "#8B7355",
+        "ceiling": "#C9A675"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "ancient egyptian museum gallery, hieroglyphics on walls, sandstone textures, golden artifacts, pharaoh statues, warm lighting, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": 2.5 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": 2.5 }, "rotation": 1.57, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Greek Classical Era",
+      "position": { "x": -8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFFFFF",
+        "floor": "#D3D3D3",
+        "ceiling": "#F0F8FF"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "ancient greek gallery, white marble columns, classical sculptures, ionic pillars, mediterranean blue accents, museum lighting, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 0 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 0 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": 2.5 }, "rotation": 1.57, "variant": 1 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 2 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Roman Empire Hall",
+      "position": { "x": 0, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B0000",
+        "floor": "#A0522D",
+        "ceiling": "#CD853F"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "ancient roman gallery, red marble walls, corinthian columns, bronze statues, imperial grandeur, classical architecture, museum interior, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Medieval Knights Chamber",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#4A4A4A",
+        "floor": "#2F4F4F",
+        "ceiling": "#696969"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "medieval museum gallery, stone walls, suits of armor, shields and swords, castle interior, torchlight atmosphere, gothic architecture, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": -2.5 }, "rotation": 1.57, "variant": 2 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Renaissance Art Wing",
+      "position": { "x": 8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B4513",
+        "floor": "#CD853F",
+        "ceiling": "#DEB887"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "renaissance museum gallery, ornate wood paneling, classical paintings, gold frames, italian architecture, warm lighting, artistic masterpieces, photorealistic",
+      "furniture": [
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": 2.5 }, "rotation": 1.57, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 3.9, "y": 1.8, "z": 2.5 }, "rotation": -1.57, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Asian Heritage Room",
+      "position": { "x": 8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFE4B5",
+        "floor": "#8B4513",
+        "ceiling": "#FAEBD7"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "asian heritage museum gallery, bamboo accents, silk screens, chinese ceramics, japanese scrolls, zen atmosphere, cultural artifacts, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": -2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": 3 }, "variant": 0 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 0 },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 1 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "African Tribal Arts",
+      "position": { "x": 0, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B4513",
+        "floor": "#D2691E",
+        "ceiling": "#A0522D"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "african tribal museum gallery, wooden masks, vibrant textiles, tribal sculptures, earthy colors, traditional crafts, cultural heritage, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": 2.5 }, "rotation": 1.57, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 3.9, "y": 1.8, "z": 2.5 }, "rotation": -1.57, "variant": 2 },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Native American Artifacts",
+      "position": { "x": -8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#CD853F",
+        "floor": "#8B7355",
+        "ceiling": "#D2B48C"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "native american museum gallery, turquoise accents, pottery displays, traditional weaving, tribal patterns, southwestern style, cultural exhibits, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 1 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -1.5 }, "variant": 1 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Industrial Revolution",
+      "position": { "x": -8.9, "y": 0, "z": 17.8 },
+      "size": 8,
+      "colors": {
+        "walls": "#696969",
+        "floor": "#2F4F4F",
+        "ceiling": "#778899"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "industrial revolution museum gallery, iron machinery, steam engine displays, Victorian era technology, gears and cogs, factory aesthetic, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": 3 } },
+        { "type": "table", "position": { "x": 1, "y": 0, "z": 1 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": -2.5 }, "rotation": 1.57, "variant": 1 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "World War Exhibit",
+      "position": { "x": 0, "y": 0, "z": 17.8 },
+      "size": 8,
+      "colors": {
+        "walls": "#556B2F",
+        "floor": "#8B7355",
+        "ceiling": "#6B8E23"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "world war museum gallery, military uniforms, historical photographs, wartime artifacts, memorial atmosphere, somber colors, educational displays, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": 2.5 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 2.5 } },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": -2.5 }, "rotation": 1.57, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Modern Era Gallery",
+      "position": { "x": 0, "y": 0, "z": 26.7 },
+      "size": 8,
+      "colors": {
+        "walls": "#F0F0F0",
+        "floor": "#A9A9A9",
+        "ceiling": "#FFFFFF"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "prompt": "modern contemporary museum gallery, minimalist design, white walls, contemporary art, clean lines, gallery lighting, 21st century aesthetic, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": 2.5 }, "rotation": 1.57, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 3.9, "y": 1.8, "z": 2.5 }, "rotation": -1.57, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": 3.9 }, "rotation": 3.14, "variant": 2 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 }
+      ]
+    }
+  ]
+}
+

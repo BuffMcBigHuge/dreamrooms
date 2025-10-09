@@ -1,0 +1,232 @@
+{
+  "name": "Underwater Research Station",
+  "author": "DreamRooms Team",
+  "version": "3.0",
+  "description": "Deep sea research station with 10 pressurized chambers. Navigate through the aquatic facility to reach the submarine bay exit.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Decompression Airlock",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#2E4A62",
+        "floor": "#1C3040",
+        "ceiling": "#3D5A73"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "underwater research station airlock, steel walls, blue lighting, water pressure gauges, submarine interior, deep sea facility, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Marine Biology Lab",
+      "position": { "x": 0, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#1F4D5C",
+        "floor": "#143340",
+        "ceiling": "#2A5F6F"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "underwater marine biology laboratory, aquarium tanks, scientific equipment, coral samples, blue ambient light, research station, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": -2, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 2 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Observation Dome",
+      "position": { "x": -8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#0E3A52",
+        "floor": "#0A2636",
+        "ceiling": "#1A4D68"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "underwater observation dome, panoramic ocean view, bioluminescent creatures, deep blue water, glass dome ceiling, aquatic research, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 0 }, "rotation": 0 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 2.5 }, "variant": 0 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Equipment Storage",
+      "position": { "x": -8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#35546A",
+        "floor": "#23394B",
+        "ceiling": "#476880"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "underwater equipment storage room, diving gear, oxygen tanks, metal shelves, industrial lighting, submarine storage, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": 2.5 } },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": 2.5 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Crew Quarters",
+      "position": { "x": -8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#3A5A73",
+        "floor": "#2B4558",
+        "ceiling": "#4B6E8A"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "underwater station crew quarters, bunk beds, personal lockers, submarine living space, compact design, blue lighting, photorealistic",
+      "furniture": [
+        { "type": "bed", "position": { "x": -2.5, "y": 0, "z": -2 }, "rotation": 0, "variant": 0 },
+        { "type": "bed", "position": { "x": 2.5, "y": 0, "z": -2 }, "rotation": 0, "variant": 0 },
+        { "type": "nightstand", "position": { "x": -2.5, "y": 0, "z": 1 }, "rotation": 0 },
+        { "type": "dresser", "position": { "x": 3, "y": 0, "z": 3 }, "rotation": -1.57 }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Hydroponics Bay",
+      "position": { "x": 8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#2D4F3E",
+        "floor": "#1E3529",
+        "ceiling": "#3D6352"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "underwater hydroponics bay, growing plants, LED grow lights, green atmosphere, food production, sustainable farming, submarine interior, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": -2.5 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": -2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -2.5 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": 2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": 2.5 }, "variant": 0 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Control Center",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#2A4158",
+        "floor": "#1A2D3E",
+        "ceiling": "#3A5570"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "underwater control center, monitoring screens, instrument panels, navigation equipment, command station, high-tech interior, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2 }, "variant": 2 },
+        { "type": "table", "position": { "x": -2, "y": 0, "z": 1 }, "variant": 1 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 1 }, "variant": 1 },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Medical Bay",
+      "position": { "x": 17.8, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#F0F8FF",
+        "floor": "#D3D3D3",
+        "ceiling": "#FFFFFF"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "underwater medical bay, examination table, medical equipment, sterile white interior, first aid station, submarine clinic, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2 }, "variant": 2 },
+        { "type": "dresser", "position": { "x": -3, "y": 0, "z": 2.5 }, "rotation": 1.57 },
+        { "type": "dresser", "position": { "x": 3, "y": 0, "z": 2.5 }, "rotation": -1.57 },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Mess Hall",
+      "position": { "x": 17.8, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#4A5A6A",
+        "floor": "#34424E",
+        "ceiling": "#5D6D7E"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "underwater mess hall, dining tables, metal chairs, cafeteria setup, submarine dining area, communal eating space, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": -2, "y": 0, "z": -1.5 }, "variant": 2 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": -1.5 }, "variant": 2 },
+        { "type": "table", "position": { "x": -2, "y": 0, "z": 2 }, "variant": 1 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 2 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Submarine Bay",
+      "position": { "x": 17.8, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#1F3A4F",
+        "floor": "#12222E",
+        "ceiling": "#2D4E66"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "prompt": "underwater submarine bay, docking area, metal grating floor, emergency escape pods, deep sea exit, industrial maritime interior, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 2 }, "variant": 2 }
+      ]
+    }
+  ]
+}
+

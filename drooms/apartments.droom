@@ -1,0 +1,283 @@
+{
+  "name": "Luxury Apartments Complex",
+  "author": "DreamRooms Team",
+  "version": "3.0",
+  "description": "Journey through different styles of luxury apartments - from studio to penthouse.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Lobby Entrance",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#E8DCC8",
+        "floor": "#8B7355",
+        "ceiling": "#F5F5DC"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "luxurious modern apartment lobby, marble floors, golden accents, chandelier, contemporary design, photorealistic, architectural photography",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": -2.5 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -2.5 }, "variant": 2 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Studio Apartment - Minimalist",
+      "position": { "x": -8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFFFFF",
+        "floor": "#D3D3D3",
+        "ceiling": "#F8F8F8"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "minimalist studio apartment, white walls, scandinavian design, clean lines, wooden floor, natural light, modern furniture, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": 2 }, "rotation": 3.14 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 0 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -2.5 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Industrial Loft",
+      "position": { "x": -8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#5D4E37",
+        "floor": "#3E2723",
+        "ceiling": "#424242"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "industrial loft apartment, exposed brick walls, concrete floor, metal beams, vintage furniture, Edison bulbs, urban style, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": -2 }, "rotation": 0.785 },
+        { "type": "table", "position": { "x": 1.5, "y": 0, "z": 1.5 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": 2.5 } },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Mid-Century Modern",
+      "position": { "x": 0, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#DEB887",
+        "floor": "#CD853F",
+        "ceiling": "#F4A460"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "mid-century modern apartment, wood paneling, retro furniture, teak wood, geometric patterns, 1960s design, warm colors, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": -2.5 }, "rotation": 0 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 1 }, "variant": 1 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": 2.5 }, "rotation": 1.57, "variant": 1 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Art Deco Suite",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#2C1810",
+        "floor": "#FFD700",
+        "ceiling": "#1A1A1A"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "art deco apartment, geometric patterns, gold accents, black and gold color scheme, luxurious materials, 1920s glamour, marble, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 2 }, "rotation": 3.14 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -1 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Bohemian Retreat",
+      "position": { "x": 8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B4789",
+        "floor": "#CD853F",
+        "ceiling": "#9370DB"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "bohemian apartment, colorful textiles, plants everywhere, eclectic furniture, macrame, vibrant patterns, cozy atmosphere, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": 0 }, "rotation": 1.57 },
+        { "type": "planter", "position": { "x": 2, "y": 0, "z": 2 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -2 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 0 },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Japanese Zen",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#F5F5DC",
+        "floor": "#8B7355",
+        "ceiling": "#FFFAF0"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "japanese zen apartment, tatami mats, shoji screens, minimalist design, natural materials, bamboo, peaceful atmosphere, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 0 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Scandinavian Hygge",
+      "position": { "x": 17.8, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#F0EAD6",
+        "floor": "#D3D3D3",
+        "ceiling": "#FFFFFF"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "scandinavian hygge apartment, cozy textiles, soft lighting, white walls, wood accents, comfortable furniture, warm atmosphere, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 2 }, "rotation": 3.14 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -1 }, "variant": 1 },
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": 2.5 }, "rotation": 1.57, "variant": 1 }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Contemporary Glass",
+      "position": { "x": 17.8, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#B0C4DE",
+        "floor": "#708090",
+        "ceiling": "#F8F8FF"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "contemporary glass apartment, floor to ceiling windows, modern furniture, city views, sleek design, metallic accents, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": -2 }, "rotation": 0.785 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 2 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Victorian Parlor",
+      "position": { "x": 8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B0000",
+        "floor": "#654321",
+        "ceiling": "#A0522D"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "victorian parlor apartment, ornate furniture, dark wood, velvet upholstery, antique decorations, elegant design, 19th century style, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 2 }, "rotation": 3.14 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -1 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": -2.5 }, "rotation": 1.57, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Coastal Beach House",
+      "position": { "x": 17.8, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#87CEEB",
+        "floor": "#F5DEB3",
+        "ceiling": "#E0FFFF"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "coastal beach house apartment, nautical theme, light blue walls, white furniture, seashells, ocean inspired, breezy atmosphere, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 0 }, "rotation": 0 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": -2 }, "variant": 1 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 0 },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 1 }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Penthouse Luxury",
+      "position": { "x": 17.8, "y": 0, "z": 17.8 },
+      "size": 8,
+      "colors": {
+        "walls": "#2F4F4F",
+        "floor": "#FFD700",
+        "ceiling": "#000000"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "prompt": "luxurious penthouse apartment, high ceiling, marble floors, gold accents, designer furniture, opulent decor, city skyline, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": 0 }, "rotation": 1.57 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 3.9, "y": 2, "z": -2.5 }, "rotation": -1.57, "variant": 2 }
+      ]
+    }
+  ]
+}
+

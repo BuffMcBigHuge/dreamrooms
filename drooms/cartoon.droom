@@ -1,0 +1,277 @@
+{
+  "name": "Cartoon Animation Studios",
+  "author": "DreamRooms Team",
+  "version": "3.0",
+  "description": "Journey through different animation styles - from Simpsons to Studio Ghibli.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Animation Lobby",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFD700",
+        "floor": "#FF69B4",
+        "ceiling": "#87CEEB"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "animation studio lobby, colorful cartoon atmosphere, mixed animation styles, bright colors, creative space, artist workspace, vibrant and fun",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Springfield Living Room",
+      "position": { "x": 0, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFD700",
+        "floor": "#8B4513",
+        "ceiling": "#FFFACD"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "the simpsons living room style, yellow walls, cartoon aesthetic, flat colors, cel shaded, iconic couch, retro TV set, matt groening art style",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 2 }, "rotation": 3.14 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -1.5 }, "variant": 0 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": -2.5 }, "rotation": 1.57, "variant": 1 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Krusty Burger Kitchen",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#FF6347",
+        "floor": "#D3D3D3",
+        "ceiling": "#FFFFE0"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "simpsons style fast food restaurant, krusty burger aesthetic, bright colors, cartoon kitchen, cel shaded, simple shapes, flat lighting",
+      "furniture": [
+        { "type": "table", "position": { "x": -2, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "boxPile", "position": { "x": 0, "y": 0, "z": -3 } }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Line Art Gallery",
+      "position": { "x": -8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFFFFF",
+        "floor": "#F5F5F5",
+        "ceiling": "#FFFFFF"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "minimalist line art style room, black and white, simple line drawings, sketch aesthetic, clean lines, monochrome, pen and ink illustration",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": 0 }, "rotation": 1.57 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 0 }, "variant": 0 },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 3.9, "y": 1.8, "z": -2.5 }, "rotation": -1.57, "variant": 1 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Sketch Studio",
+      "position": { "x": -8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#F0F0F0",
+        "floor": "#E8E8E8",
+        "ceiling": "#FAFAFA"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "pencil sketch style room, hand drawn aesthetic, rough lines, artistic sketches, grayscale with subtle shading, illustration style",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 0 },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Claymation Workshop",
+      "position": { "x": 0, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#D2691E",
+        "floor": "#8B4513",
+        "ceiling": "#DEB887"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "claymation style room, clay texture, stop motion aesthetic, handmade look, sculpted objects, tactile surfaces, wallace and gromit style",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 2 }, "rotation": 3.14 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Aardman Animation Studio",
+      "position": { "x": -8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#CD853F",
+        "floor": "#A0522D",
+        "ceiling": "#F4A460"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "claymation workshop, plasticine texture, stop motion set, handcrafted props, warm lighting, cozy workshop atmosphere, artisan crafted",
+      "furniture": [
+        { "type": "table", "position": { "x": -1.5, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "table", "position": { "x": 1.5, "y": 0, "z": 0 }, "variant": 0 },
+        { "type": "boxPile", "position": { "x": 0, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 0, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Pixar Office",
+      "position": { "x": 8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#4169E1",
+        "floor": "#87CEEB",
+        "ceiling": "#ADD8E6"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "pixar animation style room, 3d rendered, smooth surfaces, bright colors, glossy finish, modern cgi aesthetic, toy story style rendering",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": 0 }, "rotation": 1.57 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Monster Inc Workspace",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#9370DB",
+        "floor": "#4B0082",
+        "ceiling": "#DDA0DD"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "monsters inc office, pixar cgi style, colorful workplace, 3d animated aesthetic, whimsical design, bright lighting, playful atmosphere",
+      "furniture": [
+        { "type": "table", "position": { "x": -2, "y": 0, "z": 0 }, "variant": 0 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 0 }, "variant": 0 },
+        { "type": "boxPile", "position": { "x": 0, "y": 0, "z": -3 } },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": 3 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Ghibli Forest Room",
+      "position": { "x": 8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#90EE90",
+        "floor": "#8B7355",
+        "ceiling": "#98FB98"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "studio ghibli style room, hand painted backgrounds, soft watercolor aesthetic, lush greenery, magical forest interior, hayao miyazaki art style",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 2 }, "rotation": 3.14 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -2, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -1 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Spirited Away Bathhouse",
+      "position": { "x": 17.8, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B0000",
+        "floor": "#654321",
+        "ceiling": "#FFD700"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "ghibli bathhouse interior, spirited away style, traditional japanese architecture, warm lighting, hand drawn details, magical atmosphere, miyazaki aesthetic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": 2.5 } }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Animation Master Suite",
+      "position": { "x": 17.8, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#FF1493",
+        "floor": "#FFD700",
+        "ceiling": "#00CED1"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "prompt": "mixed animation styles room, all animation techniques combined, colorful creative space, artistic mashup, vibrant and eclectic, celebration of animation art",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": 0 }, "rotation": 1.57 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": 2.5 }, "rotation": 1.57, "variant": 2 }
+      ]
+    }
+  ]
+}
+

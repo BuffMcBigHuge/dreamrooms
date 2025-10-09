@@ -70,8 +70,21 @@ class DreamRoomsDroomGame {
         this.lastTimerUpdate = 0;
         this.gameOver = false;
         
-        // Available droom files (loaded dynamically)
-        this.availableDrooms = [];
+        // Available droom files (loaded in sequence)
+        this.availableDrooms = [
+            'drooms/apartments.droom',
+            'drooms/cartoon.droom',
+            'drooms/elemental.droom',
+            'drooms/gaming.droom',
+            'drooms/fantasy.droom',
+            'drooms/museum.droom',
+            'drooms/space.droom',
+            'drooms/western.droom',
+            'drooms/underwater.droom',
+            'drooms/haunted.droom',
+            // 'drooms/test-simple.droom'
+        ];
+        this.currentDroomIndex = 0;
         this.currentDroomPath = null;
         
         this.init();
@@ -124,17 +137,11 @@ class DreamRoomsDroomGame {
         // Setup original canvas for display
         this.setupOriginalCanvas();
         
-        // Load droom manifest first, then start the game
-        this.loadDroomManifest().then(() => {
-            // Start animation loop
-            this.animate();
+        // Start animation loop
+        this.animate();
 
-            // Auto-load a random droom
-            this.loadRandomDroom();
-        }).catch(error => {
-            console.error('Failed to load droom manifest:', error);
-            this.showToast('Error loading droom files!');
-        });
+        // Load the first droom in sequence
+        this.loadNextDroom();
     }
     
     setupLights() {
@@ -147,35 +154,24 @@ class DreamRoomsDroomGame {
         this.scene.add(dirLight);
     }
     
-    async loadDroomManifest() {
-        try {
-            const response = await fetch('drooms/manifest.json');
-            if (!response.ok) {
-                throw new Error(`Failed to load manifest: ${response.status}`);
-            }
-            const manifest = await response.json();
-            this.availableDrooms = manifest.drooms || [];
-            console.log('Loaded droom manifest with', this.availableDrooms.length, 'drooms:', this.availableDrooms);
-        } catch (error) {
-            console.error('Error loading droom manifest:', error);
-            // Fallback to hardcoded list if manifest fails to load
-            this.availableDrooms = [
-                'drooms/test-simple.droom'
-            ];
-            console.warn('Using fallback droom list:', this.availableDrooms);
-        }
-    }
 
-    async loadRandomDroom() {
+    async loadNextDroom() {
         if (this.availableDrooms.length === 0) {
             console.error('No droom files available');
             this.showToast('No droom files available!');
             return;
         }
 
-        // Pick a random droom from the list
-        const randomIndex = Math.floor(Math.random() * this.availableDrooms.length);
-        const droomPath = this.availableDrooms[randomIndex];
+        // Check if we've completed all drooms
+        if (this.currentDroomIndex >= this.availableDrooms.length) {
+            console.log('All drooms completed!');
+            this.showToast('Congratulations! You completed all levels!');
+            this.endGame();
+            return;
+        }
+
+        // Load the next droom in sequence
+        const droomPath = this.availableDrooms[this.currentDroomIndex];
 
         document.getElementById('loading-screen').classList.remove('hidden');
         document.querySelector('.loading-text').textContent = 'Loading Dream Environment...';
@@ -191,6 +187,9 @@ class DreamRoomsDroomGame {
             await this.loadEnvironment(data);
             this.showToast(`Entered: ${data.name || 'Unknown Droom'}`);
             this.startTimer();
+
+            // Move to next droom in sequence
+            this.currentDroomIndex++;
         } catch (error) {
             console.error('Error loading droom:', error);
             this.showToast('Error loading droom!');
@@ -209,17 +208,22 @@ class DreamRoomsDroomGame {
     restartGame() {
         // Hide game over screen
         document.getElementById('game-over-screen').style.display = 'none';
-        
+
         // Reset vignette
         document.getElementById('vignette-overlay').style.opacity = '0';
-        
+
         // Reset game state
         this.gameOver = false;
         this.timeRemaining = 60;
         this.timerActive = false;
-        
-        // Load a new random droom
-        this.loadRandomDroom();
+        this.currentDroomIndex = 0; // Reset to start of sequence
+
+        // Reset game over screen title/message back to default
+        document.getElementById('game-over-title').textContent = 'Game Over';
+        document.getElementById('game-over-message').textContent = 'Time\'s up! Better luck next time.';
+
+        // Load the first droom in sequence
+        this.loadNextDroom();
     }
     
     async loadEnvironment(spzData) {
@@ -751,9 +755,9 @@ class DreamRoomsDroomGame {
     exitDroom() {
         // Stop the timer
         this.timerActive = false;
-        
-        // Load a new random droom
-        this.loadRandomDroom();
+
+        // Load the next droom in sequence
+        this.loadNextDroom();
     }
     
 
@@ -1006,10 +1010,25 @@ class DreamRoomsDroomGame {
     triggerGameOver() {
         this.gameOver = true;
         this.timerActive = false;
-        
+
         // Show game over screen
         document.getElementById('game-over-screen').style.display = 'flex';
-        
+
+        // Unlock pointer controls
+        if (this.controls.isLocked) {
+            this.controls.unlock();
+        }
+    }
+
+    endGame() {
+        this.gameOver = true;
+        this.timerActive = false;
+
+        // Show victory/game complete screen (reuse game over screen but with different message)
+        document.getElementById('game-over-screen').style.display = 'flex';
+        document.getElementById('game-over-title').textContent = 'Congratulations!';
+        document.getElementById('game-over-message').textContent = 'You have completed all dream environments!';
+
         // Unlock pointer controls
         if (this.controls.isLocked) {
             this.controls.unlock();

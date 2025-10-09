@@ -1,0 +1,266 @@
+{
+  "name": "Elemental Chambers",
+  "author": "DreamRooms Team",
+  "version": "3.0",
+  "description": "Journey through rooms embodying the classical elements and their variations.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Nexus of Elements",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#808080",
+        "floor": "#696969",
+        "ceiling": "#A9A9A9"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "elemental nexus chamber, swirling energy of fire water earth air, mystical atmosphere, balanced elements, magical convergence, fantasy art",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": -2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": 2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": 2.5 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Inferno Chamber",
+      "position": { "x": 0, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#FF4500",
+        "floor": "#8B0000",
+        "ceiling": "#FF6347"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "fire chamber, walls of flame, lava flows, intense heat, burning embers, volcanic interior, red and orange glow, fantasy art",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2, "y": 0, "z": -2 } },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 2 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Volcanic Core",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#B22222",
+        "floor": "#2F1A1A",
+        "ceiling": "#DC143C"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "volcanic core chamber, molten rock, obsidian walls, intense magma glow, geothermal energy, deep earth interior, fantasy art",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": 0, "y": 0, "z": 0 } },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Ocean Depths",
+      "position": { "x": 0, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#1E90FF",
+        "floor": "#000080",
+        "ceiling": "#4169E1"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "underwater chamber, deep ocean, coral reefs, bioluminescent creatures, water flowing, aquatic atmosphere, blue depths, fantasy art",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2, "y": 0, "z": -2 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 2, "y": 0, "z": 2 }, "variant": 1 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Frozen Tundra",
+      "position": { "x": -8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#B0E0E6",
+        "floor": "#E0FFFF",
+        "ceiling": "#F0F8FF"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "frozen ice chamber, crystalline walls, icicles, frost patterns, snow and ice, cold blue atmosphere, frozen water, fantasy art",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": 2.5 } },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Earthen Cavern",
+      "position": { "x": -8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B4513",
+        "floor": "#654321",
+        "ceiling": "#A0522D"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "earth chamber, stone walls, rocky terrain, soil and roots, underground cave, brown and green tones, natural materials, fantasy art",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": -2.5 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": 2.5 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": -2, "y": 0, "z": 2 } }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Crystal Geode",
+      "position": { "x": -8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#9370DB",
+        "floor": "#8B7355",
+        "ceiling": "#BA55D3"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "crystal geode chamber, amethyst crystals, gemstones, underground treasure, sparkling minerals, purple and pink glow, fantasy art",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": -2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": 2.5 }, "variant": 0 },
+        { "type": "boxPile", "position": { "x": 0, "y": 0, "z": 0 } }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Sky Sanctuary",
+      "position": { "x": 8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#87CEEB",
+        "floor": "#E0E0E0",
+        "ceiling": "#B0E2FF"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "air chamber, floating clouds, open sky, wind currents, ethereal atmosphere, light and airy, blue and white, fantasy art",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 0 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Storm Nexus",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#4B0082",
+        "floor": "#2F4F4F",
+        "ceiling": "#191970"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "storm chamber, lightning strikes, dark clouds, thunder energy, electric blue bolts, turbulent air, dramatic atmosphere, fantasy art",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": -2.5 } },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 2 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Forest Grove",
+      "position": { "x": 8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#228B22",
+        "floor": "#654321",
+        "ceiling": "#90EE90"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "forest grove chamber, living trees, moss covered walls, natural wood, green foliage, earth and life energy, organic atmosphere, fantasy art",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": -2.5 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -2.5 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": 2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": 2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Lightning Spire",
+      "position": { "x": 17.8, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFD700",
+        "floor": "#483D8B",
+        "ceiling": "#FFFF00"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "lightning spire chamber, electric energy, golden bolts, charging atmosphere, power conduits, yellow and purple, high voltage, fantasy art",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Primordial Chaos",
+      "position": { "x": 17.8, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#2F2F2F",
+        "floor": "#1A1A1A",
+        "ceiling": "#4A4A4A"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "prompt": "primordial chaos chamber, swirling elements merge, fire water earth air combined, cosmic energy, origin of elements, abstract forces, fantasy art",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": -2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -2.5 }, "variant": 1 },
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": 2.5 } },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": 2.5 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 }
+      ]
+    }
+  ]
+}
+

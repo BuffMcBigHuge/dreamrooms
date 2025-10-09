@@ -1,0 +1,273 @@
+{
+  "name": "Interstellar Space Station",
+  "author": "DreamRooms Team",
+  "version": "3.0",
+  "description": "Navigate through a futuristic space station orbiting a distant planet. 12 modules connected by corridors with one escape pod exit.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Docking Bay Alpha",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#2A2A3E",
+        "floor": "#1A1A2E",
+        "ceiling": "#3A3A4E"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "futuristic space station docking bay, metallic walls, neon blue lighting, sci-fi interior, airlock doors, spacecraft hangar, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Main Corridor Hub",
+      "position": { "x": 0, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#1E1E2E",
+        "floor": "#0E0E1E",
+        "ceiling": "#2E2E3E"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "space station corridor, glowing floor lights, futuristic hallway, metallic panels, holographic displays, sci-fi architecture, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Command Bridge",
+      "position": { "x": -8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#1A2F4A",
+        "floor": "#0D1A2A",
+        "ceiling": "#2A3F5A"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "space station command bridge, holographic star maps, control consoles, captain's chair, panoramic space windows, futuristic interface, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": -2, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2.5 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Science Laboratory",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#E8F4F8",
+        "floor": "#D0E8F0",
+        "ceiling": "#FFFFFF"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "space station science lab, sterile white environment, glowing test tubes, advanced technology, research equipment, futuristic laboratory, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": -2.5, "y": 0, "z": -2 }, "variant": 2 },
+        { "type": "table", "position": { "x": 2.5, "y": 0, "z": -2 }, "variant": 1 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": 3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Observation Deck",
+      "position": { "x": -8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#0A0A1A",
+        "floor": "#050510",
+        "ceiling": "#1A1A2A"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "space station observation deck, massive glass windows, stars and planets view, nebula clouds, cosmic vista, zero gravity lounge, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 0 }, "rotation": 0 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 2.5 }, "variant": 0 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Crew Quarters Alpha",
+      "position": { "x": -8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#3A3A5A",
+        "floor": "#2A2A4A",
+        "ceiling": "#4A4A6A"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "space station crew quarters, futuristic beds, personal lockers, purple ambient lighting, compact living space, sci-fi bedroom, photorealistic",
+      "furniture": [
+        { "type": "bed", "position": { "x": -2.5, "y": 0, "z": -2 }, "rotation": 0, "variant": 0 },
+        { "type": "bed", "position": { "x": 2.5, "y": 0, "z": -2 }, "rotation": 0, "variant": 0 },
+        { "type": "nightstand", "position": { "x": -2.5, "y": 0, "z": 1 }, "rotation": 0 },
+        { "type": "nightstand", "position": { "x": 2.5, "y": 0, "z": 1 }, "rotation": 0 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Engineering Bay",
+      "position": { "x": 8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#4A2A1A",
+        "floor": "#3A1A0A",
+        "ceiling": "#5A3A2A"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "space station engineering bay, glowing engine cores, maintenance equipment, industrial machinery, orange warning lights, technical workspace, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": 0, "y": 0, "z": 3 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -1 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Hydroponics Garden",
+      "position": { "x": 8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#2A4A2A",
+        "floor": "#1A3A1A",
+        "ceiling": "#3A5A3A"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "space station hydroponics garden, glowing plants, LED grow lights, green ecosystem, sustainable farming, futuristic agriculture, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 0 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Mess Hall",
+      "position": { "x": 0, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#3A3A3A",
+        "floor": "#2A2A2A",
+        "ceiling": "#4A4A4A"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "space station mess hall, metallic dining tables, futuristic cafeteria, gray industrial design, communal eating area, sci-fi interior, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": -2, "y": 0, "z": -1.5 }, "variant": 2 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": -1.5 }, "variant": 2 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 2 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Medical Bay",
+      "position": { "x": 0, "y": 0, "z": 17.8 },
+      "size": 8,
+      "colors": {
+        "walls": "#F0F8FF",
+        "floor": "#E0F0F8",
+        "ceiling": "#FFFFFF"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "space station medical bay, advanced medical equipment, holographic displays, sterile white environment, futuristic hospital, sci-fi clinic, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2 }, "variant": 2 },
+        { "type": "dresser", "position": { "x": -3, "y": 0, "z": 2.5 }, "rotation": 1.57 },
+        { "type": "dresser", "position": { "x": 3, "y": 0, "z": 2.5 }, "rotation": -1.57 },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Recreation Lounge",
+      "position": { "x": 0, "y": 0, "z": 26.7 },
+      "size": 8,
+      "colors": {
+        "walls": "#4A2A5A",
+        "floor": "#3A1A4A",
+        "ceiling": "#5A3A6A"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "space station recreation lounge, entertainment systems, comfortable seating, purple neon lighting, relaxation area, futuristic common room, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": 0 }, "rotation": 1.57 },
+        { "type": "couch", "position": { "x": 2, "y": 0, "z": 0 }, "rotation": -1.57 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Escape Pod Bay",
+      "position": { "x": 0, "y": 0, "z": 35.6 },
+      "size": 8,
+      "colors": {
+        "walls": "#5A1A1A",
+        "floor": "#4A0A0A",
+        "ceiling": "#6A2A2A"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "prompt": "space station escape pod bay, red emergency lighting, evacuation pods, alarm systems, emergency exit, dramatic sci-fi atmosphere, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 2 }, "variant": 2 }
+      ]
+    }
+  ]
+}
+

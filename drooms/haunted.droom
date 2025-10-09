@@ -1,0 +1,277 @@
+{
+  "name": "Haunted Mansion Mystery",
+  "author": "DreamRooms Team",
+  "version": "3.0",
+  "description": "Explore a mysterious haunted mansion with 12 eerie interconnected rooms. Find your way to the exit if you dare.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Creaking Entry Hall",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#2F1B0D",
+        "floor": "#1A0F06",
+        "ceiling": "#3D2613"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "dark haunted mansion entry hall, gothic interior, cobwebs, dusty chandelier, moonlight through windows, eerie atmosphere, horror setting, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Abandoned Library",
+      "position": { "x": 0, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#4A2511",
+        "floor": "#2F1810",
+        "ceiling": "#5C3317"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "abandoned haunted library, dusty bookshelves, torn books scattered, dim candlelight, shadows, old wood paneling, gothic architecture, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": 2.5 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 1 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": 2.5 }, "rotation": 1.57, "variant": 2 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Cursed Dining Room",
+      "position": { "x": -8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#4B0000",
+        "floor": "#330000",
+        "ceiling": "#5C0000"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "cursed dining room, long abandoned table, rotting food, red velvet drapes, candelabras, blood red walls, haunted mansion interior, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Decaying Parlor",
+      "position": { "x": -8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#3D2B1F",
+        "floor": "#2C1810",
+        "ceiling": "#4E3623"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "decaying victorian parlor, peeling wallpaper, broken furniture, moth-eaten curtains, ghostly atmosphere, haunted mansion, gothic horror, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": 0 }, "rotation": 1.57 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": -2.5 }, "rotation": 1.57, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Spectral Ballroom",
+      "position": { "x": -8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#2C2C4C",
+        "floor": "#1A1A2E",
+        "ceiling": "#3D3D5C"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "ghostly ballroom, cracked marble floor, broken chandelier, misty atmosphere, phantom dancers, haunted mansion, spectral lighting, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 2.5 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": 3.9 }, "rotation": 3.14, "variant": 2 }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Forbidden Bedroom",
+      "position": { "x": 8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#4A2C4A",
+        "floor": "#2E1A2E",
+        "ceiling": "#5C3A5C"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "forbidden bedroom, dusty four-poster bed, tattered canopy, purple shadows, mysterious atmosphere, haunted chamber, gothic horror, photorealistic",
+      "furniture": [
+        { "type": "bed", "position": { "x": 0, "y": 0, "z": -2 }, "rotation": 0, "variant": 0 },
+        { "type": "nightstand", "position": { "x": -2, "y": 0, "z": -2 }, "rotation": 0 },
+        { "type": "dresser", "position": { "x": 3, "y": 0, "z": 2.5 }, "rotation": -1.57 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": 2.5 }, "rotation": 1.57, "variant": 1 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Sinister Study",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#1A0F0A",
+        "floor": "#0D0805",
+        "ceiling": "#271914"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "sinister study room, occult symbols on walls, dark magic books, mysterious artifacts, candlelit darkness, haunted mansion, supernatural atmosphere, photorealistic",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 },
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": 3 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Twisted Conservatory",
+      "position": { "x": 17.8, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#1C3320",
+        "floor": "#0F1A11",
+        "ceiling": "#284C2C"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "twisted conservatory, dead plants, broken glass ceiling, overgrown vines, poisonous flowers, green eerie glow, haunted greenhouse, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": -2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -2.5 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": 2.5 }, "variant": 0 },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": 3 } },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 1 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Phantom Kitchen",
+      "position": { "x": 17.8, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#3D3D3D",
+        "floor": "#2A2A2A",
+        "ceiling": "#4E4E4E"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "phantom kitchen, rusty old appliances, broken dishes, cobwebs everywhere, moldy food, grimy surfaces, haunted mansion kitchen, photorealistic",
+      "furniture": [
+        { "type": "refrigerator", "position": { "x": -3, "y": 0, "z": -3 }, "rotation": 0.785 },
+        { "type": "stove", "position": { "x": 3, "y": 0, "z": -3 }, "rotation": -0.785 },
+        { "type": "sink", "position": { "x": 0, "y": 0, "z": 3 }, "rotation": 3.14 },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Cursed Art Gallery",
+      "position": { "x": 0, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#3A1F1F",
+        "floor": "#291414",
+        "ceiling": "#4B2A2A"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "cursed art gallery, paintings with moving eyes, portrait frames, dark art pieces, haunted artwork, sinister atmosphere, gothic horror, photorealistic",
+      "furniture": [
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": -2.5 }, "rotation": 1.57, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 3.9, "y": 1.8, "z": -2.5 }, "rotation": -1.57, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 2.5, "y": 1.8, "z": 3.9 }, "rotation": 3.14, "variant": 2 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Haunted Attic",
+      "position": { "x": 8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#4A3C28",
+        "floor": "#3D2E1F",
+        "ceiling": "#5C4A32"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "haunted attic, dusty old trunks, forgotten memories, cobwebs, slanted ceiling, mysterious shadows, abandoned storage, spooky atmosphere, photorealistic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": -3 } },
+        { "type": "boxPile", "position": { "x": -3, "y": 0, "z": 3 } },
+        { "type": "boxPile", "position": { "x": 3, "y": 0, "z": 3 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Escape Chamber",
+      "position": { "x": 8.9, "y": 0, "z": 17.8 },
+      "size": 8,
+      "colors": {
+        "walls": "#1A1A1A",
+        "floor": "#0D0D0D",
+        "ceiling": "#272727"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "prompt": "final escape chamber, stone walls, ancient door, flickering torchlight, freedom ahead, haunted mansion exit, dramatic lighting, photorealistic",
+      "furniture": [
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 }
+      ]
+    }
+  ]
+}
+

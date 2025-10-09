@@ -1,0 +1,271 @@
+{
+  "name": "Gaming Worlds Nexus",
+  "author": "DreamRooms Team",
+  "version": "3.0",
+  "description": "Journey through iconic video game worlds - from Mario to Minecraft.",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Gaming Hub",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#4169E1",
+        "floor": "#2F4F4F",
+        "ceiling": "#000080"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "video game hub room, neon lights, gaming posters, retro and modern gaming aesthetics mixed, arcade atmosphere, digital displays, photorealistic",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 2 }, "rotation": 3.14 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2 }, "variant": 1 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 0 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Mushroom Kingdom Castle",
+      "position": { "x": 0, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#FF69B4",
+        "floor": "#FFD700",
+        "ceiling": "#87CEEB"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "super mario bros mushroom kingdom interior, bright colors, question blocks, pipes, brick walls, princess peach castle, nintendo aesthetic, cartoony style",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2, "y": 0, "z": -2 } },
+        { "type": "boxPile", "position": { "x": 2, "y": 0, "z": 2 } },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Bowser's Lair",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B0000",
+        "floor": "#2F1A1A",
+        "ceiling": "#FF4500"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "bowser castle interior, super mario, dark castle, lava themed, dangerous fortress, spiky architecture, villain lair, nintendo game aesthetic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": 2.5 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Minecraft Plains Biome",
+      "position": { "x": -8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#90EE90",
+        "floor": "#8B4513",
+        "ceiling": "#87CEEB"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "minecraft interior, blocky voxel aesthetic, pixelated textures, grass blocks, wooden planks, cubic geometry, low poly style, sandbox game look",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2, "y": 0, "z": -2 } },
+        { "type": "boxPile", "position": { "x": 2, "y": 0, "z": -2 } },
+        { "type": "boxPile", "position": { "x": -2, "y": 0, "z": 2 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 1 }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Minecraft Nether Portal",
+      "position": { "x": -8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#8B0000",
+        "floor": "#4B0000",
+        "ceiling": "#FF4500"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "minecraft nether dimension, obsidian portal, netherrack blocks, glowstone lighting, cubic voxel style, hellish dimension, pixelated fire textures",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2.5, "y": 0, "z": -2.5 } },
+        { "type": "boxPile", "position": { "x": 2.5, "y": 0, "z": 2.5 } },
+        { "type": "boxPile", "position": { "x": 0, "y": 0, "z": 0 } }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Fortnite Battle Bus Interior",
+      "position": { "x": 8.9, "y": 0, "z": 0 },
+      "size": 8,
+      "colors": {
+        "walls": "#4169E1",
+        "floor": "#808080",
+        "ceiling": "#1E90FF"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "south", "width": 2, "height": 3 }
+      ],
+      "prompt": "fortnite battle bus interior, colorful cartoony style, stylized graphics, modern gaming aesthetic, vibrant colors, epic games art style",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": -2 }, "rotation": 0.785 },
+        { "type": "couch", "position": { "x": 2, "y": 0, "z": 2 }, "rotation": -2.356 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Fortnite Tilted Towers",
+      "position": { "x": 8.9, "y": 0, "z": -8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#696969",
+        "floor": "#A9A9A9",
+        "ceiling": "#D3D3D3"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "fortnite tilted towers building interior, battle royale game environment, destructible walls, loot boxes, cartoon realistic hybrid style, epic games",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2, "y": 0, "z": -2 } },
+        { "type": "boxPile", "position": { "x": 2, "y": 0, "z": 2 } },
+        { "type": "table", "position": { "x": -2, "y": 0, "z": 2 }, "variant": 1 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": -2 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Zelda Hyrule Castle",
+      "position": { "x": 8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#4682B4",
+        "floor": "#8B7355",
+        "ceiling": "#F0E68C"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "west", "width": 2, "height": 3 }
+      ],
+      "prompt": "legend of zelda hyrule castle interior, medieval fantasy, nintendo game aesthetic, ornate architecture, triforce symbols, heroic atmosphere",
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": 3 }, "variant": 1 },
+        { "type": "pictureFrame", "position": { "x": -2.5, "y": 1.8, "z": -3.9 }, "rotation": 0, "variant": 2 }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Pokemon Center",
+      "position": { "x": 0, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFB6C1",
+        "floor": "#FF69B4",
+        "ceiling": "#FFC0CB"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "pokemon center interior, healing station, bright pink and white colors, pokeballs, nurse joy counter, nintendo game aesthetic, cheerful atmosphere",
+      "furniture": [
+        { "type": "couch", "position": { "x": -2, "y": 0, "z": 0 }, "rotation": 1.57 },
+        { "type": "table", "position": { "x": 2, "y": 0, "z": 0 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": -3 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Portal Test Chamber",
+      "position": { "x": -8.9, "y": 0, "z": 8.9 },
+      "size": 8,
+      "colors": {
+        "walls": "#F5F5F5",
+        "floor": "#D3D3D3",
+        "ceiling": "#FFFFFF"
+      },
+      "doors": [
+        { "side": "east", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "prompt": "portal game test chamber, aperture science laboratory, white clinical walls, orange and blue portals, futuristic puzzle room, valve game aesthetic",
+      "furniture": [
+        { "type": "boxPile", "position": { "x": -2, "y": 0, "z": -2 } },
+        { "type": "boxPile", "position": { "x": 2, "y": 0, "z": 2 } },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 0 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Sonic Green Hill Zone",
+      "position": { "x": -8.9, "y": 0, "z": 17.8 },
+      "size": 8,
+      "colors": {
+        "walls": "#32CD32",
+        "floor": "#8B4513",
+        "ceiling": "#87CEEB"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "east", "width": 2, "height": 3 }
+      ],
+      "prompt": "sonic the hedgehog green hill zone interior, checkered patterns, loops and springs, bright cartoon style, sega genesis aesthetic, speed rings, retro game",
+      "furniture": [
+        { "type": "planter", "position": { "x": -2.5, "y": 0, "z": -2.5 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 2.5, "y": 0, "z": -2.5 }, "variant": 1 },
+        { "type": "planter", "position": { "x": 0, "y": 0, "z": 2.5 }, "variant": 2 }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Gaming Hall of Fame",
+      "position": { "x": 0, "y": 0, "z": 17.8 },
+      "size": 8,
+      "colors": {
+        "walls": "#FFD700",
+        "floor": "#2F4F4F",
+        "ceiling": "#FFA500"
+      },
+      "doors": [
+        { "side": "west", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "prompt": "video game hall of fame, trophy room, golden awards, gaming memorabilia, arcade cabinets, retro and modern gaming celebration, museum display",
+      "furniture": [
+        { "type": "couch", "position": { "x": 0, "y": 0, "z": 2 }, "rotation": 3.14 },
+        { "type": "table", "position": { "x": 0, "y": 0, "z": -2 }, "variant": 2 },
+        { "type": "planter", "position": { "x": -3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "planter", "position": { "x": 3, "y": 0, "z": -3 }, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": -3.9, "y": 1.8, "z": -2.5 }, "rotation": 1.57, "variant": 2 },
+        { "type": "pictureFrame", "position": { "x": 3.9, "y": 1.8, "z": 2.5 }, "rotation": -1.57, "variant": 2 }
+      ]
+    }
+  ]
+}
+
