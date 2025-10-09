@@ -50,6 +50,9 @@ class DreamRoomsGame {
         this.peerConnection = null;
         this.animationId = null;
         this.animationTime = 0;
+        this.originalCanvas = null;
+        this.originalCtx = null;
+        this.aiOutputVisible = false;
         
         this.init();
     }
@@ -99,6 +102,9 @@ class DreamRoomsGame {
         
         // Setup Daydream API controls
         this.setupDaydreamControls();
+        
+        // Setup original canvas for display
+        this.setupOriginalCanvas();
         
         // Start animation loop
         this.animate();
@@ -1092,23 +1098,11 @@ class DreamRoomsGame {
             // Set up WebRTC streaming to send canvas to StreamDiffusion
             await this.setupWebRTCStreaming(streamData.whip_url);
             
-            // Show output iframe
-            const outputFrame = document.getElementById('aiOutput');
-            const aiPanel = document.getElementById('ai-output-panel');
+            // Show AI output in main canvas area
             const playbackUrl = `https://lvpr.tv/?v=${outputPlaybackId}&lowLatency=force`;
-            console.log('Setting iframe src to:', playbackUrl);
+            console.log('Setting AI output to main canvas:', playbackUrl);
             
-            outputFrame.src = playbackUrl;
-            aiPanel.style.display = 'block';
-            
-            // Add iframe load event listener to debug
-            outputFrame.onload = () => {
-                console.log('AI output iframe loaded successfully');
-            };
-            
-            outputFrame.onerror = (error) => {
-                console.error('AI output iframe failed to load:', error);
-            };
+            this.showAIOutputInMainCanvas(playbackUrl);
             
             document.getElementById('updateParamsBtn').disabled = false;
             
@@ -1361,6 +1355,87 @@ class DreamRoomsGame {
         
         const textarea = document.getElementById('pipelineParams');
         textarea.value = JSON.stringify(defaultParams, null, 2);
+    }
+    
+    // Setup original canvas for display
+    setupOriginalCanvas() {
+        this.originalCanvas = document.getElementById('originalCanvas');
+        this.originalCtx = this.originalCanvas.getContext('2d');
+        this.originalCanvas.width = 400;
+        this.originalCanvas.height = 250;
+    }
+    
+    // Copy main canvas to original canvas
+    copyCanvasToOriginal() {
+        if (this.originalCtx && this.renderer.domElement) {
+            try {
+                // Use toDataURL to get image data from WebGL canvas
+                const imageData = this.renderer.domElement.toDataURL();
+                const img = new Image();
+                img.onload = () => {
+                    this.originalCtx.drawImage(img, 0, 0, this.originalCanvas.width, this.originalCanvas.height);
+                };
+                img.src = imageData;
+            } catch (error) {
+                // Fallback: try direct drawImage
+                try {
+                    this.originalCtx.drawImage(this.renderer.domElement, 0, 0, this.originalCanvas.width, this.originalCanvas.height);
+                } catch (e) {
+                    // If both fail, skip this frame
+                }
+            }
+        }
+    }
+    
+    // Show AI output in main canvas area
+    showAIOutputInMainCanvas(playbackUrl) {
+        const canvasContainer = document.getElementById('canvas-container');
+        const originalCanvas = this.renderer.domElement;
+        
+        // Hide the original Three.js canvas
+        originalCanvas.style.display = 'none';
+        
+        // Create or update AI output iframe
+        let aiIframe = document.getElementById('mainAIOutput');
+        if (!aiIframe) {
+            aiIframe = document.createElement('iframe');
+            aiIframe.id = 'mainAIOutput';
+            aiIframe.style.width = '100%';
+            aiIframe.style.height = '100%';
+            aiIframe.style.border = 'none';
+            aiIframe.style.position = 'absolute';
+            aiIframe.style.top = '0';
+            aiIframe.style.left = '0';
+            aiIframe.style.zIndex = '10';
+            canvasContainer.appendChild(aiIframe);
+        }
+        
+        aiIframe.src = playbackUrl;
+        this.aiOutputVisible = true;
+        
+        // Show original canvas panel
+        const originalPanel = document.getElementById('original-canvas-panel');
+        originalPanel.style.display = 'block';
+        
+        // Start copying canvas to original panel
+        this.startCanvasCopying();
+    }
+    
+    // Start copying main canvas to original canvas panel
+    startCanvasCopying() {
+        let lastCopyTime = 0;
+        const copyCanvas = () => {
+            if (this.aiOutputVisible) {
+                const now = performance.now();
+                // Copy every 100ms to avoid performance issues
+                if (now - lastCopyTime > 100) {
+                    this.copyCanvasToOriginal();
+                    lastCopyTime = now;
+                }
+                requestAnimationFrame(copyCanvas);
+            }
+        };
+        copyCanvas();
     }
     
     animate() {
