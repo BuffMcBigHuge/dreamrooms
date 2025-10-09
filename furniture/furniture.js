@@ -805,48 +805,351 @@ export class FurnitureFactory {
    * Create an alarm clock
    */
   createAlarmClock(room, x, y, z, rotation) {
-    // TODO: Implement alarm clock creation
-    console.log('Creating alarm clock at', x, y, z);
+    const clockMaterial = this.getSharedMaterial('clock', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x333333,
+        flatShading: true,
+      });
+    });
+
+    const screenMaterial = this.getSharedMaterial('clockScreen', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x00ff00,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Clock body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.15), clockMaterial);
+    body.position.set(0, 0.05, 0);
+    group.add(body);
+
+    // Screen
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.08), screenMaterial);
+    screen.position.set(0, 0.1, 0.08);
+    group.add(screen);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a bed
    */
   createBed(room, x, y, z, rotation, variant) {
-    // TODO: Implement bed creation
-    console.log('Creating bed at', x, y, z);
+    const bedFrameMaterial = this.getSharedMaterial('bedFrame', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x8b4513,
+        flatShading: true,
+      });
+    });
+
+    const mattressMaterial = this.getSharedMaterial('mattress', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xf5f5dc,
+        flatShading: true,
+      });
+    });
+
+    const pillowMaterial = this.getSharedMaterial('pillow', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xffe4b5,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Bed frame
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.1, 1.5), bedFrameMaterial);
+    frame.position.set(0, 0.05, 0);
+    group.add(frame);
+
+    // Mattress
+    const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.2, 1.3), mattressMaterial);
+    mattress.position.set(0, 0.2, 0);
+    group.add(mattress);
+
+    // Pillows
+    const pillow1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.6), pillowMaterial);
+    pillow1.position.set(-0.4, 0.35, 0.3);
+    group.add(pillow1);
+
+    const pillow2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.6), pillowMaterial);
+    pillow2.position.set(0.4, 0.35, 0.3);
+    group.add(pillow2);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a nightstand
    */
   createNightstand(room, x, y, z, rotation) {
-    // TODO: Implement nightstand creation
-    console.log('Creating nightstand at', x, y, z);
+    const nightstandMaterial = this.getSharedMaterial('nightstand', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x654321,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Top
+    const top = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.05, 0.4), nightstandMaterial);
+    top.position.set(0, 0.35, 0);
+    group.add(top);
+
+    // Legs
+    const legPositions = [
+      [-0.25, 0.175, -0.15],
+      [0.25, 0.175, -0.15],
+      [-0.25, 0.175, 0.15],
+      [0.25, 0.175, 0.15],
+    ];
+
+    legPositions.forEach((pos) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.35, 0.05), nightstandMaterial);
+      leg.position.set(...pos);
+      group.add(leg);
+    });
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a dresser
    */
   createDresser(room, x, y, z, rotation) {
-    // TODO: Implement dresser creation
-    console.log('Creating dresser at', x, y, z);
+    const dresserMaterial = this.getSharedMaterial('dresser', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x8b4513,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Main body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 0.5), dresserMaterial);
+    body.position.set(0, 0.4, 0);
+    group.add(body);
+
+    // Top
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.05, 0.6), dresserMaterial);
+    top.position.set(0, 0.825, 0);
+    group.add(top);
+
+    // Drawer handles
+    const handleMaterial = this.getSharedMaterial('handle', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xffd700,
+        flatShading: true,
+      });
+    });
+
+    const handle1 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 0.03), handleMaterial);
+    handle1.position.set(-0.3, 0.6, 0.26);
+    group.add(handle1);
+
+    const handle2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 0.03), handleMaterial);
+    handle2.position.set(0.3, 0.6, 0.26);
+    group.add(handle2);
+
+    const handle3 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 0.03), handleMaterial);
+    handle3.position.set(-0.3, 0.2, 0.26);
+    group.add(handle3);
+
+    const handle4 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 0.03), handleMaterial);
+    handle4.position.set(0.3, 0.2, 0.26);
+    group.add(handle4);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a wardrobe/closet
    */
   createWardrobe(room, x, y, z, rotation) {
-    // TODO: Implement wardrobe creation
-    console.log('Creating wardrobe at', x, y, z);
+    const wardrobeMaterial = this.getSharedMaterial('wardrobe', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x654321,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Main body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.0, 0.6), wardrobeMaterial);
+    body.position.set(0, 1.0, 0);
+    group.add(body);
+
+    // Top
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 0.7), wardrobeMaterial);
+    top.position.set(0, 2.05, 0);
+    group.add(top);
+
+    // Doors
+    const doorMaterial = this.getSharedMaterial('wardrobeDoor', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x8b4513,
+        flatShading: true,
+      });
+    });
+
+    const leftDoor = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.8, 0.05), doorMaterial);
+    leftDoor.position.set(-0.25, 1.0, 0.3);
+    group.add(leftDoor);
+
+    const rightDoor = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.8, 0.05), doorMaterial);
+    rightDoor.position.set(0.25, 1.0, 0.3);
+    group.add(rightDoor);
+
+    // Door handles
+    const handleMaterial = this.getSharedMaterial('wardrobeHandle', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xffd700,
+        flatShading: true,
+      });
+    });
+
+    const handle1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.02), handleMaterial);
+    handle1.position.set(-0.35, 1.0, 0.33);
+    group.add(handle1);
+
+    const handle2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.02), handleMaterial);
+    handle2.position.set(0.35, 1.0, 0.33);
+    group.add(handle2);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a mirror
    */
   createMirror(room, x, y, z, rotation, variant) {
-    // TODO: Implement mirror creation
-    console.log('Creating mirror at', x, y, z);
+    const frameMaterial = this.getSharedMaterial('mirrorFrame', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x8b7355,
+        flatShading: true,
+      });
+    });
+
+    const mirrorMaterial = this.getSharedMaterial('mirror', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xe6e6fa,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    let frameWidth, frameHeight, mirrorWidth, mirrorHeight;
+    if (variant === 0) {
+      // Small mirror
+      frameWidth = 0.6;
+      frameHeight = 0.8;
+      mirrorWidth = 0.5;
+      mirrorHeight = 0.7;
+    } else if (variant === 2) {
+      // Large mirror
+      frameWidth = 1.0;
+      frameHeight = 1.4;
+      mirrorWidth = 0.9;
+      mirrorHeight = 1.3;
+    } else {
+      // Medium mirror
+      frameWidth = 0.8;
+      frameHeight = 1.1;
+      mirrorWidth = 0.7;
+      mirrorHeight = 1.0;
+    }
+
+    // Frame
+    const frame = new THREE.Mesh(
+      new THREE.BoxGeometry(frameWidth, frameHeight, 0.05),
+      frameMaterial
+    );
+    frame.position.set(0, frameHeight / 2, 0);
+    group.add(frame);
+
+    // Mirror surface
+    const mirror = new THREE.Mesh(
+      new THREE.PlaneGeometry(mirrorWidth, mirrorHeight),
+      mirrorMaterial
+    );
+    mirror.position.set(0, frameHeight / 2, 0.03);
+    group.add(mirror);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   // ===== LIVING ROOM ITEMS =====
@@ -855,24 +1158,174 @@ export class FurnitureFactory {
    * Create an armchair/recliner
    */
   createArmchair(room, x, y, z, rotation) {
-    // TODO: Implement armchair creation
-    console.log('Creating armchair at', x, y, z);
+    const chairMaterial = this.getSharedMaterial('armchair', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x8b4513,
+        flatShading: true,
+      });
+    });
+
+    const cushionMaterial = this.getSharedMaterial('armchairCushion', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xa0522d,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Seat base
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.1, 0.8), chairMaterial);
+    seat.position.set(0, 0.4, 0);
+    group.add(seat);
+
+    // Back rest
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.1), chairMaterial);
+    back.position.set(0, 0.8, -0.35);
+    group.add(back);
+
+    // Armrests
+    const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.8), chairMaterial);
+    leftArm.position.set(-0.35, 0.6, 0);
+    group.add(leftArm);
+
+    const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.8), chairMaterial);
+    rightArm.position.set(0.35, 0.6, 0);
+    group.add(rightArm);
+
+    // Cushions
+    const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.15, 0.7), cushionMaterial);
+    seatCushion.position.set(0, 0.475, 0);
+    group.add(seatCushion);
+
+    const backCushion = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.05), cushionMaterial);
+    backCushion.position.set(0, 0.8, -0.3);
+    group.add(backCushion);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a sofa
    */
   createSofa(room, x, y, z, rotation) {
-    // TODO: Implement sofa creation
-    console.log('Creating sofa at', x, y, z);
+    const sofaMaterial = this.getSharedMaterial('sofa', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x8b4513,
+        flatShading: true,
+      });
+    });
+
+    const cushionMaterial = this.getSharedMaterial('sofaCushion', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xa0522d,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Base
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.6, 1.0), sofaMaterial);
+    base.position.set(0, 0.3, 0);
+    group.add(base);
+
+    // Back
+    const back = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.9, 0.2), sofaMaterial);
+    back.position.set(0, 0.75, -0.4);
+    group.add(back);
+
+    // Armrests
+    const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.75, 1.0), sofaMaterial);
+    leftArm.position.set(-1.125, 0.675, 0);
+    group.add(leftArm);
+
+    const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.75, 1.0), sofaMaterial);
+    rightArm.position.set(1.125, 0.675, 0);
+    group.add(rightArm);
+
+    // Cushions
+    const cushion1 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.3, 0.9), cushionMaterial);
+    cushion1.position.set(-0.6, 0.75, 0.05);
+    group.add(cushion1);
+
+    const cushion2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.3, 0.9), cushionMaterial);
+    cushion2.position.set(0.6, 0.75, 0.05);
+    group.add(cushion2);
+
+    const cushion3 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.3, 0.9), cushionMaterial);
+    cushion3.position.set(0, 0.75, 0.05);
+    group.add(cushion3);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a coffee table
    */
   createCoffeeTable(room, x, y, z, rotation) {
-    // TODO: Implement coffee table creation
-    console.log('Creating coffee table at', x, y, z);
+    const tableMaterial = this.getSharedMaterial('coffeeTable', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x654321,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Table top
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.6), tableMaterial);
+    top.position.set(0, 0.35, 0);
+    group.add(top);
+
+    // Legs
+    const legPositions = [
+      [-0.5, 0.175, -0.25],
+      [0.5, 0.175, -0.25],
+      [-0.5, 0.175, 0.25],
+      [0.5, 0.175, 0.25],
+    ];
+
+    legPositions.forEach((pos) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.35, 0.05), tableMaterial);
+      leg.position.set(...pos);
+      group.add(leg);
+    });
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
@@ -887,32 +1340,202 @@ export class FurnitureFactory {
    * Create an entertainment center/TV stand
    */
   createEntertainmentCenter(room, x, y, z, rotation) {
-    // TODO: Implement entertainment center creation
-    console.log('Creating entertainment center at', x, y, z);
+    const centerMaterial = this.getSharedMaterial('entertainmentCenter', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x654321,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Main body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.6, 0.5), centerMaterial);
+    body.position.set(0, 0.3, 0);
+    group.add(body);
+
+    // Top shelf
+    const topShelf = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.6), centerMaterial);
+    topShelf.position.set(0, 0.625, 0);
+    group.add(topShelf);
+
+    // Bottom shelf
+    const bottomShelf = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.6), centerMaterial);
+    bottomShelf.position.set(0, 0.025, 0);
+    group.add(bottomShelf);
+
+    // Legs
+    const legPositions = [
+      [-0.7, 0.3, -0.2],
+      [0.7, 0.3, -0.2],
+      [-0.7, 0.3, 0.2],
+      [0.7, 0.3, 0.2],
+    ];
+
+    legPositions.forEach((pos) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.6, 0.05), centerMaterial);
+      leg.position.set(...pos);
+      group.add(leg);
+    });
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a television
    */
   createTelevision(room, x, y, z, rotation) {
-    // TODO: Implement television creation
-    console.log('Creating television at', x, y, z);
+    const tvMaterial = this.getSharedMaterial('television', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x333333,
+        flatShading: true,
+      });
+    });
+
+    const screenMaterial = this.getSharedMaterial('tvScreen', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x000000,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // TV body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.7, 0.1), tvMaterial);
+    body.position.set(0, 0.35, 0);
+    group.add(body);
+
+    // Screen
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.6), screenMaterial);
+    screen.position.set(0, 0.35, 0.06);
+    group.add(screen);
+
+    // Stand
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.2), tvMaterial);
+    stand.position.set(0, 0.025, 0);
+    group.add(stand);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a fireplace
    */
   createFireplace(room, x, y, z, rotation) {
-    // TODO: Implement fireplace creation
-    console.log('Creating fireplace at', x, y, z);
+    const fireplaceMaterial = this.getSharedMaterial('fireplace', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x8b4513,
+        flatShading: true,
+      });
+    });
+
+    const fireMaterial = this.getSharedMaterial('fire', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xff4500,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Fireplace base
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.8, 0.6), fireplaceMaterial);
+    base.position.set(0, 0.4, 0);
+    group.add(base);
+
+    // Mantel
+    const mantel = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.3), fireplaceMaterial);
+    mantel.position.set(0, 0.85, 0.15);
+    group.add(mantel);
+
+    // Fire opening
+    const fireOpening = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.1), fireMaterial);
+    fireOpening.position.set(0, 0.2, 0.31);
+    group.add(fireOpening);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a rug/carpet
    */
   createRug(room, x, y, z, rotation, variant) {
-    // TODO: Implement rug creation
-    console.log('Creating rug at', x, y, z);
+    const rugMaterial = this.getSharedMaterial('rug', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x8b4513,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    let rugWidth, rugLength;
+    if (variant === 0) {
+      // Small rug
+      rugWidth = 1.5;
+      rugLength = 2.0;
+    } else if (variant === 2) {
+      // Large rug
+      rugWidth = 2.5;
+      rugLength = 3.5;
+    } else {
+      // Medium rug
+      rugWidth = 2.0;
+      rugLength = 3.0;
+    }
+
+    // Rug
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(rugWidth, rugLength), rugMaterial);
+    rug.rotation.x = -Math.PI / 2;
+    rug.position.set(0, 0.01, 0);
+    group.add(rug);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   // ===== DINING ROOM ITEMS =====
@@ -971,32 +1594,232 @@ export class FurnitureFactory {
    * Create a refrigerator
    */
   createRefrigerator(room, x, y, z, rotation) {
-    // TODO: Implement refrigerator creation
-    console.log('Creating refrigerator at', x, y, z);
+    const fridgeMaterial = this.getSharedMaterial('refrigerator', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xffffff,
+        flatShading: true,
+      });
+    });
+
+    const handleMaterial = this.getSharedMaterial('fridgeHandle', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x333333,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Main body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.8, 0.7), fridgeMaterial);
+    body.position.set(0, 0.9, 0);
+    group.add(body);
+
+    // Freezer door
+    const freezerDoor = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.8, 0.05), fridgeMaterial);
+    freezerDoor.position.set(0, 1.4, 0.35);
+    group.add(freezerDoor);
+
+    // Refrigerator door
+    const fridgeDoor = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.9, 0.05), fridgeMaterial);
+    fridgeDoor.position.set(0, 0.45, 0.35);
+    group.add(fridgeDoor);
+
+    // Handles
+    const handle1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.02), handleMaterial);
+    handle1.position.set(0.25, 1.4, 0.38);
+    group.add(handle1);
+
+    const handle2 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.02), handleMaterial);
+    handle2.position.set(0.25, 0.45, 0.38);
+    group.add(handle2);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a stove/range
    */
   createStove(room, x, y, z, rotation) {
-    // TODO: Implement stove creation
-    console.log('Creating stove at', x, y, z);
+    const stoveMaterial = this.getSharedMaterial('stove', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x333333,
+        flatShading: true,
+      });
+    });
+
+    const burnerMaterial = this.getSharedMaterial('burner', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x666666,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Main body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.9, 0.6), stoveMaterial);
+    body.position.set(0, 0.45, 0);
+    group.add(body);
+
+    // Cooktop
+    const cooktop = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.05, 0.6), stoveMaterial);
+    cooktop.position.set(0, 0.925, 0);
+    group.add(cooktop);
+
+    // Burners
+    const burnerPositions = [
+      [-0.15, 0.95, -0.15],
+      [0.15, 0.95, -0.15],
+      [-0.15, 0.95, 0.15],
+      [0.15, 0.95, 0.15],
+    ];
+
+    burnerPositions.forEach((pos) => {
+      const burner = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08, 0.08, 0.02, 8),
+        burnerMaterial
+      );
+      burner.position.set(...pos);
+      group.add(burner);
+    });
+
+    // Control panel
+    const controls = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.05), stoveMaterial);
+    controls.position.set(0, 0.5, 0.3);
+    group.add(controls);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create an oven
    */
   createOven(room, x, y, z, rotation) {
-    // TODO: Implement oven creation
-    console.log('Creating oven at', x, y, z);
+    const ovenMaterial = this.getSharedMaterial('oven', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x333333,
+        flatShading: true,
+      });
+    });
+
+    const doorMaterial = this.getSharedMaterial('ovenDoor', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x444444,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Main body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.5), ovenMaterial);
+    body.position.set(0, 0.4, 0);
+    group.add(body);
+
+    // Oven door
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.7, 0.05), doorMaterial);
+    door.position.set(0, 0.4, 0.25);
+    group.add(door);
+
+    // Door handle
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.02, 0.02), ovenMaterial);
+    handle.position.set(0, 0.4, 0.28);
+    group.add(handle);
+
+    // Control panel
+    const controls = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.05), ovenMaterial);
+    controls.position.set(0, 0.85, 0.25);
+    group.add(controls);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
    * Create a microwave
    */
   createMicrowave(room, x, y, z, rotation) {
-    // TODO: Implement microwave creation
-    console.log('Creating microwave at', x, y, z);
+    const microwaveMaterial = this.getSharedMaterial('microwave', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x333333,
+        flatShading: true,
+      });
+    });
+
+    const doorMaterial = this.getSharedMaterial('microwaveDoor', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x444444,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Main body
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.4), microwaveMaterial);
+    body.position.set(0, 0.15, 0);
+    group.add(body);
+
+    // Door
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.25, 0.05), doorMaterial);
+    door.position.set(0, 0.15, 0.2);
+    group.add(door);
+
+    // Door handle
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 0.02), microwaveMaterial);
+    handle.position.set(0.2, 0.15, 0.23);
+    group.add(handle);
+
+    // Control panel
+    const controls = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.05), microwaveMaterial);
+    controls.position.set(0, 0.325, 0.2);
+    group.add(controls);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
@@ -1011,8 +1834,57 @@ export class FurnitureFactory {
    * Create a sink
    */
   createSink(room, x, y, z, rotation) {
-    // TODO: Implement sink creation
-    console.log('Creating sink at', x, y, z);
+    const sinkMaterial = this.getSharedMaterial('sink', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xffffff,
+        flatShading: true,
+      });
+    });
+
+    const faucetMaterial = this.getSharedMaterial('faucet', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xc0c0c0,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Sink basin
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.2, 0.15, 16), sinkMaterial);
+    basin.position.set(0, 0.075, 0);
+    group.add(basin);
+
+    // Countertop
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.6), sinkMaterial);
+    counter.position.set(0, 0.1, 0);
+    group.add(counter);
+
+    // Faucet
+    const faucet = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 8), faucetMaterial);
+    faucet.position.set(0, 0.2, 0.1);
+    group.add(faucet);
+
+    // Faucet base
+    const faucetBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.05, 0.05, 0.05, 8),
+      faucetMaterial
+    );
+    faucetBase.position.set(0, 0.125, 0.1);
+    group.add(faucetBase);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
