@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DreamRooms - First Person Navigator</title>
+    <title>Dreamrooms</title>
     <style>
         * {
             margin: 0;
@@ -23,9 +23,95 @@
             position: relative;
         }
 
-        #instructions {
+        #loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            color: white;
+        }
+
+        #loading-screen.hidden {
+            display: none;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-top: 5px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .loading-info {
+            font-size: 14px;
+            color: #888;
+        }
+
+        #file-selector {
             position: absolute;
             top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            z-index: 200;
+        }
+
+        #file-selector label {
+            color: #4CAF50;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+
+        #file-selector input[type="file"] {
+            color: white;
+            font-size: 14px;
+        }
+
+        #file-selector button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        #file-selector button:hover {
+            background: #45a049;
+        }
+
+        #instructions {
+            position: absolute;
+            top: 80px;
             left: 20px;
             background: rgba(0, 0, 0, 0.7);
             color: #fff;
@@ -74,6 +160,32 @@
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.1);
             z-index: 100;
+        }
+
+        #environment-info {
+            position: absolute;
+            top: 80px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+            max-width: 250px;
+        }
+
+        #environment-info h3 {
+            color: #4CAF50;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        #environment-info p {
+            margin: 4px 0;
+            color: #ccc;
         }
 
         #toast-container {
@@ -151,10 +263,186 @@
             left: 1px;
             top: -8px;
         }
+
+        .error-message {
+            color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #ff4444;
+        }
+
+        /* Settings Icon */
+        #settings-icon {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        #settings-icon:hover {
+            background: rgba(0, 0, 0, 0.95);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: rotate(45deg);
+        }
+
+        #settings-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: #fff;
+        }
+
+        /* Settings Panel */
+        #settings-panel {
+            position: absolute;
+            bottom: 80px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.95);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            z-index: 199;
+            backdrop-filter: blur(10px);
+            display: none;
+            max-width: 350px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        #settings-panel.show {
+            display: block;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        #settings-panel h3 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        #settings-panel section {
+            margin-bottom: 20px;
+        }
+
+        #settings-panel section:last-child {
+            margin-bottom: 0;
+        }
+
+        #settings-panel h4 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .settings-content {
+            color: #ccc;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .settings-content p {
+            margin: 5px 0;
+        }
+
+        .settings-content input,
+        .settings-content textarea,
+        .settings-content button {
+            font-size: 11px;
+            padding: 6px;
+        }
+
+        /* Center toast for start message */
+        .center-toast {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 50px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: 600;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            opacity: 0;
+            animation: centerToastFadeIn 0.5s ease-out forwards, centerToastFadeOut 0.5s ease-in 3.5s forwards;
+            text-align: center;
+            max-width: 80%;
+        }
+
+        @keyframes centerToastFadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -40%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+
+        @keyframes centerToastFadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+
+        /* Transition overlay for room changes */
+        #transition-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            opacity: 0;
+        }
+
+        #transition-overlay.show {
+            display: flex;
+        }
+
+        #transition-text {
+            color: #fff;
+            font-size: 36px;
+            font-weight: 300;
+            font-family: 'Georgia', serif;
+            text-align: center;
+            opacity: 0;
+        }
     </style>
 </head>
 <body>
     <div id="canvas-container"></div>
+    
+    <div id="loading-screen">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading Environment...</div>
+        <div class="loading-info">Please wait</div>
+    </div>
+
     
     <div id="instructions">
         <h2>Controls</h2>
@@ -163,40 +451,98 @@
             <li>Mouse - Look around</li>
             <li>Click to lock pointer</li>
             <li>ESC - Release pointer</li>
-            <li>Find and enter doors!</li>
+            <li>Find the black exit door!</li>
         </ul>
     </div>
 
-    <div id="room-info">
+    <div id="timer-display" style="position: absolute; top: 20px; right: 20px; background: rgba(0, 0, 0, 0.8); color: #fff; padding: 20px 30px; border-radius: 10px; font-size: 36px; font-weight: bold; backdrop-filter: blur(10px); border: 2px solid rgba(255, 255, 255, 0.2); z-index: 150; font-family: 'Courier New', monospace;">
+        <span id="timer-value">60</span>
+    </div>
+
+    <div id="room-info" style="position: absolute; top: 100px; right: 20px; display: none;">
         Room: <span id="room-number">1</span>
+    </div>
+
+    <div id="environment-info" style="position: absolute; top: 160px; right: 20px; display: none;">
+        <h3>Environment</h3>
+        <p><strong>Name:</strong> <span id="env-name">None</span></p>
+        <p><strong>Author:</strong> <span id="env-author">Unknown</span></p>
+        <p><strong>Rooms:</strong> <span id="env-rooms">0</span></p>
+    </div>
+
+    <div id="vignette-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 500; opacity: 0; background: radial-gradient(circle, transparent 0%, white 100%); transition: opacity 0.1s linear;"></div>
+    
+    <div id="game-over-screen" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; display: none; align-items: center; justify-content: center; z-index: 1000; flex-direction: column;">
+        <h1 style="font-size: 72px; color: #000; margin-bottom: 20px; font-weight: bold;">TIME'S UP</h1>
+        <p style="font-size: 24px; color: #333; margin-bottom: 40px;">You couldn't escape in time!</p>
+        <button id="restart-btn" style="padding: 20px 40px; font-size: 24px; background: #4CAF50; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold;">Try Again</button>
     </div>
 
     <div id="crosshair"></div>
     <div id="toast-container"></div>
     
-    <div id="stats" style="position: absolute; bottom: 20px; left: 20px; background: rgba(0, 0, 0, 0.7); color: #0f0; padding: 10px; border-radius: 5px; font-family: monospace; font-size: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(0, 255, 0, 0.3);"></div>
+    <div id="stats" style="position: absolute; bottom: 20px; left: 20px; background: rgba(0, 0, 0, 0.7); color: #0f0; padding: 10px; border-radius: 5px; font-family: monospace; font-size: 12px; backdrop-filter: blur(10px); border: 1px solid rgba(0, 255, 0, 0.3); display: none;"></div>
 
-    <!-- Daydream API Controls -->
-    <div id="daydream-controls" style="position: absolute; top: 200px; left: 20px; background: rgba(0, 0, 0, 0.8); color: #fff; padding: 14px; border-radius: 7px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); z-index: 200; min-width: 280px;">
-        <h3 style="margin-bottom: 10px; color: #4CAF50; text-align: center; font-size: 16px;">🎨 Daydream AI Integration</h3>
+    <!-- Transition Overlay -->
+    <div id="transition-overlay">
+        <div id="transition-text"></div>
+    </div>
+
+    <!-- Settings Icon -->
+    <div id="settings-icon">
+        <svg viewBox="0 0 24 24">
+            <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
+        </svg>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="settings-panel">
+        <h3>Settings</h3>
         
-        <div style="margin-bottom: 10px;">
-            <input type="text" id="apiKey" placeholder="Enter your Daydream API key" style="width: 100%; padding: 6px; border: 1px solid #555; border-radius: 3px; background: rgba(255,255,255,0.1); color: #fff; font-size: 10px;">
-        </div>
-        
-        <div style="display: flex; gap: 7px; margin-bottom: 10px;">
-            <button id="createStreamBtn" style="flex: 1; padding: 7px; background: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 10px;">Create AI Stream</button>
-            <button id="updateParamsBtn" style="flex: 1; padding: 7px; background: #2196F3; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 10px;" disabled>Update AI</button>
-        </div>
-        
-        <div id="streamStatus" style="padding: 6px; border-radius: 3px; font-size: 8px; text-align: center; background: rgba(255,255,255,0.1); margin-bottom: 7px;">
-            Ready to create stream
-        </div>
-        
-        <div style="margin-bottom: 7px;">
-            <label for="pipelineParams" style="display: block; margin-bottom: 3px; color: #4CAF50; font-size: 8px; font-weight: bold;">Pipeline Parameters (JSON):</label>
-            <textarea id="pipelineParams" placeholder="Paste your pipeline_params JSON here..." style="width: 100%; height: 84px; padding: 6px; border: 1px solid #555; border-radius: 3px; background: rgba(255,255,255,0.1); color: #fff; font-size: 8px; font-family: monospace; resize: vertical;"></textarea>
-        </div>
+        <!-- FPS Stats -->
+        <section>
+            <h4>🎮 Performance</h4>
+            <div class="settings-content">
+                <p><strong>FPS:</strong> <span id="settings-fps">0</span></p>
+                <p><strong>Draw Calls:</strong> <span id="settings-calls">0</span></p>
+                <p><strong>Triangles:</strong> <span id="settings-triangles">0</span></p>
+            </div>
+        </section>
+
+        <!-- Environment Info -->
+        <section>
+            <h4>🌍 Environment</h4>
+            <div class="settings-content">
+                <p><strong>Name:</strong> <span id="settings-env-name">None</span></p>
+                <p><strong>Author:</strong> <span id="settings-env-author">Unknown</span></p>
+                <p><strong>Rooms:</strong> <span id="settings-env-rooms">0</span></p>
+                <p><strong>Current Room:</strong> <span id="settings-room-number">1</span></p>
+            </div>
+        </section>
+
+        <!-- Daydream AI -->
+        <section>
+            <h4>🎨 Daydream AI Integration</h4>
+            <div class="settings-content">
+                <div style="margin-bottom: 10px;">
+                    <input type="text" id="apiKey" placeholder="Enter your Daydream API key" style="width: 100%; padding: 6px; border: 1px solid #555; border-radius: 3px; background: rgba(255,255,255,0.1); color: #fff;">
+                </div>
+                
+                <div style="display: flex; gap: 7px; margin-bottom: 10px;">
+                    <button id="createStreamBtn" style="flex: 1; padding: 7px; background: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer;">Create Stream</button>
+                    <button id="updateParamsBtn" style="flex: 1; padding: 7px; background: #2196F3; color: white; border: none; border-radius: 3px; cursor: pointer;" disabled>Update AI</button>
+                </div>
+                
+                <div id="streamStatus" style="padding: 6px; border-radius: 3px; text-align: center; background: rgba(255,255,255,0.1); margin-bottom: 7px;">
+                    Ready to create stream
+                </div>
+                
+                <div>
+                    <label for="pipelineParams" style="display: block; margin-bottom: 3px; color: #4CAF50; font-weight: bold;">Pipeline Parameters (JSON):</label>
+                    <textarea id="pipelineParams" placeholder="Paste your pipeline_params JSON here..." style="width: 100%; height: 120px; padding: 6px; border: 1px solid #555; border-radius: 3px; background: rgba(255,255,255,0.1); color: #fff; font-family: monospace; resize: vertical;"></textarea>
+                </div>
+            </div>
+        </section>
     </div>
 
     <!-- Original Canvas Panel -->
@@ -207,7 +553,7 @@
         <canvas id="originalCanvas" style="width: 100%; height: calc(100% - 30px); border: none; border-radius: 0 0 10px 10px;"></canvas>
     </div>
 
-    <script type="module" src="game.js"></script>
+    <script type="module" src="game-droom.js"></script>
 </body>
 </html>
 

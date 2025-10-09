@@ -87,6 +87,9 @@ class DreamRoomsDroomGame {
         this.currentDroomIndex = 0;
         this.currentDroomPath = null;
         
+        // Start message shown flag
+        this.startMessageShown = false;
+        
         this.init();
     }
     
@@ -137,6 +140,9 @@ class DreamRoomsDroomGame {
         // Setup original canvas for display
         this.setupOriginalCanvas();
         
+        // Setup settings icon
+        this.setupSettingsIcon();
+        
         // Start animation loop
         this.animate();
 
@@ -155,7 +161,10 @@ class DreamRoomsDroomGame {
     }
     
 
-    async loadNextDroom() {
+    async loadNextDroom(index = null) {
+        if (index !== null) {
+            this.currentDroomIndex = index;
+        }
         if (this.availableDrooms.length === 0) {
             console.error('No droom files available');
             this.showToast('No droom files available!');
@@ -187,6 +196,12 @@ class DreamRoomsDroomGame {
             await this.loadEnvironment(data);
             this.showToast(`Entered: ${data.name || 'Unknown Droom'}`);
             this.startTimer();
+
+            // Show start message on first load only
+            if (!this.startMessageShown) {
+                this.showCenterToast('Explore as many rooms as you can before you wake up');
+                this.startMessageShown = true;
+            }
 
             // Move to next droom in sequence
             this.currentDroomIndex++;
@@ -238,10 +253,10 @@ class DreamRoomsDroomGame {
         // Store SPZ data
         this.spzData = spzData;
         
-        // Update UI with environment info
-        document.getElementById('env-name').textContent = spzData.name || 'Unnamed';
-        document.getElementById('env-author').textContent = spzData.author || 'Unknown';
-        document.getElementById('env-rooms').textContent = spzData.rooms.length;
+        // Update UI with environment info (in settings panel)
+        document.getElementById('settings-env-name').textContent = spzData.name || 'Unnamed';
+        document.getElementById('settings-env-author').textContent = spzData.author || 'Unknown';
+        document.getElementById('settings-env-rooms').textContent = spzData.rooms.length;
         
         // Initialize asset geometries
         this.initializeAssetGeometries();
@@ -261,7 +276,7 @@ class DreamRoomsDroomGame {
             );
             this.currentRoomIndex = 0;
             this.roomsVisited = 1;
-            document.getElementById('room-number').textContent = this.roomsVisited;
+            document.getElementById('settings-room-number').textContent = this.roomsVisited;
         }
         
         console.log('Environment loaded:', spzData.name, 'with', spzData.rooms.length, 'rooms');
@@ -752,9 +767,12 @@ class DreamRoomsDroomGame {
         }
     }
     
-    exitDroom() {
+    async exitDroom() {
         // Stop the timer
         this.timerActive = false;
+
+        // Show transition overlay with "You hit snooze..." message
+        await this.showTransition('You hit snooze...');
 
         // Load the next droom in sequence
         this.loadNextDroom();
@@ -797,7 +815,7 @@ class DreamRoomsDroomGame {
             if (newIndex !== this.currentRoomIndex) {
                 this.currentRoomIndex = newIndex;
                 this.roomsVisited++;
-                document.getElementById('room-number').textContent = this.roomsVisited;
+                document.getElementById('settings-room-number').textContent = this.roomsVisited;
                 this.showToast(`Entered: ${adjacentRoom.name}`);
 
                 console.log('Entered room:', adjacentRoom.name);                
@@ -825,6 +843,64 @@ class DreamRoomsDroomGame {
         setTimeout(() => {
             toast.remove();
         }, 3000);
+    }
+    
+    showCenterToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'center-toast';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.remove();
+        }, 4000);
+    }
+    
+    async showTransition(message) {
+        const overlay = document.getElementById('transition-overlay');
+        const text = document.getElementById('transition-text');
+        
+        text.textContent = message;
+        overlay.classList.add('show');
+        
+        // Fade in
+        await this.fadeElement(overlay, 0, 1, 500);
+        
+        // Show text
+        await this.fadeElement(text, 0, 1, 500);
+        
+        // Hold for dramatic effect
+        await this.delay(1500);
+        
+        // Fade out text
+        await this.fadeElement(text, 1, 0, 500);
+        
+        // Fade out overlay
+        await this.fadeElement(overlay, 1, 0, 500);
+        
+        overlay.classList.remove('show');
+    }
+    
+    fadeElement(element, startOpacity, endOpacity, duration) {
+        return new Promise((resolve) => {
+            const startTime = performance.now();
+            const animate = (currentTime) => {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                element.style.opacity = startOpacity + (endOpacity - startOpacity) * progress;
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    resolve();
+                }
+            };
+            requestAnimationFrame(animate);
+        });
+    }
+    
+    delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
     }
     
     startTimer() {
@@ -1007,17 +1083,17 @@ class DreamRoomsDroomGame {
         }
     }
     
-    triggerGameOver() {
+    async triggerGameOver() {
         this.gameOver = true;
         this.timerActive = false;
 
-        // Show game over screen
-        document.getElementById('game-over-screen').style.display = 'flex';
+        // Show "You woke up" transition
+        await this.showTransition('You woke up');
 
-        // Unlock pointer controls
-        if (this.controls.isLocked) {
-            this.controls.unlock();
-        }
+        // Redirect to loading.html
+        // window.location.href = 'loading.html';
+        // GOTO first droom
+        this.loadNextDroom(0);
     }
 
     endGame() {
@@ -1033,6 +1109,9 @@ class DreamRoomsDroomGame {
         if (this.controls.isLocked) {
             this.controls.unlock();
         }
+
+        // Load the first droom in sequence
+        this.loadNextDroom(0);
     }
     
     checkWallCollisions() {
@@ -1092,9 +1171,16 @@ class DreamRoomsDroomGame {
             this.frameCount = 0;
             this.lastStatsUpdate = now;
             
+            const info = this.renderer.info;
+            
+            // Update stats in settings panel
+            document.getElementById('settings-fps').textContent = this.fps;
+            document.getElementById('settings-calls').textContent = info.render.calls;
+            document.getElementById('settings-triangles').textContent = info.render.triangles;
+            
+            // Also update old stats div if visible
             const statsDiv = document.getElementById('stats');
-            if (statsDiv) {
-                const info = this.renderer.info;
+            if (statsDiv && statsDiv.style.display !== 'none') {
                 statsDiv.innerHTML = `
                     FPS: ${this.fps}<br>
                     Draw Calls: ${info.render.calls}<br>
@@ -1503,6 +1589,23 @@ class DreamRoomsDroomGame {
         this.originalCtx = this.originalCanvas.getContext('2d');
         this.originalCanvas.width = 200;
         this.originalCanvas.height = 120;
+    }
+    
+    // Setup settings icon toggle
+    setupSettingsIcon() {
+        const settingsIcon = document.getElementById('settings-icon');
+        const settingsPanel = document.getElementById('settings-panel');
+        
+        settingsIcon.addEventListener('click', () => {
+            settingsPanel.classList.toggle('show');
+        });
+        
+        // Close settings panel when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!settingsPanel.contains(e.target) && !settingsIcon.contains(e.target)) {
+                settingsPanel.classList.remove('show');
+            }
+        });
     }
     
     // Copy main canvas to original canvas
