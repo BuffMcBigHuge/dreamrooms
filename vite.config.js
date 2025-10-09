@@ -7,6 +7,7 @@ export default defineConfig({
     outDir: 'dist',
     rollupOptions: {
       input: {
+        loading: resolve(__dirname, 'loading.html'),
         main: resolve(__dirname, 'index.html'),
         droom: resolve(__dirname, 'index-droom.html'),
       },
@@ -14,6 +15,6 @@ export default defineConfig({
   },
   server: {
     port: 8080,
-    open: true,
+    open: '/loading.html',
   },
 });

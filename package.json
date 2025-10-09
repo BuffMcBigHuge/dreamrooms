@@ -2,7 +2,7 @@
   "name": "dreamrooms",
   "version": "1.0.0",
   "description": "DreamRooms - A first-person 3D room navigation game built with Three.js",
-  "main": "index.html",
+  "main": "loading.html",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

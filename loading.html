@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading - DreamRooms</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            background: #000;
+        }
+
+        #loading-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #loading-container canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+
+        #loading-text {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 18px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            z-index: 100;
+            display: none;
+            pointer-events: none;
+        }
+
+        #enter-button {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 100;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: auto;
+            display: none;
+        }
+
+        #enter-button.show {
+            display: block;
+            animation: fadeIn 1s ease-in forwards;
+        }
+
+        #enter-button:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        #brand {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-container"></div>
+
+    <div id="brand">DreamRooms</div>
+    <div id="loading-text">Loading Experience...</div>
+    <button id="enter-button">Enter</button>
+
+    <audio id="background-music" loop>
+        <source src="Echoes of Eternity.mp3" type="audio/mpeg">
+    </audio>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { SplatMesh, SplatLoader } from '@sparkjsdev/spark';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        console.log('Loading page script started');
+
+        // Start background music
+        const backgroundMusic = document.getElementById('background-music');
+        backgroundMusic.volume = 0.5; // Set volume to 50%
+
+        // Try to play immediately
+        let musicPlaying = false;
+        let audioInitialized = false;
+
+        const tryPlayMusic = () => {
+            if (!musicPlaying && !audioInitialized) {
+                audioInitialized = true;
+                backgroundMusic.play().then(() => {
+                    musicPlaying = true;
+                    console.log('Background music started playing');
+                }).catch(error => {
+                    console.log('Could not play music:', error);
+                    audioInitialized = false;
+                });
+            }
+        };
+
+        // Try to play immediately (will likely fail due to autoplay policy)
+        tryPlayMusic();
+
+        // Set up interaction handlers to play music
+        const playOnInteraction = () => {
+            console.log('User interaction detected, attempting to play music');
+            tryPlayMusic();
+            if (musicPlaying) {
+                // Remove listeners once music is playing
+                document.removeEventListener('click', playOnInteraction);
+                document.removeEventListener('keydown', playOnInteraction);
+                document.removeEventListener('touchstart', playOnInteraction);
+                document.removeEventListener('mousedown', playOnInteraction);
+            }
+        };
+
+        document.addEventListener('click', playOnInteraction);
+        document.addEventListener('keydown', playOnInteraction);
+        document.addEventListener('touchstart', playOnInteraction);
+        document.addEventListener('mousedown', playOnInteraction);
+
+        // Create scene
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x000000);
+
+        // Create camera
+        const camera = new THREE.PerspectiveCamera(
+            60,
+            window.innerWidth / window.innerHeight,
+            0.1,
+            1000
+        );
+        camera.position.set(0, 1, 3);
+
+        // Create renderer with performance optimizations
+        const renderer = new THREE.WebGLRenderer({
+            antialias: false,  // Disable antialiasing for better performance
+            powerPreference: "high-performance",
+            stencil: false,
+            depth: true
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // Lower pixel ratio for better performance
+        document.getElementById('loading-container').appendChild(renderer.domElement);
+
+        // Add orbit controls for mouse camera movement
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.target.set(0, 0, -1); // Look forward from camera position
+        controls.enabled = true;
+        controls.enableRotate = true;
+        controls.enableZoom = true;
+        controls.enablePan = true;
+
+        // Minimal lighting for better performance
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
+        scene.add(ambientLight);
+
+        // Update loading text
+        const loadingText = document.getElementById('loading-text');
+        loadingText.style.display = 'block';
+        loadingText.textContent = 'Loading...';
+
+        // Load the loading.spz file with proper async loading
+        let loadingSplat = null;
+        const loader = new SplatLoader();
+
+        console.log('Starting to load ./loading.spz');
+        loader.loadAsync('./loading.spz', (event) => {
+            // Progress tracking
+            if (event.type === 'progress') {
+                const percent = Math.round((event.loaded / event.total) * 100);
+                console.log(`Download progress: ${percent}%`);
+                loadingText.textContent = `${percent}%`;
+            }
+        })
+        .then((packedSplats) => {
+            console.log('Splat loaded successfully, creating SplatMesh');
+            loadingSplat = new SplatMesh({ packedSplats });
+
+            // Calculate bounding box to center the splat
+            const box = new THREE.Box3().setFromObject(loadingSplat);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+
+            // Move splat to origin
+            loadingSplat.position.sub(center);
+
+            // Rotate 180 degrees around X axis to fix orientation
+            loadingSplat.rotation.x = Math.PI;
+
+            // Drop camera into center of splat
+            const startPosition = new THREE.Vector3(0, 0, 0);
+            const endPosition = new THREE.Vector3(0, 0, 0.5); // Zoom out very slightly, stay looking forward
+
+            camera.position.copy(startPosition);
+            camera.lookAt(0, 0, -1);
+
+            // Reset controls after camera reposition
+            controls.target.set(0, 0, 0);
+            controls.update();
+
+            scene.add(loadingSplat);
+            console.log('SplatMesh added to scene');
+            console.log('Splat size:', size);
+
+            // Hide loading text once loaded
+            loadingText.style.display = 'none';
+
+            // Animate zoom out after a short delay
+            setTimeout(() => {
+                animateZoomOut(startPosition, endPosition);
+            }, 500);
+        })
+        .catch((error) => {
+            console.error('Error loading splat:', error);
+            loadingText.textContent = 'Error loading splat: ' + error.message;
+        });
+
+        // Zoom out animation
+        function animateZoomOut(startPos, endPos) {
+            const duration = 2000; // 2 seconds
+            const startTime = performance.now();
+
+            function easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            function updateZoom() {
+                const elapsed = performance.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easedProgress = easeOutCubic(progress);
+
+                camera.position.lerpVectors(startPos, endPos, easedProgress);
+                camera.lookAt(0, 0, -1); // Keep looking forward
+                controls.target.set(camera.position.x, camera.position.y, camera.position.z - 1);
+                controls.update();
+
+                if (progress < 1) {
+                    requestAnimationFrame(updateZoom);
+                } else {
+                    // Animation complete, start looking down and rotating
+                    console.log('Zoom out complete, starting rotation');
+                    animateLookDownAndRotate(endPos);
+                }
+            }
+
+            updateZoom();
+        }
+
+        // Look down and rotate animation
+        function animateLookDownAndRotate(cameraPos) {
+            const lookDownDuration = 1000; // 1 second to look down
+            const rotateDuration = 4000; // 4 seconds for full rotation
+            const lookForwardDuration = 1000; // 1 second to look forward again
+            const startTime = performance.now();
+
+            function easeInOutCubic(t) {
+                return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            }
+
+            function updateAnimation() {
+                const elapsed = performance.now() - startTime;
+
+                if (elapsed < lookDownDuration) {
+                    // Phase 1: Look down
+                    const progress = elapsed / lookDownDuration;
+                    const easedProgress = easeInOutCubic(progress);
+
+                    // Tilt down by moving target lower
+                    const lookAtY = -0.3 * easedProgress; // Look down slightly
+                    camera.lookAt(0, lookAtY, -1);
+                    controls.target.set(0, lookAtY, -1);
+                    controls.update();
+
+                    requestAnimationFrame(updateAnimation);
+                } else if (elapsed < lookDownDuration + rotateDuration) {
+                    // Phase 2: Rotate in a circle
+                    const rotateElapsed = elapsed - lookDownDuration;
+                    const progress = rotateElapsed / rotateDuration;
+
+                    // Full 360 degree rotation (2 * Math.PI)
+                    const angle = progress * Math.PI * 2;
+                    const radius = Math.sqrt(cameraPos.x * cameraPos.x + cameraPos.z * cameraPos.z);
+
+                    camera.position.x = Math.sin(angle) * radius;
+                    camera.position.z = Math.cos(angle) * radius;
+                    camera.position.y = cameraPos.y;
+
+                    // Look at center, slightly down
+                    camera.lookAt(0, -0.3, 0);
+                    controls.target.set(0, -0.3, 0);
+                    controls.update();
+
+                    requestAnimationFrame(updateAnimation);
+                } else if (elapsed < lookDownDuration + rotateDuration + lookForwardDuration) {
+                    // Phase 3: Look forward again
+                    const lookForwardElapsed = elapsed - lookDownDuration - rotateDuration;
+                    const progress = lookForwardElapsed / lookForwardDuration;
+                    const easedProgress = easeInOutCubic(progress);
+
+                    // Interpolate from looking down at center to looking forward
+                    const startLookAt = new THREE.Vector3(0, -0.3, 0);
+                    const endLookAt = new THREE.Vector3(
+                        camera.position.x,
+                        camera.position.y,
+                        camera.position.z - 1
+                    );
+
+                    const currentLookAt = new THREE.Vector3();
+                    currentLookAt.lerpVectors(startLookAt, endLookAt, easedProgress);
+
+                    camera.lookAt(currentLookAt);
+                    controls.target.copy(currentLookAt);
+                    controls.update();
+
+                    requestAnimationFrame(updateAnimation);
+                } else {
+                    // Animation complete, show Enter button
+                    console.log('Animation complete, looking forward');
+                    const enterButton = document.getElementById('enter-button');
+                    enterButton.classList.add('show');
+                }
+            }
+
+            updateAnimation();
+        }
+
+        // Performance monitoring
+        let frameCount = 0;
+        let lastTime = performance.now();
+        let fps = 0;
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Update controls for smooth camera movement
+            controls.update();
+
+            renderer.render(scene, camera);
+
+            // Calculate FPS
+            frameCount++;
+            const currentTime = performance.now();
+            if (currentTime >= lastTime + 1000) {
+                fps = Math.round((frameCount * 1000) / (currentTime - lastTime));
+                console.log('FPS:', fps);
+                frameCount = 0;
+                lastTime = currentTime;
+            }
+        }
+
+        animate();
+        console.log('Animation started');
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Enter button functionality
+        document.getElementById('enter-button').addEventListener('click', () => {
+            backgroundMusic.pause();
+            backgroundMusic.currentTime = 0;
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>
