@@ -160,9 +160,7 @@ class DreamRoomsDroomGame {
             console.error('Error loading droom manifest:', error);
             // Fallback to hardcoded list if manifest fails to load
             this.availableDrooms = [
-                'drooms/test-simple.droom',
-                'drooms/old/autumn-mansion.droom',
-                'drooms/old/cosmic-chambers.droom'
+                'drooms/test-simple.droom'
             ];
             console.warn('Using fallback droom list:', this.availableDrooms);
         }
