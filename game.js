@@ -36,6 +36,9 @@ class DreamRoomsGame {
         // Reusable objects to avoid garbage collection
         this.tempVector = new THREE.Vector3();
         
+        // Asset geometries cache
+        this.assetGeometries = null;
+        
         // Performance tracking
         this.frameCount = 0;
         this.lastStatsUpdate = performance.now();
@@ -147,37 +150,41 @@ class DreamRoomsGame {
             });
         });
         
-        // Shared geometries - MAJOR OPTIMIZATION
-        if (!this.sharedGeometries) {
-            this.sharedGeometries = {
-                floor: new THREE.PlaneGeometry(roomSize, roomSize),
-                ceiling: new THREE.PlaneGeometry(roomSize, roomSize)
-            };
-        }
+        // Create unique geometries with noise for each room (not shared for variation)
+        const noiseIntensity = 0.05 + Math.random() * 0.08; // 0.05 to 0.13
+        const noiseFrequency = 2 + Math.random() * 3; // 2 to 5
         
-        // Floor
-        const floor = new THREE.Mesh(this.sharedGeometries.floor, floorMaterial);
+        // Floor with noise
+        const floorGeometry = new THREE.PlaneGeometry(roomSize, roomSize, 20, 20);
+        this.applyGaussianNoise(floorGeometry, noiseIntensity, noiseFrequency);
+        const floor = new THREE.Mesh(floorGeometry, floorMaterial);
         floor.rotation.x = -Math.PI / 2;
         floor.position.set(offsetX, offsetY, offsetZ);
-        floor.matrixAutoUpdate = false; // Static object optimization
+        floor.matrixAutoUpdate = false;
         floor.updateMatrix();
         this.scene.add(floor);
         room.meshes.push(floor);
         
-        // Ceiling
-        const ceiling = new THREE.Mesh(this.sharedGeometries.ceiling, ceilingMaterial);
+        // Ceiling with different noise parameters
+        const ceilingNoiseIntensity = 0.04 + Math.random() * 0.06;
+        const ceilingGeometry = new THREE.PlaneGeometry(roomSize, roomSize, 20, 20);
+        this.applyGaussianNoise(ceilingGeometry, ceilingNoiseIntensity, noiseFrequency);
+        const ceiling = new THREE.Mesh(ceilingGeometry, ceilingMaterial);
         ceiling.rotation.x = Math.PI / 2;
         ceiling.position.set(offsetX, offsetY + 4, offsetZ);
-        ceiling.matrixAutoUpdate = false; // Static object optimization
+        ceiling.matrixAutoUpdate = false;
         ceiling.updateMatrix();
         this.scene.add(ceiling);
         room.meshes.push(ceiling);
         
-        // Walls with door - pass shared material
-        this.createWall(room, offsetX, offsetY + 2, offsetZ - roomSize/2, roomSize, 4, wallThickness, wallMaterial, 'north', doorWidth, doorHeight);
-        this.createWall(room, offsetX, offsetY + 2, offsetZ + roomSize/2, roomSize, 4, wallThickness, wallMaterial, 'south');
-        this.createWall(room, offsetX - roomSize/2, offsetY + 2, offsetZ, wallThickness, 4, roomSize, wallMaterial, 'west');
-        this.createWall(room, offsetX + roomSize/2, offsetY + 2, offsetZ, wallThickness, 4, roomSize, wallMaterial, 'east');
+        // Walls with door - pass shared material and noise parameters
+        this.createWall(room, offsetX, offsetY + 2, offsetZ - roomSize/2, roomSize, 4, wallThickness, wallMaterial, 'north', doorWidth, doorHeight, noiseIntensity * 0.8, noiseFrequency);
+        this.createWall(room, offsetX, offsetY + 2, offsetZ + roomSize/2, roomSize, 4, wallThickness, wallMaterial, 'south', 0, 0, noiseIntensity * 0.8, noiseFrequency);
+        this.createWall(room, offsetX - roomSize/2, offsetY + 2, offsetZ, wallThickness, 4, roomSize, wallMaterial, 'west', 0, 0, noiseIntensity * 0.8, noiseFrequency);
+        this.createWall(room, offsetX + roomSize/2, offsetY + 2, offsetZ, wallThickness, 4, roomSize, wallMaterial, 'east', 0, 0, noiseIntensity * 0.8, noiseFrequency);
+        
+        // Add furniture and decorations
+        this.populateRoomWithAssets(room, offsetX, offsetY, offsetZ, roomSize);
         
         this.rooms.push(room);
         return room;
@@ -190,26 +197,485 @@ class DreamRoomsGame {
         return this.sharedMaterials[key];
     }
     
-    createWall(room, x, y, z, width, height, depth, material, side, doorWidth = 0, doorHeight = 0) {
+    // Box-Muller transform for Gaussian noise
+    generateGaussianNoise(mean = 0, stdDev = 1) {
+        let u1 = Math.random();
+        let u2 = Math.random();
+        
+        // Ensure u1 is never 0 to avoid log(0)
+        while (u1 === 0) u1 = Math.random();
+        
+        const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+        return z0 * stdDev + mean;
+    }
+    
+    applyGaussianNoise(geometry, intensity, frequency = 1) {
+        const positionAttribute = geometry.attributes.position;
+        const vertex = new THREE.Vector3();
+        
+        for (let i = 0; i < positionAttribute.count; i++) {
+            vertex.fromBufferAttribute(positionAttribute, i);
+            
+            // Apply Perlin-like noise using multiple octaves of Gaussian noise
+            const x = vertex.x * frequency;
+            const y = vertex.y * frequency;
+            
+            // Combine multiple noise samples for more interesting patterns
+            const noise1 = this.generateGaussianNoise(0, intensity);
+            const noise2 = this.generateGaussianNoise(0, intensity * 0.5);
+            const combinedNoise = noise1 + noise2;
+            
+            // Apply noise to the z-coordinate (normal direction for planes/walls)
+            positionAttribute.setZ(i, vertex.z + combinedNoise);
+        }
+        
+        positionAttribute.needsUpdate = true;
+        geometry.computeVertexNormals(); // Recompute normals for proper lighting
+    }
+    
+    initializeAssetGeometries() {
+        if (this.assetGeometries) return;
+        
+        this.assetGeometries = {
+            // Couch components (increased size by ~1.5x)
+            couchBase: new THREE.BoxGeometry(3, 0.6, 1.2),
+            couchBack: new THREE.BoxGeometry(3, 0.9, 0.2),
+            couchArmrest: new THREE.BoxGeometry(0.25, 0.75, 1.2),
+            couchCushion: new THREE.BoxGeometry(1.35, 0.3, 1.0),
+            
+            // Planter variants (increased size by ~1.5x)
+            planterPotSmall: new THREE.CylinderGeometry(0.25, 0.2, 0.4, 6),
+            planterPotMedium: new THREE.CylinderGeometry(0.35, 0.25, 0.5, 6),
+            planterPotLarge: new THREE.CylinderGeometry(0.45, 0.35, 0.6, 6),
+            planterPlantSmall: new THREE.ConeGeometry(0.3, 0.5, 6),
+            planterPlantMedium: new THREE.ConeGeometry(0.4, 0.6, 6),
+            planterPlantLarge: new THREE.ConeGeometry(0.5, 0.7, 6),
+            
+            // Boxes (increased size by ~1.5x)
+            boxSmall: new THREE.BoxGeometry(0.45, 0.45, 0.45),
+            boxMedium: new THREE.BoxGeometry(0.6, 0.55, 0.6),
+            boxLarge: new THREE.BoxGeometry(0.75, 0.6, 0.75),
+            
+            // Table variants (increased size by ~1.5x)
+            tableTopSmall: new THREE.BoxGeometry(1.5, 0.1, 1.0),
+            tableTopMedium: new THREE.BoxGeometry(1.8, 0.12, 1.2),
+            tableTopLarge: new THREE.BoxGeometry(2.1, 0.12, 1.5),
+            tableLeg: new THREE.BoxGeometry(0.08, 0.7, 0.08),
+            
+            // Picture frame variants (increased size by ~1.5x)
+            frameOuterSmall: new THREE.BoxGeometry(0.8, 1.0, 0.08),
+            frameInnerSmall: new THREE.PlaneGeometry(0.65, 0.85),
+            frameOuterMedium: new THREE.BoxGeometry(1.0, 1.3, 0.08),
+            frameInnerMedium: new THREE.PlaneGeometry(0.85, 1.15),
+            frameOuterLarge: new THREE.BoxGeometry(1.3, 1.6, 0.08),
+            frameInnerLarge: new THREE.PlaneGeometry(1.15, 1.45)
+        };
+    }
+    
+    populateRoomWithAssets(room, offsetX, offsetY, offsetZ, roomSize) {
+        this.initializeAssetGeometries();
+        
+        const halfSize = roomSize / 2;
+        
+        // Random variations for this room
+        const tableVariant = Math.floor(Math.random() * 3); // 0=small, 1=medium, 2=large
+        const planterVariant1 = Math.floor(Math.random() * 3);
+        const planterVariant2 = Math.floor(Math.random() * 3);
+        const frameVariant1 = Math.floor(Math.random() * 3);
+        const frameVariant2 = Math.floor(Math.random() * 3);
+        const frameVariant3 = Math.floor(Math.random() * 3);
+        
+        // Position furniture away from the center and door
+        // Door is on north wall (z - halfSize)
+        
+        // 1. Two-seat couch against south wall (opposite the door)
+        // FIXED: Rotate 180 degrees (Math.PI) so it faces the door (north)
+        this.createCouch(
+            room,
+            offsetX,
+            offsetY,
+            offsetZ + halfSize - 1.8,
+            Math.PI // rotation facing north (toward door) - FIXED!
+        );
+        
+        // 2. Small table in corner (southwest)
+        this.createTable(
+            room,
+            offsetX - halfSize + 2.2,
+            offsetY,
+            offsetZ + halfSize - 2.5,
+            tableVariant
+        );
+        
+        // 3. Planter on table
+        this.createPlanter(
+            room,
+            offsetX - halfSize + 2.2,
+            offsetY + 0.8,
+            offsetZ + halfSize - 2.5,
+            planterVariant1
+        );
+        
+        // 4. Piled boxes in opposite corner (southeast)
+        this.createBoxPile(
+            room,
+            offsetX + halfSize - 2,
+            offsetY,
+            offsetZ + halfSize - 2
+        );
+        
+        // 5. Another planter on the floor (northwest corner)
+        this.createPlanter(
+            room,
+            offsetX - halfSize + 1.5,
+            offsetY,
+            offsetZ - halfSize + 3,
+            planterVariant2
+        );
+        
+        // 6. Picture frames on walls
+        // West wall
+        this.createPictureFrame(
+            room,
+            offsetX - halfSize + 0.1,
+            offsetY + 2,
+            offsetZ - 1,
+            Math.PI / 2, // facing east
+            frameVariant1
+        );
+        
+        // East wall
+        this.createPictureFrame(
+            room,
+            offsetX + halfSize - 0.1,
+            offsetY + 2.2,
+            offsetZ + 1,
+            -Math.PI / 2, // facing west
+            frameVariant2
+        );
+        
+        // South wall (behind couch)
+        this.createPictureFrame(
+            room,
+            offsetX - 2,
+            offsetY + 2.5,
+            offsetZ + halfSize - 0.1,
+            Math.PI, // facing north
+            frameVariant3
+        );
+    }
+    
+    createCouch(room, x, y, z, rotation) {
+        const couchMaterial = this.getSharedMaterial('couch', () => {
+            return new THREE.MeshLambertMaterial({ 
+                color: 0x8B4513,
+                flatShading: true 
+            });
+        });
+        
+        const cushionMaterial = this.getSharedMaterial('cushion', () => {
+            return new THREE.MeshLambertMaterial({ 
+                color: 0xA0522D,
+                flatShading: true 
+            });
+        });
+        
+        const group = new THREE.Group();
+        
+        // Base (increased size)
+        const base = new THREE.Mesh(this.assetGeometries.couchBase, couchMaterial);
+        base.position.set(0, 0.3, 0);
+        group.add(base);
+        
+        // Back (adjusted for larger size)
+        const back = new THREE.Mesh(this.assetGeometries.couchBack, couchMaterial);
+        back.position.set(0, 0.75, -0.5);
+        group.add(back);
+        
+        // Left armrest (adjusted for larger couch)
+        const armLeft = new THREE.Mesh(this.assetGeometries.couchArmrest, couchMaterial);
+        armLeft.position.set(-1.375, 0.675, 0);
+        group.add(armLeft);
+        
+        // Right armrest (adjusted for larger couch)
+        const armRight = new THREE.Mesh(this.assetGeometries.couchArmrest, couchMaterial);
+        armRight.position.set(1.375, 0.675, 0);
+        group.add(armRight);
+        
+        // Cushions (adjusted positions for larger couch)
+        const cushionLeft = new THREE.Mesh(this.assetGeometries.couchCushion, cushionMaterial);
+        cushionLeft.position.set(-0.75, 0.75, 0.1);
+        group.add(cushionLeft);
+        
+        const cushionRight = new THREE.Mesh(this.assetGeometries.couchCushion, cushionMaterial);
+        cushionRight.position.set(0.75, 0.75, 0.1);
+        group.add(cushionRight);
+        
+        group.position.set(x, y, z);
+        group.rotation.y = rotation;
+        
+        // Static optimization
+        group.traverse((child) => {
+            if (child.isMesh) {
+                child.matrixAutoUpdate = false;
+                child.updateMatrix();
+            }
+        });
+        
+        this.scene.add(group);
+        room.meshes.push(group);
+    }
+    
+    createPlanter(room, x, y, z, variant = 1) {
+        const potMaterial = this.getSharedMaterial('pot', () => {
+            return new THREE.MeshLambertMaterial({ 
+                color: 0x8B4513,
+                flatShading: true 
+            });
+        });
+        
+        const plantMaterial = this.getSharedMaterial('plant', () => {
+            return new THREE.MeshLambertMaterial({ 
+                color: 0x228B22,
+                flatShading: true 
+            });
+        });
+        
+        // Select geometry based on variant (0=small, 1=medium, 2=large)
+        let potGeometry, plantGeometry, potHeight, plantHeight;
+        if (variant === 0) {
+            potGeometry = this.assetGeometries.planterPotSmall;
+            plantGeometry = this.assetGeometries.planterPlantSmall;
+            potHeight = 0.2;
+            plantHeight = 0.55;
+        } else if (variant === 2) {
+            potGeometry = this.assetGeometries.planterPotLarge;
+            plantGeometry = this.assetGeometries.planterPlantLarge;
+            potHeight = 0.3;
+            plantHeight = 0.75;
+        } else {
+            potGeometry = this.assetGeometries.planterPotMedium;
+            plantGeometry = this.assetGeometries.planterPlantMedium;
+            potHeight = 0.25;
+            plantHeight = 0.65;
+        }
+        
+        const group = new THREE.Group();
+        
+        // Pot
+        const pot = new THREE.Mesh(potGeometry, potMaterial);
+        pot.position.set(0, potHeight, 0);
+        group.add(pot);
+        
+        // Plant leaves (multiple cones)
+        const plant1 = new THREE.Mesh(plantGeometry, plantMaterial);
+        plant1.position.set(0, plantHeight, 0);
+        group.add(plant1);
+        
+        const plant2 = new THREE.Mesh(plantGeometry, plantMaterial);
+        plant2.position.set(0.15, plantHeight + 0.1, 0.08);
+        plant2.rotation.z = 0.3;
+        group.add(plant2);
+        
+        const plant3 = new THREE.Mesh(plantGeometry, plantMaterial);
+        plant3.position.set(-0.12, plantHeight + 0.05, -0.08);
+        plant3.rotation.z = -0.2;
+        group.add(plant3);
+        
+        group.position.set(x, y, z);
+        
+        group.traverse((child) => {
+            if (child.isMesh) {
+                child.matrixAutoUpdate = false;
+                child.updateMatrix();
+            }
+        });
+        
+        this.scene.add(group);
+        room.meshes.push(group);
+    }
+    
+    createBoxPile(room, x, y, z) {
+        const boxMaterial = this.getSharedMaterial('box', () => {
+            return new THREE.MeshLambertMaterial({ 
+                color: 0xD2691E,
+                flatShading: true 
+            });
+        });
+        
+        const group = new THREE.Group();
+        
+        // Bottom large box (adjusted for larger size)
+        const box1 = new THREE.Mesh(this.assetGeometries.boxLarge, boxMaterial);
+        box1.position.set(0, 0.3, 0);
+        box1.rotation.y = 0.2;
+        group.add(box1);
+        
+        // Medium box on top (adjusted for larger size)
+        const box2 = new THREE.Mesh(this.assetGeometries.boxMedium, boxMaterial);
+        box2.position.set(0.15, 0.875, 0.08);
+        box2.rotation.y = -0.5;
+        group.add(box2);
+        
+        // Small box on top (adjusted for larger size)
+        const box3 = new THREE.Mesh(this.assetGeometries.boxSmall, boxMaterial);
+        box3.position.set(-0.15, 1.45, -0.08);
+        box3.rotation.y = 0.8;
+        group.add(box3);
+        
+        group.position.set(x, y, z);
+        
+        group.traverse((child) => {
+            if (child.isMesh) {
+                child.matrixAutoUpdate = false;
+                child.updateMatrix();
+            }
+        });
+        
+        this.scene.add(group);
+        room.meshes.push(group);
+    }
+    
+    createTable(room, x, y, z, variant = 1) {
+        const tableMaterial = this.getSharedMaterial('table', () => {
+            return new THREE.MeshLambertMaterial({ 
+                color: 0x654321,
+                flatShading: true 
+            });
+        });
+        
+        // Select geometry based on variant (0=small, 1=medium, 2=large)
+        let tableTopGeometry, legPositions;
+        if (variant === 0) {
+            tableTopGeometry = this.assetGeometries.tableTopSmall;
+            legPositions = [
+                [-0.65, 0.35, -0.45],
+                [0.65, 0.35, -0.45],
+                [-0.65, 0.35, 0.45],
+                [0.65, 0.35, 0.45]
+            ];
+        } else if (variant === 2) {
+            tableTopGeometry = this.assetGeometries.tableTopLarge;
+            legPositions = [
+                [-0.95, 0.35, -0.7],
+                [0.95, 0.35, -0.7],
+                [-0.95, 0.35, 0.7],
+                [0.95, 0.35, 0.7]
+            ];
+        } else {
+            tableTopGeometry = this.assetGeometries.tableTopMedium;
+            legPositions = [
+                [-0.8, 0.35, -0.55],
+                [0.8, 0.35, -0.55],
+                [-0.8, 0.35, 0.55],
+                [0.8, 0.35, 0.55]
+            ];
+        }
+        
+        const group = new THREE.Group();
+        
+        // Table top
+        const top = new THREE.Mesh(tableTopGeometry, tableMaterial);
+        top.position.set(0, 0.7, 0);
+        group.add(top);
+        
+        // Four legs
+        legPositions.forEach(pos => {
+            const leg = new THREE.Mesh(this.assetGeometries.tableLeg, tableMaterial);
+            leg.position.set(...pos);
+            group.add(leg);
+        });
+        
+        group.position.set(x, y, z);
+        
+        group.traverse((child) => {
+            if (child.isMesh) {
+                child.matrixAutoUpdate = false;
+                child.updateMatrix();
+            }
+        });
+        
+        this.scene.add(group);
+        room.meshes.push(group);
+    }
+    
+    createPictureFrame(room, x, y, z, rotation, variant = 1) {
+        const frameMaterial = this.getSharedMaterial('frame', () => {
+            return new THREE.MeshLambertMaterial({ 
+                color: 0x8B7355,
+                flatShading: true 
+            });
+        });
+        
+        // Random picture color for variety
+        const pictureHue = Math.random();
+        const pictureColor = new THREE.Color().setHSL(pictureHue, 0.6, 0.5);
+        const pictureMaterial = this.getSharedMaterial('picture_' + pictureColor.getHexString(), () => {
+            return new THREE.MeshLambertMaterial({ 
+                color: pictureColor,
+                flatShading: true 
+            });
+        });
+        
+        // Select geometry based on variant (0=small, 1=medium, 2=large)
+        let frameOuterGeometry, frameInnerGeometry;
+        if (variant === 0) {
+            frameOuterGeometry = this.assetGeometries.frameOuterSmall;
+            frameInnerGeometry = this.assetGeometries.frameInnerSmall;
+        } else if (variant === 2) {
+            frameOuterGeometry = this.assetGeometries.frameOuterLarge;
+            frameInnerGeometry = this.assetGeometries.frameInnerLarge;
+        } else {
+            frameOuterGeometry = this.assetGeometries.frameOuterMedium;
+            frameInnerGeometry = this.assetGeometries.frameInnerMedium;
+        }
+        
+        const group = new THREE.Group();
+        
+        // Frame border
+        const frame = new THREE.Mesh(frameOuterGeometry, frameMaterial);
+        group.add(frame);
+        
+        // Picture inside
+        const picture = new THREE.Mesh(frameInnerGeometry, pictureMaterial);
+        picture.position.set(0, 0, 0.05);
+        group.add(picture);
+        
+        group.position.set(x, y, z);
+        group.rotation.y = rotation;
+        
+        group.traverse((child) => {
+            if (child.isMesh) {
+                child.matrixAutoUpdate = false;
+                child.updateMatrix();
+            }
+        });
+        
+        this.scene.add(group);
+        room.meshes.push(group);
+    }
+    
+    createWall(room, x, y, z, width, height, depth, material, side, doorWidth = 0, doorHeight = 0, noiseIntensity = 0, noiseFrequency = 1) {
         // material is now passed in (shared material)
         
         if (doorWidth > 0 && doorHeight > 0) {
-            // Wall with door - create two parts
+            // Wall with door - create two parts with noise
             const leftWidth = (width - doorWidth) / 2;
             const rightWidth = leftWidth;
             const topHeight = height - doorHeight;
             
-            // Shared geometries for door walls
-            if (!this.sharedGeometries.doorWalls) {
-                this.sharedGeometries.doorWalls = {
-                    left: new THREE.BoxGeometry(leftWidth, height, depth),
-                    right: new THREE.BoxGeometry(rightWidth, height, depth),
-                    top: new THREE.BoxGeometry(doorWidth, topHeight, depth)
-                };
-            }
+            // Create unique geometries with noise for each wall piece
+            const leftGeometry = new THREE.BoxGeometry(leftWidth, height, depth, Math.floor(leftWidth * 2), Math.floor(height * 2), 1);
+            if (noiseIntensity > 0) this.applyGaussianNoise(leftGeometry, noiseIntensity, noiseFrequency);
+            
+            const rightGeometry = new THREE.BoxGeometry(rightWidth, height, depth, Math.floor(rightWidth * 2), Math.floor(height * 2), 1);
+            if (noiseIntensity > 0) this.applyGaussianNoise(rightGeometry, noiseIntensity, noiseFrequency);
+            
+            const topGeometry = new THREE.BoxGeometry(doorWidth, topHeight, depth, Math.floor(doorWidth * 2), Math.floor(topHeight * 2), 1);
+            if (noiseIntensity > 0) this.applyGaussianNoise(topGeometry, noiseIntensity, noiseFrequency);
             
             // Left wall piece
-            const leftWall = new THREE.Mesh(this.sharedGeometries.doorWalls.left, material);
+            const leftWall = new THREE.Mesh(leftGeometry, material);
             leftWall.position.set(x - doorWidth/2 - leftWidth/2, y, z);
             leftWall.matrixAutoUpdate = false;
             leftWall.updateMatrix();
@@ -217,7 +683,7 @@ class DreamRoomsGame {
             room.meshes.push(leftWall);
             
             // Right wall piece
-            const rightWall = new THREE.Mesh(this.sharedGeometries.doorWalls.right, material);
+            const rightWall = new THREE.Mesh(rightGeometry, material);
             rightWall.position.set(x + doorWidth/2 + rightWidth/2, y, z);
             rightWall.matrixAutoUpdate = false;
             rightWall.updateMatrix();
@@ -225,7 +691,7 @@ class DreamRoomsGame {
             room.meshes.push(rightWall);
             
             // Top piece above door
-            const topWall = new THREE.Mesh(this.sharedGeometries.doorWalls.top, material);
+            const topWall = new THREE.Mesh(topGeometry, material);
             topWall.position.set(x, y + doorHeight/2 + topHeight/2, z);
             topWall.matrixAutoUpdate = false;
             topWall.updateMatrix();
@@ -241,30 +707,26 @@ class DreamRoomsGame {
             });
             const frameThickness = 0.15;
             
-            // Shared door frame geometries
-            if (!this.sharedGeometries.doorFrame) {
-                this.sharedGeometries.doorFrame = {
-                    side: new THREE.BoxGeometry(frameThickness, doorHeight, depth * 2),
-                    top: new THREE.BoxGeometry(doorWidth, frameThickness, depth * 2)
-                };
-            }
+            // Create door frame geometries (simple, no noise on door frames)
+            const frameSideGeometry = new THREE.BoxGeometry(frameThickness, doorHeight, depth * 2);
+            const frameTopGeometry = new THREE.BoxGeometry(doorWidth, frameThickness, depth * 2);
             
             // Door frame pieces
-            const frameLeft = new THREE.Mesh(this.sharedGeometries.doorFrame.side, doorFrameMaterial);
+            const frameLeft = new THREE.Mesh(frameSideGeometry, doorFrameMaterial);
             frameLeft.position.set(x - doorWidth/2, y - height/2 + doorHeight/2, z);
             frameLeft.matrixAutoUpdate = false;
             frameLeft.updateMatrix();
             this.scene.add(frameLeft);
             room.meshes.push(frameLeft);
             
-            const frameRight = new THREE.Mesh(this.sharedGeometries.doorFrame.side, doorFrameMaterial);
+            const frameRight = new THREE.Mesh(frameSideGeometry.clone(), doorFrameMaterial);
             frameRight.position.set(x + doorWidth/2, y - height/2 + doorHeight/2, z);
             frameRight.matrixAutoUpdate = false;
             frameRight.updateMatrix();
             this.scene.add(frameRight);
             room.meshes.push(frameRight);
             
-            const frameTop = new THREE.Mesh(this.sharedGeometries.doorFrame.top, doorFrameMaterial);
+            const frameTop = new THREE.Mesh(frameTopGeometry, doorFrameMaterial);
             frameTop.position.set(x, y - height/2 + doorHeight, z);
             frameTop.matrixAutoUpdate = false;
             frameTop.updateMatrix();
@@ -281,13 +743,14 @@ class DreamRoomsGame {
                 height: doorHeight
             });
         } else {
-            // Regular wall without door - use shared geometry
-            const geometryKey = `wall_${width}_${height}_${depth}`;
-            if (!this.sharedGeometries[geometryKey]) {
-                this.sharedGeometries[geometryKey] = new THREE.BoxGeometry(width, height, depth);
+            // Regular wall without door - create unique geometry with noise
+            const segments = Math.floor(Math.max(width, height) * 2);
+            const wallGeometry = new THREE.BoxGeometry(width, height, depth, segments, segments, 1);
+            if (noiseIntensity > 0) {
+                this.applyGaussianNoise(wallGeometry, noiseIntensity, noiseFrequency);
             }
             
-            const wall = new THREE.Mesh(this.sharedGeometries[geometryKey], material);
+            const wall = new THREE.Mesh(wallGeometry, material);
             wall.position.set(x, y, z);
             wall.matrixAutoUpdate = false;
             wall.updateMatrix();
