@@ -37,16 +37,53 @@
 
         #loading-text {
             position: absolute;
-            bottom: 100px;
+            top: 50%;
             left: 50%;
-            transform: translateX(-50%);
+            transform: translate(-50%, -50%);
             color: #fff;
-            font-size: 18px;
+            font-size: 32px;
             font-weight: 300;
-            letter-spacing: 2px;
+            letter-spacing: 1px;
             z-index: 100;
             display: none;
             pointer-events: none;
+            text-align: center;
+            width: 90%;
+            max-width: 800px;
+            font-family: 'Georgia', serif;
+            line-height: 1.6;
+        }
+
+        #loading-text.show {
+            display: block;
+        }
+
+        #continue-text {
+            position: absolute;
+            top: calc(50% + 80px);
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 18px;
+            font-weight: 300;
+            letter-spacing: 1px;
+            z-index: 100;
+            display: none;
+            pointer-events: none;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        #continue-text.show {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
         }
 
         #enter-button {
@@ -65,12 +102,13 @@
             z-index: 100;
             opacity: 0;
             transition: all 0.3s ease;
-            pointer-events: auto;
+            pointer-events: none;
             display: none;
         }
 
         #enter-button.show {
             display: block;
+            pointer-events: auto;
             animation: fadeIn 1s ease-in forwards;
         }
 
@@ -90,6 +128,25 @@
             }
         }
 
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background-color: #fff;
+            margin-left: 2px;
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+
         #brand {
             display: none;
         }
@@ -99,7 +156,8 @@
     <div id="loading-container"></div>
 
     <div id="brand">DreamRooms</div>
-    <div id="loading-text">Loading Experience...</div>
+    <div id="loading-text"></div>
+    <div id="continue-text">Click anywhere to continue</div>
     <button id="enter-button">Enter</button>
 
     <audio id="background-music" loop>
@@ -112,6 +170,11 @@
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
         console.log('Loading page script started');
+
+        // State management
+        let typingComplete = false;
+        let canContinue = false;
+        let sceneReady = false;
 
         // Start background music
         const backgroundMusic = document.getElementById('background-music');
@@ -137,23 +200,72 @@
         // Try to play immediately (will likely fail due to autoplay policy)
         tryPlayMusic();
 
-        // Set up interaction handlers to play music
-        const playOnInteraction = () => {
-            console.log('User interaction detected, attempting to play music');
-            tryPlayMusic();
-            if (musicPlaying) {
-                // Remove listeners once music is playing
-                document.removeEventListener('click', playOnInteraction);
-                document.removeEventListener('keydown', playOnInteraction);
-                document.removeEventListener('touchstart', playOnInteraction);
-                document.removeEventListener('mousedown', playOnInteraction);
-            }
-        };
+        // Typing animation function
+        function typeText(element, text, speed = 50) {
+            return new Promise((resolve) => {
+                let index = 0;
+                element.classList.add('show');
+                element.innerHTML = '<span class="typing-cursor"></span>';
 
-        document.addEventListener('click', playOnInteraction);
-        document.addEventListener('keydown', playOnInteraction);
-        document.addEventListener('touchstart', playOnInteraction);
-        document.addEventListener('mousedown', playOnInteraction);
+                const cursor = element.querySelector('.typing-cursor');
+
+                function typeNextCharacter() {
+                    if (index < text.length) {
+                        const textNode = document.createTextNode(text.charAt(index));
+                        element.insertBefore(textNode, cursor);
+                        index++;
+                        setTimeout(typeNextCharacter, speed);
+                    } else {
+                        // Remove cursor after typing is complete
+                        setTimeout(() => {
+                            cursor.remove();
+                            typingComplete = true;
+                            canContinue = true;
+                            document.getElementById('continue-text').classList.add('show');
+                            resolve();
+                        }, 500);
+                    }
+                }
+
+                typeNextCharacter();
+            });
+        }
+
+        // Start typing animation after a short delay
+        setTimeout(() => {
+            const loadingText = document.getElementById('loading-text');
+            typeText(loadingText, "You mustn't be afraid to dream a little bigger, darling.", 60);
+        }, 1000);
+
+        // Handle click to continue
+        function handleContinue() {
+            // Try to start music on first user interaction
+            tryPlayMusic();
+
+            if (canContinue) {
+                console.log('Transitioning to splat scene');
+                // Hide the text
+                document.getElementById('loading-text').style.display = 'none';
+                document.getElementById('continue-text').style.display = 'none';
+
+                // Start loading the splat scene
+                sceneReady = true;
+                loadSplatScene();
+
+                // Remove the event listeners to prevent double-triggering
+                document.removeEventListener('click', handleContinue);
+                document.removeEventListener('keydown', handleKeydown);
+            }
+        }
+
+        function handleKeydown(e) {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                handleContinue();
+            }
+        }
+
+        document.addEventListener('click', handleContinue);
+        document.addEventListener('keydown', handleKeydown);
 
         // Create scene
         const scene = new THREE.Scene();
@@ -193,14 +305,17 @@
         const ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
         scene.add(ambientLight);
 
-        // Update loading text
-        const loadingText = document.getElementById('loading-text');
-        loadingText.style.display = 'block';
-        loadingText.textContent = 'Loading...';
+        // Load the splat scene function
+        function loadSplatScene() {
+            // Update loading text
+            const loadingText = document.getElementById('loading-text');
+            loadingText.style.display = 'block';
+            loadingText.textContent = 'Loading...';
+            loadingText.classList.add('show');
 
-        // Load the loading.spz file with proper async loading
-        let loadingSplat = null;
-        const loader = new SplatLoader();
+            // Load the loading.spz file with proper async loading
+            let loadingSplat = null;
+            const loader = new SplatLoader();
 
         console.log('Starting to load ./loading.spz');
         loader.loadAsync('./loading.spz', (event) => {
@@ -398,12 +513,13 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // Enter button functionality
-        document.getElementById('enter-button').addEventListener('click', () => {
-            backgroundMusic.pause();
-            backgroundMusic.currentTime = 0;
-            window.location.href = 'index.html';
-        });
+            // Enter button functionality
+            document.getElementById('enter-button').addEventListener('click', () => {
+                backgroundMusic.pause();
+                backgroundMusic.currentTime = 0;
+                window.location.href = 'index.html';
+            });
+        }
     </script>
 </body>
 </html>
