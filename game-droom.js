@@ -109,7 +109,7 @@ class DreamRoomsDroomGame {
             console.log('Pointer unlocked');
         });
         
-        this.scene.add(this.controls.getObject());
+        this.scene.add(this.controls.object);
         
         // Setup lights
         this.setupLights();
@@ -252,7 +252,7 @@ class DreamRoomsDroomGame {
         // Set starting position
         if (this.rooms.length > 0) {
             const firstRoom = this.rooms[0];
-            this.controls.getObject().position.set(
+            this.controls.object.position.set(
                 firstRoom.offsetX,
                 this.playerHeight,
                 firstRoom.offsetZ
@@ -684,15 +684,16 @@ class DreamRoomsDroomGame {
         if (this.transitionCooldown && (now - this.lastTransitionTime) < this.transitionCooldownDuration) {
             return; // Still in cooldown
         }
-        
+ 
         const currentRoom = this.rooms[this.currentRoomIndex];
-        const playerPos = this.controls.getObject().position;
+        const playerPos = this.controls.object.position;
         
-        currentRoom.doors.forEach(door => {
+        for (const door of currentRoom.doors) {
             const distX = Math.abs(playerPos.x - door.x);
             const distZ = Math.abs(playerPos.z - door.z);
             const distY = Math.abs(playerPos.y - door.y);
             
+
             // Tighter threshold for more precise door detection
             const alignmentThreshold = door.width / 2 + 0.5; // Must be aligned with door width
             const depthThreshold = 0.5; // Must be very close to door plane
@@ -746,7 +747,7 @@ class DreamRoomsDroomGame {
                     }, this.transitionCooldownDuration);
                 }
             }
-        });
+        }
     }
     
     exitDroom() {
@@ -757,7 +758,8 @@ class DreamRoomsDroomGame {
         this.loadRandomDroom();
     }
     
-    tryEnterAdjacentRoom(doorSide, currentRoom) {
+
+    async tryEnterAdjacentRoom(doorSide, currentRoom) {
         // Find adjacent room based on door direction
         // Use spacing instead of size to account for gaps between rooms
         const spacing = currentRoom.spacing || (currentRoom.size + 2);
@@ -795,7 +797,14 @@ class DreamRoomsDroomGame {
                 this.roomsVisited++;
                 document.getElementById('room-number').textContent = this.roomsVisited;
                 this.showToast(`Entered: ${adjacentRoom.name}`);
-                console.log('Successfully entered room:', adjacentRoom.name, `(index ${newIndex})`);
+
+                console.log('Entered room:', adjacentRoom.name);                
+                // Update AI prompt based on room type
+                if (this.streamId) {
+                    const prompt = this.getPromptForRoom(adjacentRoom.name);
+                    console.log('Updating AI prompt to:', prompt);
+                    await this.updateParameters(prompt);
+                }
             }
         } else {
             console.log(`No room found at target position (${targetX}, ${targetZ})`);
@@ -1013,7 +1022,7 @@ class DreamRoomsDroomGame {
         if (this.rooms.length === 0) return;
         
         const currentRoom = this.rooms[this.currentRoomIndex];
-        const playerPos = this.controls.getObject().position;
+        const playerPos = this.controls.object.position;
         const roomSize = currentRoom.size;
         const halfSize = roomSize / 2;
         
@@ -1230,8 +1239,14 @@ class DreamRoomsDroomGame {
         }
     }
     
+    // Get prompt based on room type
+    getPromptForRoom(roomName) {
+        const prompts = ["Fire", "Water", "Room"];
+        return prompts[Math.floor(Math.random() * prompts.length)];
+    }
+    
     // Update AI parameters
-    async updateParameters() {
+    async updateParameters(customPrompt = null) {
         if (!this.streamId) {
             this.updateStreamStatus('No active stream to update', 'error');
             return;
@@ -1242,7 +1257,8 @@ class DreamRoomsDroomGame {
         
         console.log('updateParameters called with:', {
             streamId: this.streamId,
-            hasCustomParams: !!pipelineParamsText
+            hasCustomParams: !!pipelineParamsText,
+            customPrompt: customPrompt
         });
         
         // Default pipeline parameters (SDXL-turbo)
@@ -1251,7 +1267,7 @@ class DreamRoomsDroomGame {
             delta: 0.7,
             width: 512,
             height: 512,
-            prompt: "Room",
+            prompt: customPrompt || "Room",
             model_id: 'stabilityai/sdxl-turbo',
             lora_dict: null,
             ip_adapter: {
@@ -1316,7 +1332,7 @@ class DreamRoomsDroomGame {
             try {
                 const customParams = JSON.parse(pipelineParamsText);
                 // Merge custom params with defaults, custom takes precedence
-                pipelineParams = { ...pipelineParams, ...customParams };
+                pipelineParams = { ...customParams, ...pipelineParams };
                 console.log('Using custom pipeline parameters:', customParams);
             } catch (error) {
                 console.error('Error parsing custom pipeline parameters:', error);
@@ -1545,7 +1561,7 @@ class DreamRoomsDroomGame {
         copyCanvas();
     }
     
-    animate() {
+    async animate() {
         requestAnimationFrame(() => this.animate());
         
         const time = performance.now();
@@ -1573,10 +1589,10 @@ class DreamRoomsDroomGame {
             this.controls.moveRight(-this.velocity.x * delta);
             this.controls.moveForward(-this.velocity.z * delta);
             
-            this.controls.getObject().position.y = this.playerHeight;
+            this.controls.object.position.y = this.playerHeight;
             
             this.checkWallCollisions();
-            this.checkDoorCollision();
+            await this.checkDoorCollision();
         }
         
         this.prevTime = time;

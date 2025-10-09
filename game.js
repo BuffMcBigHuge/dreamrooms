@@ -830,24 +830,24 @@ class DreamRoomsGame {
         });
     }
     
-    checkDoorCollision() {
+    async checkDoorCollision() {
         const currentRoom = this.rooms[this.currentRoomIndex];
         const playerPos = this.controls.object.position;
         
-        currentRoom.doors.forEach(door => {
+        for (const door of currentRoom.doors) {
             const distX = Math.abs(playerPos.x - door.x);
             const distZ = Math.abs(playerPos.z - door.z);
             
             // Check if player is passing through the door
             if (door.side === 'north') {
                 if (distX < door.width / 2 && playerPos.z < door.z && playerPos.z > door.z - 1) {
-                    this.enterNewRoom(door);
+                    await this.enterNewRoom(door);
                 }
             }
-        });
+        }
     }
     
-    enterNewRoom(door) {
+    async enterNewRoom(door) {
         // Calculate new room position
         const currentRoom = this.rooms[this.currentRoomIndex];
         let newOffsetX = currentRoom.offsetX;
@@ -874,6 +874,14 @@ class DreamRoomsGame {
         
         // Trigger event - show toast
         this.showToast(`Entered Room ${this.roomsVisited}`);
+        console.log('# Entered room:', `Room ${this.roomsVisited}`);
+        
+        // Update AI prompt based on room type
+        if (this.streamId) {
+            const prompt = this.getPromptForRoom(`Room ${this.roomsVisited}`);
+            console.log('Updating AI prompt to:', prompt);
+            await this.updateParameters(prompt);
+        }
         
         // Move player into new room
         const playerPos = this.controls.object.position;
@@ -1119,8 +1127,14 @@ class DreamRoomsGame {
         }
     }
     
+    // Get prompt based on room type
+    getPromptForRoom(roomName) {
+        const prompts = ["Fire", "Water", "Room"];
+        return prompts[Math.floor(Math.random() * prompts.length)];
+    }
+    
     // Update AI parameters
-    async updateParameters() {
+    async updateParameters(customPrompt = null) {
         if (!this.streamId) {
             this.updateStreamStatus('No active stream to update', 'error');
             return;
@@ -1131,7 +1145,8 @@ class DreamRoomsGame {
         
         console.log('updateParameters called with:', {
             streamId: this.streamId,
-            hasCustomParams: !!pipelineParamsText
+            hasCustomParams: !!pipelineParamsText,
+            customPrompt: customPrompt
         });
         
         // Default pipeline parameters (SDXL-turbo)
@@ -1140,7 +1155,7 @@ class DreamRoomsGame {
             delta: 0.7,
             width: 512,
             height: 512,
-            prompt: "Room",
+            prompt: customPrompt || "Room",
             model_id: 'stabilityai/sdxl-turbo',
             lora_dict: null,
             ip_adapter: {
@@ -1434,7 +1449,7 @@ class DreamRoomsGame {
         copyCanvas();
     }
     
-    animate() {
+    async animate() {
         requestAnimationFrame(() => this.animate());
         
         const time = performance.now();
@@ -1464,7 +1479,7 @@ class DreamRoomsGame {
             
             // Check collisions
             this.checkWallCollisions();
-            this.checkDoorCollision();
+            await this.checkDoorCollision();
         }
         
         this.prevTime = time;
