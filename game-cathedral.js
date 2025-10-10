@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
-class DreamRoomsWebcamGame {
+class DreamRoomsCathedralGame {
     constructor() {
         this.scene = new THREE.Scene();
         this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -45,34 +45,22 @@ class DreamRoomsWebcamGame {
         this.lastStatsUpdate = performance.now();
         this.fps = 0;
         
-        // Webcam and Daydream integration
-        this.webcamStream = null;
-        this.webcamVideo = null;
+        // Cathedral and Daydream integration
+        this.cathedralStream = null;
+        this.cathedralVideo = null;
         this.streamId = null;
         this.peerConnection = null;
         this.aiOutputVideo = null;
         this.aiVideoTexture = null;
-        this.webcamTexture = null;
+        this.cathedralTexture = null;
         this.wallMeshes = []; // Store wall meshes to apply video texture
         this.floorMeshes = []; // Store floor meshes to apply video texture
         this.ceilingMeshes = []; // Store ceiling meshes to apply video texture
-        this.activeVideoSource = null; // Track which video source is active: 'webcam' or 'ai' or 'canvas'
-        this.activeInputSource = null; // Track which input source for AI: 'webcam' or 'fluid'
+        this.activeVideoSource = null; // Track which video source is active: 'cathedral' or 'ai'
+        this.activeInputSource = null; // Track which input source for AI: 'cathedral'
         this.aiVideoEventsSetup = false; // Flag to prevent duplicate event listener setup
         this.currentPlaybackId = null; // Store playback ID for manual retry
         
-        // Fluid canvas
-        this.fluidCanvas = null;
-        this.fluidCanvasContext = null;
-        this.fluidCanvasTexture = null;
-        this.fluidCanvasStream = null;
-        this.lastPlayerPosition = new THREE.Vector3();
-        this.lastCameraDirection = new THREE.Vector3(0, 0, -1);
-        this.lastCameraRotation = { x: 0, y: 0 };
-        this.playerTrail = [];
-        this.lookTrail = [];
-        this.fluidVelocityField = this.createVelocityField(64, 64);
-        this.fluidTime = 0;
         
         this.init();
     }
@@ -118,15 +106,13 @@ class DreamRoomsWebcamGame {
         this.setupEventListeners();
         this.setupFileLoader();
         
-        // Setup webcam controls
-        this.setupWebcamControls();
+        // Setup cathedral controls
+        this.setupCathedralControls();
         
         // Setup video elements
-        this.webcamVideo = document.getElementById('webcam-video');
+        this.cathedralVideo = document.getElementById('cathedral-video');
         this.aiOutputVideo = document.getElementById('ai-output-video');
         
-        // Setup fluid canvas
-        this.setupFluidCanvas();
         
         // Start animation loop
         this.animate();
@@ -145,315 +131,9 @@ class DreamRoomsWebcamGame {
         this.scene.add(dirLight);
     }
     
-    createVelocityField(width, height) {
-        // Create a 2D velocity field for fluid simulation
-        const field = [];
-        for (let y = 0; y < height; y++) {
-            field[y] = [];
-            for (let x = 0; x < width; x++) {
-                field[y][x] = { vx: 0, vy: 0, density: 0 };
-            }
-        }
-        return field;
-    }
     
-    setupFluidCanvas() {
-        // Create hidden canvas for fluid simulation
-        this.fluidCanvas = document.createElement('canvas');
-        this.fluidCanvas.width = 512;
-        this.fluidCanvas.height = 512;
-        this.fluidCanvas.style.display = 'none';
-        document.body.appendChild(this.fluidCanvas);
-        
-        this.fluidCanvasContext = this.fluidCanvas.getContext('2d', { willReadFrequently: false });
-        
-        // Initialize with gradient background
-        const gradient = this.fluidCanvasContext.createRadialGradient(256, 256, 0, 256, 256, 256);
-        gradient.addColorStop(0, '#1a1a2e');
-        gradient.addColorStop(1, '#0f0f1e');
-        this.fluidCanvasContext.fillStyle = gradient;
-        this.fluidCanvasContext.fillRect(0, 0, 512, 512);
-        
-        // Set blending mode for fluid effects
-        this.fluidCanvasContext.globalCompositeOperation = 'lighter';
-        
-        console.log('setupFluidCanvas: Fluid canvas initialized');
-    }
     
-    updateFluidCanvas() {
-        if (!this.fluidCanvasContext) return;
-        
-        const ctx = this.fluidCanvasContext;
-        this.fluidTime += 0.016; // Approximate delta time
-        
-        // Get camera direction (where player is looking)
-        const cameraDirection = new THREE.Vector3();
-        this.camera.getWorldDirection(cameraDirection);
-        
-        // Get player position
-        const playerPos = this.controls.object.position;
-        
-        // Calculate camera rotation changes (most important)
-        const currentRotation = {
-            x: this.camera.rotation.x,
-            y: this.camera.rotation.y
-        };
-        
-        const rotationDelta = {
-            x: currentRotation.x - this.lastCameraRotation.x,
-            y: currentRotation.y - this.lastCameraRotation.y
-        };
-        
-        // Normalize rotation deltas (handle wrapping)
-        const normalizeAngle = (angle) => {
-            while (angle > Math.PI) angle -= Math.PI * 2;
-            while (angle < -Math.PI) angle += Math.PI * 2;
-            return angle;
-        };
-        
-        rotationDelta.x = normalizeAngle(rotationDelta.x);
-        rotationDelta.y = normalizeAngle(rotationDelta.y);
-        
-        const rotationSpeed = Math.sqrt(rotationDelta.x * rotationDelta.x + rotationDelta.y * rotationDelta.y);
-        
-        // Calculate position movement delta
-        const positionDelta = {
-            x: playerPos.x - this.lastPlayerPosition.x,
-            z: playerPos.z - this.lastPlayerPosition.z
-        };
-        
-        const movementSpeed = Math.sqrt(positionDelta.x * positionDelta.x + positionDelta.z * positionDelta.z);
-        
-        // Fade effect for trails (slower fade for more persistent effect)
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = 'rgba(15, 15, 30, 0.03)';
-        ctx.fillRect(0, 0, 512, 512);
-        ctx.globalCompositeOperation = 'lighter';
-        
-        // Map camera direction to canvas coordinates
-        // Use a perspective projection onto the 2D canvas
-        const centerX = 256;
-        const centerY = 256;
-        
-        // Looking creates splats in the direction of the gaze
-        if (rotationSpeed > 0.001) {
-            // Map rotation to canvas velocity
-            const lookVelocityX = rotationDelta.y * 5000; // Horizontal rotation
-            const lookVelocityY = rotationDelta.x * 5000; // Vertical rotation
-            
-            // Create multiple splats for looking motion
-            const numSplats = Math.min(5, Math.floor(rotationSpeed * 1000) + 1);
-            
-            for (let i = 0; i < numSplats; i++) {
-                const offsetAngle = (i / numSplats) * Math.PI * 2;
-                const offsetRadius = 100 + Math.random() * 150;
-                
-                const splatX = centerX + Math.cos(offsetAngle) * offsetRadius + lookVelocityX * 0.1;
-                const splatY = centerY + Math.sin(offsetAngle) * offsetRadius + lookVelocityY * 0.1;
-                
-                // Add to look trail
-                this.lookTrail.push({
-                    x: splatX,
-                    y: splatY,
-                    vx: lookVelocityX * (0.5 + Math.random() * 0.5),
-                    vy: lookVelocityY * (0.5 + Math.random() * 0.5),
-                    age: 0,
-                    life: 60 + Math.random() * 40
-                });
-            }
-        }
-        
-        // Movement creates secondary splats
-        if (movementSpeed > 0.01) {
-            // Map 3D position to 2D canvas with camera-relative positioning
-            const canvasX = centerX + (playerPos.x * 15);
-            const canvasY = centerY + (playerPos.z * 15);
-            
-            // Movement direction affects splat direction
-            const moveVelocityX = positionDelta.x * 2000;
-            const moveVelocityY = positionDelta.z * 2000;
-            
-            // Add to player trail
-            this.playerTrail.push({
-                x: canvasX,
-                y: canvasY,
-                vx: moveVelocityX,
-                vy: moveVelocityY,
-                age: 0,
-                life: 40 + Math.random() * 20
-            });
-        }
-        
-        // Limit trail lengths
-        if (this.lookTrail.length > 100) {
-            this.lookTrail.shift();
-        }
-            if (this.playerTrail.length > 50) {
-                this.playerTrail.shift();
-            }
-            
-        // Render look trail (primary, more intense)
-        this.lookTrail.forEach((splat, index) => {
-            splat.age++;
-            const lifeRatio = 1 - (splat.age / splat.life);
-            
-            if (lifeRatio <= 0) {
-                this.lookTrail[index].life = 0; // Mark for removal
-                return;
-            }
-            
-            // Simulate fluid motion - splats move with their velocity
-            splat.x += splat.vx * 0.001;
-            splat.y += splat.vy * 0.001;
-            
-            // Velocity dissipation
-            splat.vx *= 0.97;
-            splat.vy *= 0.97;
-            
-            const alpha = lifeRatio * 0.8;
-            const size = 15 + rotationSpeed * 500;
-            
-            // Create dynamic color based on velocity direction and time
-            const velocityAngle = Math.atan2(splat.vy, splat.vx);
-            const hue = ((velocityAngle + Math.PI) / (Math.PI * 2) * 360 + this.fluidTime * 30) % 360;
-            
-            // Multi-layered splat for depth
-            const gradient = ctx.createRadialGradient(splat.x, splat.y, 0, splat.x, splat.y, size);
-            gradient.addColorStop(0, `hsla(${hue}, 90%, 65%, ${alpha * 0.9})`);
-            gradient.addColorStop(0.4, `hsla(${(hue + 40) % 360}, 85%, 55%, ${alpha * 0.6})`);
-            gradient.addColorStop(0.7, `hsla(${(hue + 80) % 360}, 80%, 45%, ${alpha * 0.3})`);
-            gradient.addColorStop(1, `hsla(${(hue + 120) % 360}, 70%, 35%, 0)`);
-            
-            ctx.fillStyle = gradient;
-            ctx.beginPath();
-            ctx.arc(splat.x, splat.y, size, 0, Math.PI * 2);
-            ctx.fill();
-            
-            // Add motion blur effect
-            ctx.strokeStyle = `hsla(${hue}, 90%, 70%, ${alpha * 0.3})`;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(splat.x, splat.y);
-            ctx.lineTo(splat.x - splat.vx * 0.01, splat.y - splat.vy * 0.01);
-            ctx.stroke();
-        });
-        
-        // Render player movement trail (secondary, subtler)
-        this.playerTrail.forEach((splat, index) => {
-            splat.age++;
-            const lifeRatio = 1 - (splat.age / splat.life);
-            
-            if (lifeRatio <= 0) {
-                this.playerTrail[index].life = 0;
-                return;
-            }
-            
-            // Simulate fluid motion
-            splat.x += splat.vx * 0.001;
-            splat.y += splat.vy * 0.001;
-            splat.vx *= 0.95;
-            splat.vy *= 0.95;
-            
-            const alpha = lifeRatio * 0.5;
-            const size = 8 + movementSpeed * 200;
-            
-            const velocityMag = Math.sqrt(splat.vx * splat.vx + splat.vy * splat.vy);
-            const hue = (180 + (velocityMag * 0.1) + this.fluidTime * 20) % 360;
-            
-            const gradient = ctx.createRadialGradient(splat.x, splat.y, 0, splat.x, splat.y, size);
-                gradient.addColorStop(0, `hsla(${hue}, 80%, 60%, ${alpha})`);
-            gradient.addColorStop(0.5, `hsla(${(hue + 60) % 360}, 75%, 50%, ${alpha * 0.5})`);
-            gradient.addColorStop(1, `hsla(${(hue + 120) % 360}, 70%, 40%, 0)`);
-                
-                ctx.fillStyle = gradient;
-            ctx.beginPath();
-            ctx.arc(splat.x, splat.y, size, 0, Math.PI * 2);
-            ctx.fill();
-        });
-        
-        // Remove dead splats
-        this.lookTrail = this.lookTrail.filter(s => s.life > 0);
-        this.playerTrail = this.playerTrail.filter(s => s.life > 0);
-        
-        // Add ambient particle effects when looking around
-        if (rotationSpeed > 0.005 && Math.random() < 0.3) {
-            const ambientX = centerX + (Math.random() - 0.5) * 400;
-            const ambientY = centerY + (Math.random() - 0.5) * 400;
-            const hue = (this.fluidTime * 50) % 360;
-            
-            ctx.fillStyle = `hsla(${hue}, 85%, 60%, ${0.1 + Math.random() * 0.2})`;
-            ctx.beginPath();
-            ctx.arc(ambientX, ambientY, 3 + Math.random() * 5, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        
-        // Update last values
-        this.lastPlayerPosition.copy(playerPos);
-        this.lastCameraDirection.copy(cameraDirection);
-        this.lastCameraRotation.x = currentRotation.x;
-        this.lastCameraRotation.y = currentRotation.y;
-    }
     
-    startFluidCanvas() {
-        if (!this.fluidCanvas) return;
-        
-        console.log('startFluidCanvas: Starting fluid canvas');
-        
-        // Create MediaStream from canvas for AI input
-        if (!this.fluidCanvasStream) {
-            this.fluidCanvasStream = this.fluidCanvas.captureStream(30); // 30 FPS
-            console.log('startFluidCanvas: Created MediaStream from canvas');
-        }
-        
-        // Set as active input source
-        this.activeInputSource = 'fluid';
-        
-        // Update status
-        this.updateFluidStatus('Fluid canvas active (AI INPUT)', 'success');
-        this.updateWebcamStatus('Webcam inactive', 'default');
-        document.getElementById('createStreamBtn').disabled = false;
-        
-        // Create texture from canvas
-        if (!this.fluidCanvasTexture) {
-            this.fluidCanvasTexture = new THREE.CanvasTexture(this.fluidCanvas);
-            this.fluidCanvasTexture.minFilter = THREE.LinearFilter;
-            this.fluidCanvasTexture.magFilter = THREE.LinearFilter;
-            this.fluidCanvasTexture.wrapS = THREE.RepeatWrapping;
-            this.fluidCanvasTexture.wrapT = THREE.MirroredRepeatWrapping;
-        }
-        
-        // Apply to walls and ceiling
-        const videoMaterial = new THREE.MeshBasicMaterial({ 
-            map: this.fluidCanvasTexture,
-            side: THREE.DoubleSide
-        });
-        
-        this.wallMeshes.forEach((wallMesh) => {
-            if (wallMesh.isMesh) {
-                wallMesh.material = videoMaterial;
-                wallMesh.matrixAutoUpdate = true;
-            }
-        });
-        
-        this.ceilingMeshes.forEach((ceilingMesh) => {
-            if (ceilingMesh.isMesh) {
-                ceilingMesh.material = videoMaterial;
-                ceilingMesh.matrixAutoUpdate = true;
-            }
-        });
-        
-        this.activeVideoSource = 'canvas';
-        this.showToast('Fluid Canvas on walls + AI INPUT!');
-        console.log('startFluidCanvas: Fluid canvas applied to walls and ceiling, set as AI input');
-    }
-    
-    updateFluidStatus(message, type) {
-        const statusEl = document.getElementById('fluidStatus');
-        statusEl.textContent = 'Fluid: ' + message;
-        statusEl.style.background = type === 'success' ? 'rgba(76, 175, 80, 0.2)' : 
-                                   type === 'error' ? 'rgba(244, 67, 54, 0.2)' : 
-                                   'rgba(255,255,255,0.1)';
-    }
     
     setupFileLoader() {
         const fileInput = document.getElementById('spz-file');
@@ -552,16 +232,15 @@ class DreamRoomsWebcamGame {
         
         // Set player starting position in the starting area
         this.controls.object.position.set(0, this.playerHeight, 0);
-        this.lastPlayerPosition.set(0, this.playerHeight, 0);
         this.currentRoomIndex = 0;
         this.roomsVisited = 1;
         document.getElementById('room-number').textContent = this.roomsVisited;
         
-        // Apply webcam if already active
-        if (this.webcamStream && this.webcamVideo.readyState >= 2) {
-            console.log('loadCustomLevel: Webcam already active, applying to new level');
+        // Apply cathedral if already active
+        if (this.cathedralStream && this.cathedralVideo.readyState >= 2) {
+            console.log('loadCustomLevel: Cathedral already active, applying to new level');
             setTimeout(() => {
-                this.applyWebcamToWalls();
+                this.applyCathedralToWalls();
             }, 100);
         }
         
@@ -982,11 +661,11 @@ class DreamRoomsWebcamGame {
             document.getElementById('room-number').textContent = this.roomsVisited;
         }
         
-        // If webcam is already active, apply it to the walls
-        if (this.webcamStream && this.webcamVideo.readyState >= 2) {
-            console.log('loadEnvironment: Webcam already active, applying to new walls');
+        // If cathedral is already active, apply it to the walls
+        if (this.cathedralStream && this.cathedralVideo.readyState >= 2) {
+            console.log('loadEnvironment: Cathedral already active, applying to new walls');
             setTimeout(() => {
-                this.applyWebcamToWalls();
+                this.applyCathedralToWalls();
             }, 100);
         }
         
@@ -1779,18 +1458,14 @@ class DreamRoomsWebcamGame {
         }
     }
     
-    // Webcam and Daydream Integration
-    
-    setupWebcamControls() {
-        document.getElementById('startWebcamBtn').addEventListener('click', () => {
-            this.startWebcam();
+    // Cathedral and Daydream Integration
+
+    setupCathedralControls() {
+        document.getElementById('startCathedralBtn').addEventListener('click', () => {
+            this.startCathedral();
             this.updateInputButtonStates();
         });
         
-        document.getElementById('startFluidCanvasBtn').addEventListener('click', () => {
-            this.startFluidCanvas();
-            this.updateInputButtonStates();
-        });
         
         document.getElementById('createStreamBtn').addEventListener('click', () => {
             this.createDaydreamStream();
@@ -1808,22 +1483,16 @@ class DreamRoomsWebcamGame {
     }
     
     updateInputButtonStates() {
-        const webcamBtn = document.getElementById('startWebcamBtn');
-        const fluidBtn = document.getElementById('startFluidCanvasBtn');
+        const cathedralBtn = document.getElementById('startCathedralBtn');
         
-        // Reset both buttons
-        webcamBtn.style.opacity = '0.5';
-        webcamBtn.style.border = 'none';
-        fluidBtn.style.opacity = '0.5';
-        fluidBtn.style.border = 'none';
+        // Reset button
+        cathedralBtn.style.opacity = '0.5';
+        cathedralBtn.style.border = 'none';
         
         // Highlight active input
-        if (this.activeInputSource === 'webcam') {
-            webcamBtn.style.opacity = '1';
-            webcamBtn.style.border = '2px solid #fff';
-        } else if (this.activeInputSource === 'fluid') {
-            fluidBtn.style.opacity = '1';
-            fluidBtn.style.border = '2px solid #fff';
+        if (this.activeInputSource === 'cathedral') {
+            cathedralBtn.style.opacity = '1';
+            cathedralBtn.style.border = '2px solid #fff';
         }
     }
     
@@ -1866,36 +1535,35 @@ class DreamRoomsWebcamGame {
         this.showToast('Manually switched to AI!');
     }
     
-    async startWebcam() {
-        console.log('startWebcam: Starting webcam...');
+    async startCathedral() {
+        console.log('startCathedral: Starting cathedral...');
         try {
-            this.webcamStream = await navigator.mediaDevices.getUserMedia({ 
+            this.cathedralStream = await navigator.mediaDevices.getUserMedia({ 
                 video: { width: 640, height: 480 },
                 audio: false 
             });
             
-            this.webcamVideo.srcObject = this.webcamStream;
-            document.getElementById('webcam-preview').style.display = 'block';
+            this.cathedralVideo.srcObject = this.cathedralStream;
+            document.getElementById('cathedral-preview').style.display = 'block';
             
             // Set as active input source
-            this.activeInputSource = 'webcam';
+            this.activeInputSource = 'cathedral';
             
             // Wait for video to be ready, then apply to walls
-            this.webcamVideo.addEventListener('loadeddata', () => {
-                console.log('startWebcam: Webcam video loaded, applying to walls');
-                this.applyWebcamToWalls();
+            this.cathedralVideo.addEventListener('loadeddata', () => {
+                console.log('startCathedral: Cathedral video loaded, applying to walls');
+                this.applyCathedralToWalls();
             }, { once: true });
             
-            this.updateWebcamStatus('Webcam active (AI INPUT)', 'success');
-            this.updateFluidStatus('Fluid canvas inactive', 'default');
+            this.updateCathedralStatus('Cathedral active (AI INPUT)', 'success');
             document.getElementById('createStreamBtn').disabled = false;
             
-            console.log('startWebcam: Webcam started successfully, set as AI input');
-            this.showToast('Webcam on walls + AI INPUT!');
+            console.log('startCathedral: Cathedral started successfully, set as AI input');
+            this.showToast('Cathedral on walls + AI INPUT!');
         } catch (error) {
-            console.error('startWebcam: Error accessing webcam:', error);
-            this.updateWebcamStatus('Webcam error: ' + error.message, 'error');
-            this.showToast('Webcam access denied');
+            console.error('startCathedral: Error accessing cathedral:', error);
+            this.updateCathedralStatus('Cathedral error: ' + error.message, 'error');
+            this.showToast('Cathedral access denied');
         }
     }
     
@@ -1910,12 +1578,12 @@ class DreamRoomsWebcamGame {
         
         // Check which input source is active
         if (!this.activeInputSource) {
-            this.updateStreamStatus('Start webcam or fluid canvas first', 'error');
+            this.updateStreamStatus('Start cathedral first', 'error');
             return;
         }
         
-        const inputStream = this.activeInputSource === 'webcam' ? this.webcamStream : this.fluidCanvasStream;
-        const inputName = this.activeInputSource === 'webcam' ? 'Webcam' : 'Fluid Canvas';
+        const inputStream = this.cathedralStream;
+        const inputName = 'Cathedral';
         
         if (!inputStream) {
             this.updateStreamStatus(`${inputName} not ready`, 'error');
@@ -2225,26 +1893,26 @@ class DreamRoomsWebcamGame {
     }
     
     
-    applyWebcamToWalls() {
+    applyCathedralToWalls() {
         const totalSurfaces = this.wallMeshes.length + this.ceilingMeshes.length;
         if (totalSurfaces === 0) {
-            console.log('applyWebcamToWalls: No surfaces found, load environment first');
+            console.log('applyCathedralToWalls: No surfaces found, load environment first');
             this.showToast('Load environment first!');
             return;
         }
         
-        console.log('applyWebcamToWalls: Applying webcam texture to', this.wallMeshes.length, 'walls,', this.ceilingMeshes.length, 'ceilings (floor excluded for depth perception)');
+        console.log('applyCathedralToWalls: Applying cathedral texture to', this.wallMeshes.length, 'walls,', this.ceilingMeshes.length, 'ceilings (floor excluded for depth perception)');
         
-        // Create video texture from webcam with proper wrapping
-        this.webcamTexture = new THREE.VideoTexture(this.webcamVideo);
-        this.webcamTexture.minFilter = THREE.LinearFilter;
-        this.webcamTexture.magFilter = THREE.LinearFilter;
-        this.webcamTexture.format = THREE.RGBFormat;
-        this.webcamTexture.wrapS = THREE.RepeatWrapping;
-        this.webcamTexture.wrapT = THREE.MirroredRepeatWrapping; // Mirrored repeat for seamless reflection
+        // Create video texture from cathedral with proper wrapping
+        this.cathedralTexture = new THREE.VideoTexture(this.cathedralVideo);
+        this.cathedralTexture.minFilter = THREE.LinearFilter;
+        this.cathedralTexture.magFilter = THREE.LinearFilter;
+        this.cathedralTexture.format = THREE.RGBFormat;
+        this.cathedralTexture.wrapS = THREE.RepeatWrapping;
+        this.cathedralTexture.wrapT = THREE.MirroredRepeatWrapping; // Mirrored repeat for seamless reflection
         
         const videoMaterial = new THREE.MeshBasicMaterial({ 
-            map: this.webcamTexture,
+            map: this.cathedralTexture,
             side: THREE.DoubleSide
         });
         
@@ -2253,7 +1921,7 @@ class DreamRoomsWebcamGame {
             if (wallMesh.isMesh) {
                 wallMesh.material = videoMaterial;
                 wallMesh.matrixAutoUpdate = true;
-                console.log('applyWebcamToWalls: Applied webcam to wall', index);
+                console.log('applyCathedralToWalls: Applied cathedral to wall', index);
             }
         });
         
@@ -2264,11 +1932,11 @@ class DreamRoomsWebcamGame {
             if (ceilingMesh.isMesh) {
                 ceilingMesh.material = videoMaterial;
                 ceilingMesh.matrixAutoUpdate = true;
-                console.log('applyWebcamToWalls: Applied webcam to ceiling', index);
+                console.log('applyCathedralToWalls: Applied cathedral to ceiling', index);
             }
         });
         
-        this.activeVideoSource = 'webcam';
+        this.activeVideoSource = 'cathedral';
     }
     
     applyVideoTextureToWalls() {
@@ -2459,9 +2127,9 @@ class DreamRoomsWebcamGame {
         }
     }
     
-    updateWebcamStatus(message, type) {
-        const statusEl = document.getElementById('webcamStatus');
-        statusEl.textContent = 'Webcam: ' + message;
+    updateCathedralStatus(message, type) {
+        const statusEl = document.getElementById('cathedralStatus');
+        statusEl.textContent = 'Cathedral: ' + message;
         statusEl.style.background = type === 'success' ? 'rgba(76, 175, 80, 0.2)' : 
                                    type === 'error' ? 'rgba(244, 67, 54, 0.2)' : 
                                    'rgba(255,255,255,0.1)';
@@ -2577,18 +2245,11 @@ class DreamRoomsWebcamGame {
             this.checkDoorCollision();
         }
         
-        // Update fluid canvas if active
-        if (this.activeVideoSource === 'canvas') {
-            this.updateFluidCanvas();
-            if (this.fluidCanvasTexture) {
-                this.fluidCanvasTexture.needsUpdate = true;
-            }
-        }
         
         // Update video texture based on active source
-        if (this.activeVideoSource === 'webcam' && this.webcamTexture) {
-            if (this.webcamVideo.readyState === this.webcamVideo.HAVE_ENOUGH_DATA) {
-                this.webcamTexture.needsUpdate = true;
+        if (this.activeVideoSource === 'cathedral' && this.cathedralTexture) {
+            if (this.cathedralVideo.readyState === this.cathedralVideo.HAVE_ENOUGH_DATA) {
+                this.cathedralTexture.needsUpdate = true;
             }
         } else if (this.activeVideoSource === 'ai' && this.aiVideoTexture) {
             if (this.aiOutputVideo.readyState === this.aiOutputVideo.HAVE_ENOUGH_DATA) {
@@ -2603,6 +2264,6 @@ class DreamRoomsWebcamGame {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-    new DreamRoomsWebcamGame();
+    new DreamRoomsCathedralGame();
 });
 
