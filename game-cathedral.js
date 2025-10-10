@@ -119,6 +119,9 @@ class DreamRoomsCathedralGame {
         
         // Hide loading screen initially
         document.getElementById('loading-screen').classList.add('hidden');
+        
+        // Auto-load default environment and start webcam
+        this.autoInitialize();
     }
     
     setupLights() {
@@ -2212,6 +2215,52 @@ class DreamRoomsCathedralGame {
         
         const textarea = document.getElementById('pipelineParams');
         textarea.value = JSON.stringify(defaultParams, null, 2);
+    }
+    
+    async autoInitialize() {
+        console.log('autoInitialize: Starting auto-initialization...');
+        
+        // Load API key from .env file
+        await this.loadApiKeyFromEnv();
+        
+        // Auto-load default environment
+        console.log('autoInitialize: Loading default environment...');
+        await this.loadDefaultEnvironment();
+        
+        // Auto-start webcam after a short delay to ensure environment is loaded
+        setTimeout(() => {
+            console.log('autoInitialize: Starting webcam...');
+            this.startCathedral();
+        }, 1000);
+    }
+    
+    async loadApiKeyFromEnv() {
+        try {
+            console.log('loadApiKeyFromEnv: Attempting to load API key from .env file...');
+            const response = await fetch('/.env');
+            if (response.ok) {
+                const envContent = await response.text();
+                const lines = envContent.split('\n');
+                
+                for (const line of lines) {
+                    const trimmedLine = line.trim();
+                    if (trimmedLine.startsWith('daydream_api_key=')) {
+                        const apiKey = trimmedLine.split('=')[1].trim();
+                        if (apiKey) {
+                            document.getElementById('apiKey').value = apiKey;
+                            console.log('loadApiKeyFromEnv: API key loaded from .env file');
+                            this.showToast('API key loaded from .env');
+                            return;
+                        }
+                    }
+                }
+                console.log('loadApiKeyFromEnv: No daydream_api_key found in .env file');
+            } else {
+                console.log('loadApiKeyFromEnv: .env file not accessible (status:', response.status, ')');
+            }
+        } catch (error) {
+            console.log('loadApiKeyFromEnv: Error loading .env file:', error.message);
+        }
     }
     
     animate() {
