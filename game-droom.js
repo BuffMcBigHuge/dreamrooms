@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { FurnitureFactory } from './furniture/furniture.js';
+import { CollectiblesFactory } from './collectibles/collectibles.js';
 
 class DreamRoomsDroomGame {
     constructor() {
@@ -83,12 +84,16 @@ class DreamRoomsDroomGame {
             'drooms/underwater.droom',
             'drooms/haunted.droom',
             // 'drooms/test-simple.droom'
+            // 'drooms/test-collectibles.droom' // Test configurable collectibles
         ];
         this.currentDroomIndex = 0;
         this.currentDroomPath = null;
         
         // Start message shown flag
         this.startMessageShown = false;
+        
+        // Collectibles factory
+        this.collectiblesFactory = null;
         
         this.init();
     }
@@ -268,10 +273,16 @@ class DreamRoomsDroomGame {
         // Initialize asset geometries
         this.initializeAssetGeometries();
         
+        // Initialize collectibles factory
+        this.collectiblesFactory = new CollectiblesFactory(this.scene, this.sharedMaterials);
+        
         // Create all rooms from SPZ data
         for (const roomData of spzData.rooms) {
             this.createRoomFromSPZ(roomData);
         }
+        
+        // Generate collectibles for all rooms
+        this.collectiblesFactory.generateForEnvironment(spzData, this.rooms);
         
         // Set starting position
         if (this.rooms.length > 0) {
@@ -304,7 +315,12 @@ class DreamRoomsDroomGame {
             });
         });
         
-        // Clear rooms array
+        // Clear collectibles using factory
+        if (this.collectiblesFactory) {
+            this.collectiblesFactory.clear();
+        }
+        
+        // Clear arrays
         this.rooms = [];
         this.currentRoomIndex = 0;
         this.roomsVisited = 1;
@@ -691,6 +707,14 @@ class DreamRoomsDroomGame {
                 case 'KeyD':
                     this.moveRight = true;
                     break;
+                case 'Space':
+                    // Check if level complete screen is visible
+                    const levelCompleteScreen = document.getElementById('level-complete-screen');
+                    if (levelCompleteScreen && levelCompleteScreen.style.display === 'flex') {
+                        event.preventDefault();
+                        this.hideLevelCompleteScreen();
+                    }
+                    break;
             }
         };
         
@@ -737,6 +761,13 @@ class DreamRoomsDroomGame {
         const currentRoom = this.rooms[this.currentRoomIndex];
         const playerPos = this.controls.object.position;
         
+        // Debug: log room doors once per room
+        if (!currentRoom.doorsLogged) {
+            console.log(`Current room ${this.currentRoomIndex} (${currentRoom.name}) has ${currentRoom.doors.length} doors:`, 
+                currentRoom.doors.map(d => ({ side: d.side, isExit: d.isExit })));
+            currentRoom.doorsLogged = true;
+        }
+        
         for (const door of currentRoom.doors) {
             const distX = Math.abs(playerPos.x - door.x);
             const distZ = Math.abs(playerPos.z - door.z);
@@ -782,6 +813,12 @@ class DreamRoomsDroomGame {
                     this.transitionCooldown = true;
                     this.lastTransitionTime = now;
                     
+                    console.log('Door transition detected:', { 
+                        side: door.side, 
+                        isExit: door.isExit,
+                        direction: transitionDirection 
+                    });
+                    
                     if (door.isExit) {
                         console.log('Exiting through exit door!');
                         this.exitDroom();
@@ -800,15 +837,86 @@ class DreamRoomsDroomGame {
     }
     
     async exitDroom() {
+        console.log('exitDroom() called - stopping timer and showing level complete screen');
         // Stop the timer
         this.timerActive = false;
 
-        // Show transition overlay with "You hit snooze..." message
-        await this.showTransition('You hit snooze...');
-
-        // Load the next droom in sequence
+        // Show level complete screen with collection stats
+        this.showLevelCompleteScreen();
+    }
+    
+    showLevelCompleteScreen() {
+        console.log('showLevelCompleteScreen() called');
+        let screen = document.getElementById('level-complete-screen');
+        
+        // If screen doesn't exist, create it dynamically
+        if (!screen) {
+            console.warn('Level complete screen not found in DOM, creating dynamically...');
+            screen = document.createElement('div');
+            screen.id = 'level-complete-screen';
+            screen.style.cssText = 'position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); display: flex; align-items: center; justify-content: center; z-index: 2000; flex-direction: column; backdrop-filter: blur(10px);';
+            screen.innerHTML = `
+                <div style="text-align: center; max-width: 600px; padding: 40px;">
+                    <h1 style="font-size: 64px; color: #4CAF50; margin-bottom: 20px; font-weight: bold; text-shadow: 0 0 20px rgba(76, 175, 80, 0.5);">LEVEL COMPLETE!</h1>
+                    <div style="font-size: 32px; color: #fff; margin-bottom: 30px;">
+                        <span style="color: #4CAF50; font-weight: bold;" id="items-found-count">0</span> 
+                        <span style="color: #888;">out of</span> 
+                        <span style="color: #fff; font-weight: bold;" id="items-total-count">0</span> 
+                        <span style="color: #888;">items found</span>
+                    </div>
+                    <div id="collected-items-list" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin: 30px 0; max-height: 200px; overflow-y: auto;"></div>
+                    <div style="margin-top: 40px;">
+                        <p style="color: #888; font-size: 18px; margin-bottom: 15px;">Press <span style="color: #4CAF50; font-weight: bold; background: rgba(76, 175, 80, 0.2); padding: 5px 15px; border-radius: 5px;">SPACEBAR</span> to continue</p>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(screen);
+        }
+        
+        const itemsFound = document.getElementById('items-found-count');
+        const itemsTotal = document.getElementById('items-total-count');
+        const itemsList = document.getElementById('collected-items-list');
+        
+        console.log('Level complete screen elements:', {
+            screen: !!screen,
+            itemsFound: !!itemsFound,
+            itemsTotal: !!itemsTotal,
+            itemsList: !!itemsList
+        });
+        
+        // Get stats from collectibles factory
+        const stats = this.collectiblesFactory ? this.collectiblesFactory.getStats() : { collected: 0, total: 0, items: [] };
+        
+        itemsFound.textContent = stats.collected;
+        itemsTotal.textContent = stats.total;
+        
+        // Clear and populate items list
+        itemsList.innerHTML = '';
+        stats.items.forEach(item => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'collected-item-display';
+            itemDiv.innerHTML = `
+                <div class="item-icon" style="background-color: #${item.color.toString(16).padStart(6, '0')}"></div>
+                <span>${item.name}</span>
+            `;
+            itemsList.appendChild(itemDiv);
+        });
+        
+        screen.style.display = 'flex';
+        console.log('Level complete screen displayed with', stats.collected, 'of', stats.total, 'items');
+        
+        // Unlock pointer
+        if (this.controls.isLocked) {
+            this.controls.unlock();
+        }
+    }
+    
+    hideLevelCompleteScreen() {
+        document.getElementById('level-complete-screen').style.display = 'none';
+        // Continue to next level
         this.loadNextDroom();
     }
+    
     
 
     async tryEnterAdjacentRoom(doorSide, currentRoom) {
@@ -1275,10 +1383,14 @@ class DreamRoomsDroomGame {
             
             const info = this.renderer.info;
             
-            // Update stats in settings panel
-            document.getElementById('settings-fps').textContent = this.fps;
-            document.getElementById('settings-calls').textContent = info.render.calls;
-            document.getElementById('settings-triangles').textContent = info.render.triangles;
+            // Update stats in settings panel (if elements exist)
+            const fpsEl = document.getElementById('settings-fps');
+            const callsEl = document.getElementById('settings-calls');
+            const trianglesEl = document.getElementById('settings-triangles');
+            
+            if (fpsEl) fpsEl.textContent = this.fps;
+            if (callsEl) callsEl.textContent = info.render.calls;
+            if (trianglesEl) trianglesEl.textContent = info.render.triangles;
             
             // Also update old stats div if visible
             const statsDiv = document.getElementById('stats');
@@ -1827,6 +1939,19 @@ class DreamRoomsDroomGame {
             this.controls.object.position.y = this.playerHeight;
             
             this.checkWallCollisions();
+            
+            // Check collectible collisions using factory
+            if (this.collectiblesFactory) {
+                const collected = this.collectiblesFactory.checkCollisions(this.controls.object.position);
+                // Show toast and update UI for each collected item
+                collected.forEach(item => {
+                    this.showToast(`Collected: ${item.name}!`);
+                });
+                if (collected.length > 0) {
+                    this.collectiblesFactory.updateUI();
+                }
+            }
+            
             await this.checkDoorCollision();
         }
         

@@ -42,7 +42,8 @@ Each room in the `rooms` array has the following structure:
     "ceiling": "#3D2817"
   },
   "doors": [],
-  "furniture": []
+  "furniture": [],
+  "collectibles": []
 }
 ```
 
@@ -100,6 +101,40 @@ Furniture items to populate the room:
   - **z** (number): Z offset from room center
 - **rotation** (number, optional): Rotation in radians around Y-axis (default: 0)
 - **variant** (number, optional): Size/style variant (0, 1, or 2)
+
+### Collectible Object
+
+Collectible items that players can find and collect in each room:
+
+```json
+{
+  "type": "crystal",
+  "position": { "x": 2, "y": 0.5, "z": 3 },
+  "color": "#9370DB",
+  "name": "Magic Crystal"
+}
+```
+
+#### Collectible Properties
+
+- **type** (string, optional): Type of collectible shape
+  - `"crystal"`: Octahedron shape (fantasy/magic themes)
+  - `"orb"`: Sphere shape (space/underwater themes)
+  - `"cube"`: Box shape (gaming/tech themes)
+  - `"star"`: Star shape (cartoon/dream themes)
+  - Default: Matches environment theme automatically
+- **position** (object, required): Position relative to room center
+  - **x** (number): X offset from room center
+  - **y** (number): Y offset from floor (typically 0.5 for waist height)
+  - **z** (number): Z offset from room center
+- **color** (string, optional): Hex color code (e.g., `"#FF0000"`)
+  - Default: Matches environment theme automatically
+- **name** (string, optional): Display name for the collectible
+  - Default: Matches environment theme automatically
+
+#### Auto-Generation
+
+If a room does not have a `collectibles` array defined, the system will automatically generate 1 collectible per room (except exit rooms) using the environment's theme. To disable collectibles in a specific room, use an empty array: `"collectibles": []`
 
 ### Available Furniture Types
 
@@ -186,6 +221,14 @@ Here's a simple two-room environment:
           "type": "table", 
           "position": { "x": -3, "y": 0, "z": -3 }, 
           "variant": 0 
+        }
+      ],
+      "collectibles": [
+        {
+          "type": "orb",
+          "position": { "x": 2, "y": 0.5, "z": 0 },
+          "color": "#FFD700",
+          "name": "Golden Orb"
         }
       ]
     },

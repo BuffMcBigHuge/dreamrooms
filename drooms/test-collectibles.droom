@@ -1,0 +1,68 @@
+{
+  "name": "Collectibles Test Room",
+  "author": "DreamRooms Team",
+  "version": "1.0",
+  "description": "Test environment for configurable collectibles",
+  "rooms": [
+    {
+      "id": 0,
+      "name": "Treasure Room",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "size": 10,
+      "colors": {
+        "walls": "#FFD700",
+        "floor": "#DAA520",
+        "ceiling": "#FFA500"
+      },
+      "doors": [
+        { "side": "north", "width": 2, "height": 3 }
+      ],
+      "furniture": [
+        { "type": "table", "position": { "x": 0, "y": 0, "z": 0 }, "variant": 2 }
+      ],
+      "collectibles": [
+        {
+          "type": "crystal",
+          "position": { "x": -3, "y": 0.5, "z": -3 },
+          "color": "#9370DB",
+          "name": "Purple Crystal"
+        },
+        {
+          "type": "orb",
+          "position": { "x": 3, "y": 0.5, "z": -3 },
+          "color": "#00FFFF",
+          "name": "Cyan Orb"
+        },
+        {
+          "type": "cube",
+          "position": { "x": -3, "y": 0.5, "z": 3 },
+          "color": "#FF69B4",
+          "name": "Pink Cube"
+        },
+        {
+          "type": "star",
+          "position": { "x": 3, "y": 0.5, "z": 3 },
+          "color": "#FFFF00",
+          "name": "Yellow Star"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Exit Room",
+      "position": { "x": 0, "y": 0, "z": -10 },
+      "size": 10,
+      "colors": {
+        "walls": "#000000",
+        "floor": "#1A1A1A",
+        "ceiling": "#333333"
+      },
+      "doors": [
+        { "side": "south", "width": 2, "height": 3 },
+        { "side": "north", "width": 2, "height": 3, "exit": true }
+      ],
+      "furniture": []
+    }
+  ]
+}
+
