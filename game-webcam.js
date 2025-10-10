@@ -56,9 +56,23 @@ class DreamRoomsWebcamGame {
         this.wallMeshes = []; // Store wall meshes to apply video texture
         this.floorMeshes = []; // Store floor meshes to apply video texture
         this.ceilingMeshes = []; // Store ceiling meshes to apply video texture
-        this.activeVideoSource = null; // Track which video source is active: 'webcam' or 'ai'
+        this.activeVideoSource = null; // Track which video source is active: 'webcam' or 'ai' or 'canvas'
+        this.activeInputSource = null; // Track which input source for AI: 'webcam' or 'fluid'
         this.aiVideoEventsSetup = false; // Flag to prevent duplicate event listener setup
         this.currentPlaybackId = null; // Store playback ID for manual retry
+        
+        // Fluid canvas
+        this.fluidCanvas = null;
+        this.fluidCanvasContext = null;
+        this.fluidCanvasTexture = null;
+        this.fluidCanvasStream = null;
+        this.lastPlayerPosition = new THREE.Vector3();
+        this.lastCameraDirection = new THREE.Vector3(0, 0, -1);
+        this.lastCameraRotation = { x: 0, y: 0 };
+        this.playerTrail = [];
+        this.lookTrail = [];
+        this.fluidVelocityField = this.createVelocityField(64, 64);
+        this.fluidTime = 0;
         
         this.init();
     }
@@ -95,7 +109,7 @@ class DreamRoomsWebcamGame {
             console.log('initGame: Pointer unlocked');
         });
         
-        this.scene.add(this.controls.getObject());
+        this.scene.add(this.controls.object);
         
         // Setup lights
         this.setupLights();
@@ -110,6 +124,9 @@ class DreamRoomsWebcamGame {
         // Setup video elements
         this.webcamVideo = document.getElementById('webcam-video');
         this.aiOutputVideo = document.getElementById('ai-output-video');
+        
+        // Setup fluid canvas
+        this.setupFluidCanvas();
         
         // Start animation loop
         this.animate();
@@ -126,6 +143,316 @@ class DreamRoomsWebcamGame {
         const dirLight = new THREE.DirectionalLight(0xffffff, 0.3);
         dirLight.position.set(5, 10, 7.5);
         this.scene.add(dirLight);
+    }
+    
+    createVelocityField(width, height) {
+        // Create a 2D velocity field for fluid simulation
+        const field = [];
+        for (let y = 0; y < height; y++) {
+            field[y] = [];
+            for (let x = 0; x < width; x++) {
+                field[y][x] = { vx: 0, vy: 0, density: 0 };
+            }
+        }
+        return field;
+    }
+    
+    setupFluidCanvas() {
+        // Create hidden canvas for fluid simulation
+        this.fluidCanvas = document.createElement('canvas');
+        this.fluidCanvas.width = 512;
+        this.fluidCanvas.height = 512;
+        this.fluidCanvas.style.display = 'none';
+        document.body.appendChild(this.fluidCanvas);
+        
+        this.fluidCanvasContext = this.fluidCanvas.getContext('2d', { willReadFrequently: false });
+        
+        // Initialize with gradient background
+        const gradient = this.fluidCanvasContext.createRadialGradient(256, 256, 0, 256, 256, 256);
+        gradient.addColorStop(0, '#1a1a2e');
+        gradient.addColorStop(1, '#0f0f1e');
+        this.fluidCanvasContext.fillStyle = gradient;
+        this.fluidCanvasContext.fillRect(0, 0, 512, 512);
+        
+        // Set blending mode for fluid effects
+        this.fluidCanvasContext.globalCompositeOperation = 'lighter';
+        
+        console.log('setupFluidCanvas: Fluid canvas initialized');
+    }
+    
+    updateFluidCanvas() {
+        if (!this.fluidCanvasContext) return;
+        
+        const ctx = this.fluidCanvasContext;
+        this.fluidTime += 0.016; // Approximate delta time
+        
+        // Get camera direction (where player is looking)
+        const cameraDirection = new THREE.Vector3();
+        this.camera.getWorldDirection(cameraDirection);
+        
+        // Get player position
+        const playerPos = this.controls.object.position;
+        
+        // Calculate camera rotation changes (most important)
+        const currentRotation = {
+            x: this.camera.rotation.x,
+            y: this.camera.rotation.y
+        };
+        
+        const rotationDelta = {
+            x: currentRotation.x - this.lastCameraRotation.x,
+            y: currentRotation.y - this.lastCameraRotation.y
+        };
+        
+        // Normalize rotation deltas (handle wrapping)
+        const normalizeAngle = (angle) => {
+            while (angle > Math.PI) angle -= Math.PI * 2;
+            while (angle < -Math.PI) angle += Math.PI * 2;
+            return angle;
+        };
+        
+        rotationDelta.x = normalizeAngle(rotationDelta.x);
+        rotationDelta.y = normalizeAngle(rotationDelta.y);
+        
+        const rotationSpeed = Math.sqrt(rotationDelta.x * rotationDelta.x + rotationDelta.y * rotationDelta.y);
+        
+        // Calculate position movement delta
+        const positionDelta = {
+            x: playerPos.x - this.lastPlayerPosition.x,
+            z: playerPos.z - this.lastPlayerPosition.z
+        };
+        
+        const movementSpeed = Math.sqrt(positionDelta.x * positionDelta.x + positionDelta.z * positionDelta.z);
+        
+        // Fade effect for trails (slower fade for more persistent effect)
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(15, 15, 30, 0.03)';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.globalCompositeOperation = 'lighter';
+        
+        // Map camera direction to canvas coordinates
+        // Use a perspective projection onto the 2D canvas
+        const centerX = 256;
+        const centerY = 256;
+        
+        // Looking creates splats in the direction of the gaze
+        if (rotationSpeed > 0.001) {
+            // Map rotation to canvas velocity
+            const lookVelocityX = rotationDelta.y * 5000; // Horizontal rotation
+            const lookVelocityY = rotationDelta.x * 5000; // Vertical rotation
+            
+            // Create multiple splats for looking motion
+            const numSplats = Math.min(5, Math.floor(rotationSpeed * 1000) + 1);
+            
+            for (let i = 0; i < numSplats; i++) {
+                const offsetAngle = (i / numSplats) * Math.PI * 2;
+                const offsetRadius = 100 + Math.random() * 150;
+                
+                const splatX = centerX + Math.cos(offsetAngle) * offsetRadius + lookVelocityX * 0.1;
+                const splatY = centerY + Math.sin(offsetAngle) * offsetRadius + lookVelocityY * 0.1;
+                
+                // Add to look trail
+                this.lookTrail.push({
+                    x: splatX,
+                    y: splatY,
+                    vx: lookVelocityX * (0.5 + Math.random() * 0.5),
+                    vy: lookVelocityY * (0.5 + Math.random() * 0.5),
+                    age: 0,
+                    life: 60 + Math.random() * 40
+                });
+            }
+        }
+        
+        // Movement creates secondary splats
+        if (movementSpeed > 0.01) {
+            // Map 3D position to 2D canvas with camera-relative positioning
+            const canvasX = centerX + (playerPos.x * 15);
+            const canvasY = centerY + (playerPos.z * 15);
+            
+            // Movement direction affects splat direction
+            const moveVelocityX = positionDelta.x * 2000;
+            const moveVelocityY = positionDelta.z * 2000;
+            
+            // Add to player trail
+            this.playerTrail.push({
+                x: canvasX,
+                y: canvasY,
+                vx: moveVelocityX,
+                vy: moveVelocityY,
+                age: 0,
+                life: 40 + Math.random() * 20
+            });
+        }
+        
+        // Limit trail lengths
+        if (this.lookTrail.length > 100) {
+            this.lookTrail.shift();
+        }
+            if (this.playerTrail.length > 50) {
+                this.playerTrail.shift();
+            }
+            
+        // Render look trail (primary, more intense)
+        this.lookTrail.forEach((splat, index) => {
+            splat.age++;
+            const lifeRatio = 1 - (splat.age / splat.life);
+            
+            if (lifeRatio <= 0) {
+                this.lookTrail[index].life = 0; // Mark for removal
+                return;
+            }
+            
+            // Simulate fluid motion - splats move with their velocity
+            splat.x += splat.vx * 0.001;
+            splat.y += splat.vy * 0.001;
+            
+            // Velocity dissipation
+            splat.vx *= 0.97;
+            splat.vy *= 0.97;
+            
+            const alpha = lifeRatio * 0.8;
+            const size = 15 + rotationSpeed * 500;
+            
+            // Create dynamic color based on velocity direction and time
+            const velocityAngle = Math.atan2(splat.vy, splat.vx);
+            const hue = ((velocityAngle + Math.PI) / (Math.PI * 2) * 360 + this.fluidTime * 30) % 360;
+            
+            // Multi-layered splat for depth
+            const gradient = ctx.createRadialGradient(splat.x, splat.y, 0, splat.x, splat.y, size);
+            gradient.addColorStop(0, `hsla(${hue}, 90%, 65%, ${alpha * 0.9})`);
+            gradient.addColorStop(0.4, `hsla(${(hue + 40) % 360}, 85%, 55%, ${alpha * 0.6})`);
+            gradient.addColorStop(0.7, `hsla(${(hue + 80) % 360}, 80%, 45%, ${alpha * 0.3})`);
+            gradient.addColorStop(1, `hsla(${(hue + 120) % 360}, 70%, 35%, 0)`);
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(splat.x, splat.y, size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Add motion blur effect
+            ctx.strokeStyle = `hsla(${hue}, 90%, 70%, ${alpha * 0.3})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(splat.x, splat.y);
+            ctx.lineTo(splat.x - splat.vx * 0.01, splat.y - splat.vy * 0.01);
+            ctx.stroke();
+        });
+        
+        // Render player movement trail (secondary, subtler)
+        this.playerTrail.forEach((splat, index) => {
+            splat.age++;
+            const lifeRatio = 1 - (splat.age / splat.life);
+            
+            if (lifeRatio <= 0) {
+                this.playerTrail[index].life = 0;
+                return;
+            }
+            
+            // Simulate fluid motion
+            splat.x += splat.vx * 0.001;
+            splat.y += splat.vy * 0.001;
+            splat.vx *= 0.95;
+            splat.vy *= 0.95;
+            
+            const alpha = lifeRatio * 0.5;
+            const size = 8 + movementSpeed * 200;
+            
+            const velocityMag = Math.sqrt(splat.vx * splat.vx + splat.vy * splat.vy);
+            const hue = (180 + (velocityMag * 0.1) + this.fluidTime * 20) % 360;
+            
+            const gradient = ctx.createRadialGradient(splat.x, splat.y, 0, splat.x, splat.y, size);
+                gradient.addColorStop(0, `hsla(${hue}, 80%, 60%, ${alpha})`);
+            gradient.addColorStop(0.5, `hsla(${(hue + 60) % 360}, 75%, 50%, ${alpha * 0.5})`);
+            gradient.addColorStop(1, `hsla(${(hue + 120) % 360}, 70%, 40%, 0)`);
+                
+                ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(splat.x, splat.y, size, 0, Math.PI * 2);
+            ctx.fill();
+        });
+        
+        // Remove dead splats
+        this.lookTrail = this.lookTrail.filter(s => s.life > 0);
+        this.playerTrail = this.playerTrail.filter(s => s.life > 0);
+        
+        // Add ambient particle effects when looking around
+        if (rotationSpeed > 0.005 && Math.random() < 0.3) {
+            const ambientX = centerX + (Math.random() - 0.5) * 400;
+            const ambientY = centerY + (Math.random() - 0.5) * 400;
+            const hue = (this.fluidTime * 50) % 360;
+            
+            ctx.fillStyle = `hsla(${hue}, 85%, 60%, ${0.1 + Math.random() * 0.2})`;
+            ctx.beginPath();
+            ctx.arc(ambientX, ambientY, 3 + Math.random() * 5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // Update last values
+        this.lastPlayerPosition.copy(playerPos);
+        this.lastCameraDirection.copy(cameraDirection);
+        this.lastCameraRotation.x = currentRotation.x;
+        this.lastCameraRotation.y = currentRotation.y;
+    }
+    
+    startFluidCanvas() {
+        if (!this.fluidCanvas) return;
+        
+        console.log('startFluidCanvas: Starting fluid canvas');
+        
+        // Create MediaStream from canvas for AI input
+        if (!this.fluidCanvasStream) {
+            this.fluidCanvasStream = this.fluidCanvas.captureStream(30); // 30 FPS
+            console.log('startFluidCanvas: Created MediaStream from canvas');
+        }
+        
+        // Set as active input source
+        this.activeInputSource = 'fluid';
+        
+        // Update status
+        this.updateFluidStatus('Fluid canvas active (AI INPUT)', 'success');
+        this.updateWebcamStatus('Webcam inactive', 'default');
+        document.getElementById('createStreamBtn').disabled = false;
+        
+        // Create texture from canvas
+        if (!this.fluidCanvasTexture) {
+            this.fluidCanvasTexture = new THREE.CanvasTexture(this.fluidCanvas);
+            this.fluidCanvasTexture.minFilter = THREE.LinearFilter;
+            this.fluidCanvasTexture.magFilter = THREE.LinearFilter;
+            this.fluidCanvasTexture.wrapS = THREE.RepeatWrapping;
+            this.fluidCanvasTexture.wrapT = THREE.MirroredRepeatWrapping;
+        }
+        
+        // Apply to walls and ceiling
+        const videoMaterial = new THREE.MeshBasicMaterial({ 
+            map: this.fluidCanvasTexture,
+            side: THREE.DoubleSide
+        });
+        
+        this.wallMeshes.forEach((wallMesh) => {
+            if (wallMesh.isMesh) {
+                wallMesh.material = videoMaterial;
+                wallMesh.matrixAutoUpdate = true;
+            }
+        });
+        
+        this.ceilingMeshes.forEach((ceilingMesh) => {
+            if (ceilingMesh.isMesh) {
+                ceilingMesh.material = videoMaterial;
+                ceilingMesh.matrixAutoUpdate = true;
+            }
+        });
+        
+        this.activeVideoSource = 'canvas';
+        this.showToast('Fluid Canvas on walls + AI INPUT!');
+        console.log('startFluidCanvas: Fluid canvas applied to walls and ceiling, set as AI input');
+    }
+    
+    updateFluidStatus(message, type) {
+        const statusEl = document.getElementById('fluidStatus');
+        statusEl.textContent = 'Fluid: ' + message;
+        statusEl.style.background = type === 'success' ? 'rgba(76, 175, 80, 0.2)' : 
+                                   type === 'error' ? 'rgba(244, 67, 54, 0.2)' : 
+                                   'rgba(255,255,255,0.1)';
     }
     
     setupFileLoader() {
@@ -165,87 +492,464 @@ class DreamRoomsWebcamGame {
     
     async loadDefaultEnvironment() {
         document.getElementById('loading-screen').classList.remove('hidden');
-        document.querySelector('.loading-text').textContent = 'Loading Default Environment...';
-        
-        const defaultEnv = {
-            name: "Default Dream Environment",
-            author: "DreamRooms",
-            version: "1.0",
-            rooms: [
-                {
-                    id: 0,
-                    name: "Entry Hall",
-                    position: { x: 0, y: 0, z: 0 },
-                    size: 10,
-                    colors: {
-                        walls: "#8B7355",
-                        floor: "#654321",
-                        ceiling: "#3D2817"
-                    },
-                    doors: [
-                        { side: "north", width: 2, height: 3 }
-                    ],
-                    furniture: [
-                        { type: "couch", position: { x: 0, y: 0, z: 3.5 }, rotation: 3.14159 },
-                        { type: "table", position: { x: -3, y: 0, z: 3 }, variant: 0 },
-                        { type: "planter", position: { x: -3, y: 0.8, z: 3 }, variant: 1 },
-                        { type: "boxPile", position: { x: 3, y: 0, z: 3 } }
-                    ]
-                },
-                {
-                    id: 1,
-                    name: "Garden Room",
-                    position: { x: 0, y: 0, z: -10 },
-                    size: 10,
-                    colors: {
-                        walls: "#556B2F",
-                        floor: "#3D5229",
-                        ceiling: "#2F4F2F"
-                    },
-                    doors: [
-                        { side: "south", width: 2, height: 3 },
-                        { side: "east", width: 2, height: 3 }
-                    ],
-                    furniture: [
-                        { type: "planter", position: { x: -3, y: 0, z: -3 }, variant: 2 },
-                        { type: "planter", position: { x: 3, y: 0, z: -3 }, variant: 1 },
-                        { type: "planter", position: { x: -3, y: 0, z: 3 }, variant: 0 },
-                        { type: "planter", position: { x: 3, y: 0, z: 3 }, variant: 2 },
-                        { type: "table", position: { x: 0, y: 0, z: 0 }, variant: 2 }
-                    ]
-                },
-                {
-                    id: 2,
-                    name: "Storage Room",
-                    position: { x: 10, y: 0, z: -10 },
-                    size: 10,
-                    colors: {
-                        walls: "#8B4513",
-                        floor: "#654321",
-                        ceiling: "#4A2511"
-                    },
-                    doors: [
-                        { side: "west", width: 2, height: 3 }
-                    ],
-                    furniture: [
-                        { type: "boxPile", position: { x: -3, y: 0, z: -3 } },
-                        { type: "boxPile", position: { x: 3, y: 0, z: -3 } },
-                        { type: "boxPile", position: { x: -3, y: 0, z: 3 } },
-                        { type: "table", position: { x: 2, y: 0, z: 0 }, variant: 1 }
-                    ]
-                }
-            ]
-        };
+        document.querySelector('.loading-text').textContent = 'Loading Custom Level...';
         
         try {
-            await this.loadEnvironment(defaultEnv);
-            this.showToast('Default Environment Loaded');
+            await this.loadCustomLevel();
+            this.showToast('Custom Level Loaded');
         } catch (error) {
-            console.error('loadDefaultEnvironment: Error loading default environment:', error);
-            this.showToast('Error loading environment!');
+            console.error('loadDefaultEnvironment: Error loading custom level:', error);
+            this.showToast('Error loading level!');
         } finally {
             document.getElementById('loading-screen').classList.add('hidden');
         }
+    }
+    
+    async loadCustomLevel() {
+        console.log('loadCustomLevel: Building custom level geometry');
+        
+        this.clearEnvironment();
+        this.spzData = { name: "Custom Domed Level", author: "DreamRooms", rooms: [] };
+        
+        document.getElementById('env-name').textContent = 'Custom Domed Level';
+        document.getElementById('env-author').textContent = 'DreamRooms';
+        document.getElementById('env-rooms').textContent = '1';
+        
+        // Create materials
+        const wallMaterial = new THREE.MeshLambertMaterial({ 
+            color: 0xCCCCCC,
+            flatShading: false
+        });
+        
+        const floorMaterial = new THREE.MeshLambertMaterial({ 
+            color: 0x888888,
+            flatShading: false
+        });
+        
+        // Starting area - small box room (3x3)
+        const startRoomSize = 3;
+        const startRoom = this.createStartingRoom(0, 0, 0, startRoomSize, wallMaterial, floorMaterial);
+        
+        // Walkway - short corridor (2 wide x 4 long)
+        const walkway = this.createWalkway(0, 0, -startRoomSize/2, 2, 4, wallMaterial, floorMaterial);
+        
+        // Main dome room - large space with dome ceiling (16 diameter)
+        const domeRoom = this.createDomeRoom(0, 0, -startRoomSize/2 - 4, 16, wallMaterial, floorMaterial);
+        
+        // Create a single "room" object for collision detection
+        const room = {
+            id: 0,
+            name: "Custom Domed Level",
+            offsetX: 0,
+            offsetY: 0,
+            offsetZ: -10,
+            size: 20, // Large enough to contain everything
+            meshes: [...startRoom.meshes, ...walkway.meshes, ...domeRoom.meshes],
+            doors: []
+        };
+        
+        this.rooms.push(room);
+        
+        // Set player starting position in the starting area
+        this.controls.object.position.set(0, this.playerHeight, 0);
+        this.lastPlayerPosition.set(0, this.playerHeight, 0);
+        this.currentRoomIndex = 0;
+        this.roomsVisited = 1;
+        document.getElementById('room-number').textContent = this.roomsVisited;
+        
+        // Apply webcam if already active
+        if (this.webcamStream && this.webcamVideo.readyState >= 2) {
+            console.log('loadCustomLevel: Webcam already active, applying to new level');
+            setTimeout(() => {
+                this.applyWebcamToWalls();
+            }, 100);
+        }
+        
+        console.log('loadCustomLevel: Custom level created');
+    }
+    
+    createStartingRoom(x, y, z, size, wallMaterial, floorMaterial) {
+        const meshes = [];
+        const halfSize = size / 2;
+        const wallHeight = 4;
+        const wallThickness = 0.2;
+        
+        // Enhanced floor
+        const enhancedFloorMaterial = new THREE.MeshLambertMaterial({ 
+            color: 0x444444,
+            flatShading: false
+        });
+        
+        const floorGeometry = new THREE.PlaneGeometry(size, size, 10, 10);
+        const floor = new THREE.Mesh(floorGeometry, enhancedFloorMaterial);
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.set(x, y, z);
+        this.scene.add(floor);
+        meshes.push(floor);
+        this.floorMeshes.push(floor);
+        
+        // Add grid lines to floor
+        this.addRectangularGridLines(x, y, z, size, size, meshes);
+        
+        // Ceiling
+        const ceilingGeometry = new THREE.PlaneGeometry(size, size, 10, 10);
+        const ceiling = new THREE.Mesh(ceilingGeometry, wallMaterial);
+        ceiling.rotation.x = Math.PI / 2;
+        ceiling.position.set(x, y + wallHeight, z);
+        this.scene.add(ceiling);
+        meshes.push(ceiling);
+        this.ceilingMeshes.push(ceiling);
+        
+        // Walls - North wall has opening for walkway
+        const doorWidth = 2;
+        const leftWallWidth = (size - doorWidth) / 2;
+        
+        // North wall - left piece
+        const northLeftGeometry = new THREE.BoxGeometry(leftWallWidth, wallHeight, wallThickness);
+        const northLeft = new THREE.Mesh(northLeftGeometry, wallMaterial);
+        northLeft.position.set(x - size/2 + leftWallWidth/2, y + wallHeight/2, z - halfSize);
+        this.scene.add(northLeft);
+        meshes.push(northLeft);
+        this.wallMeshes.push(northLeft);
+        
+        // North wall - right piece
+        const northRight = new THREE.Mesh(northLeftGeometry, wallMaterial);
+        northRight.position.set(x + size/2 - leftWallWidth/2, y + wallHeight/2, z - halfSize);
+        this.scene.add(northRight);
+        meshes.push(northRight);
+        this.wallMeshes.push(northRight);
+        
+        // South wall (solid)
+        const southGeometry = new THREE.BoxGeometry(size, wallHeight, wallThickness);
+        const south = new THREE.Mesh(southGeometry, wallMaterial);
+        south.position.set(x, y + wallHeight/2, z + halfSize);
+        this.scene.add(south);
+        meshes.push(south);
+        this.wallMeshes.push(south);
+        
+        // East wall (solid)
+        const eastGeometry = new THREE.BoxGeometry(wallThickness, wallHeight, size);
+        const east = new THREE.Mesh(eastGeometry, wallMaterial);
+        east.position.set(x + halfSize, y + wallHeight/2, z);
+        this.scene.add(east);
+        meshes.push(east);
+        this.wallMeshes.push(east);
+        
+        // West wall (solid)
+        const west = new THREE.Mesh(eastGeometry, wallMaterial);
+        west.position.set(x - halfSize, y + wallHeight/2, z);
+        this.scene.add(west);
+        meshes.push(west);
+        this.wallMeshes.push(west);
+        
+        return { meshes };
+    }
+    
+    createWalkway(x, y, z, width, length, wallMaterial, floorMaterial) {
+        const meshes = [];
+        const wallHeight = 4;
+        const wallThickness = 0.2;
+        
+        // Enhanced floor
+        const enhancedFloorMaterial = new THREE.MeshLambertMaterial({ 
+            color: 0x444444,
+            flatShading: false
+        });
+        
+        const floorGeometry = new THREE.PlaneGeometry(width, length, 10, 20);
+        const floor = new THREE.Mesh(floorGeometry, enhancedFloorMaterial);
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.set(x, y, z - length/2);
+        this.scene.add(floor);
+        meshes.push(floor);
+        this.floorMeshes.push(floor);
+        
+        // Add grid lines to walkway floor
+        this.addRectangularGridLines(x, y, z - length/2, width, length, meshes);
+        
+        // Ceiling
+        const ceilingGeometry = new THREE.PlaneGeometry(width, length, 10, 20);
+        const ceiling = new THREE.Mesh(ceilingGeometry, wallMaterial);
+        ceiling.rotation.x = Math.PI / 2;
+        ceiling.position.set(x, y + wallHeight, z - length/2);
+        this.scene.add(ceiling);
+        meshes.push(ceiling);
+        this.ceilingMeshes.push(ceiling);
+        
+        // Side walls
+        const wallGeometry = new THREE.BoxGeometry(wallThickness, wallHeight, length);
+        
+        const eastWall = new THREE.Mesh(wallGeometry, wallMaterial);
+        eastWall.position.set(x + width/2, y + wallHeight/2, z - length/2);
+        this.scene.add(eastWall);
+        meshes.push(eastWall);
+        this.wallMeshes.push(eastWall);
+        
+        const westWall = new THREE.Mesh(wallGeometry, wallMaterial);
+        westWall.position.set(x - width/2, y + wallHeight/2, z - length/2);
+        this.scene.add(westWall);
+        meshes.push(westWall);
+        this.wallMeshes.push(westWall);
+        
+        return { meshes };
+    }
+    
+    createDomeRoom(x, y, z, diameter, wallMaterial, floorMaterial) {
+        const meshes = [];
+        const radius = diameter / 2;
+        const wallHeight = 6;
+        
+        // Enhanced floor material with grid pattern for depth perception
+        const enhancedFloorMaterial = new THREE.MeshLambertMaterial({ 
+            color: 0x444444,
+            flatShading: false
+        });
+        
+        // Circular floor with radial UV mapping
+        const floorGeometry = new THREE.CircleGeometry(radius, 32);
+        this.setupRadialUVMapping(floorGeometry);
+        const floor = new THREE.Mesh(floorGeometry, enhancedFloorMaterial);
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.set(x, y, z - radius);
+        this.scene.add(floor);
+        meshes.push(floor);
+        this.floorMeshes.push(floor);
+        
+        // Add concentric circles on floor for depth perception
+        this.addFloorGridLines(x, y, z - radius, radius, meshes);
+        
+        // Cylindrical walls with continuous wrap-around UV mapping
+        const wallGeometry = new THREE.CylinderGeometry(radius, radius, wallHeight, 24, 1, true);
+        this.setupCylindricalUVMapping(wallGeometry);
+        const walls = new THREE.Mesh(wallGeometry, wallMaterial);
+        walls.position.set(x, y + wallHeight/2, z - radius);
+        this.scene.add(walls);
+        meshes.push(walls);
+        this.wallMeshes.push(walls);
+        
+        // Add columns around the perimeter for depth perception
+        this.addPerimeterColumns(x, y, z - radius, radius - 0.5, wallHeight, meshes);
+        
+        // Dome ceiling with mirrored hemisphere UV mapping (video appears twice, mirrored)
+        const domeGeometry = new THREE.SphereGeometry(radius, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+        this.setupDomeUVMapping(domeGeometry);
+        const dome = new THREE.Mesh(domeGeometry, wallMaterial);
+        dome.position.set(x, y + wallHeight, z - radius);
+        this.scene.add(dome);
+        meshes.push(dome);
+        this.ceilingMeshes.push(dome);
+        
+        return { meshes };
+    }
+    
+    addFloorGridLines(x, y, z, maxRadius, meshes) {
+        // Create concentric circles on the floor for depth perception
+        const lineMaterial = new THREE.LineBasicMaterial({ 
+            color: 0x666666,
+            transparent: true,
+            opacity: 0.4
+        });
+        
+        const numCircles = 4;
+        for (let i = 1; i <= numCircles; i++) {
+            const circleRadius = (maxRadius / numCircles) * i;
+            const circleGeometry = new THREE.BufferGeometry();
+            const points = [];
+            const segments = 64;
+            
+            for (let j = 0; j <= segments; j++) {
+                const theta = (j / segments) * Math.PI * 2;
+                points.push(
+                    x + Math.cos(theta) * circleRadius,
+                    y + 0.01, // Slightly above floor to prevent z-fighting
+                    z + Math.sin(theta) * circleRadius
+                );
+            }
+            
+            circleGeometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+            const circleLine = new THREE.Line(circleGeometry, lineMaterial);
+            this.scene.add(circleLine);
+            meshes.push(circleLine);
+        }
+        
+        // Add radial lines
+        const numRadialLines = 8;
+        for (let i = 0; i < numRadialLines; i++) {
+            const angle = (i / numRadialLines) * Math.PI * 2;
+            const radialGeometry = new THREE.BufferGeometry();
+            const radialPoints = [
+                x, y + 0.01, z,
+                x + Math.cos(angle) * maxRadius, y + 0.01, z + Math.sin(angle) * maxRadius
+            ];
+            radialGeometry.setAttribute('position', new THREE.Float32BufferAttribute(radialPoints, 3));
+            const radialLine = new THREE.Line(radialGeometry, lineMaterial);
+            this.scene.add(radialLine);
+            meshes.push(radialLine);
+        }
+    }
+    
+    addPerimeterColumns(x, y, z, radius, height, meshes) {
+        // Add thin columns around the perimeter for depth perception
+        const columnMaterial = new THREE.MeshLambertMaterial({ 
+            color: 0x999999,
+            flatShading: false
+        });
+        
+        const columnRadius = 0.15;
+        const columnHeight = height;
+        const numColumns = 8;
+        
+        for (let i = 0; i < numColumns; i++) {
+            const angle = (i / numColumns) * Math.PI * 2;
+            const columnX = x + Math.cos(angle) * radius;
+            const columnZ = z + Math.sin(angle) * radius;
+            
+            const columnGeometry = new THREE.CylinderGeometry(columnRadius, columnRadius, columnHeight, 8);
+            const column = new THREE.Mesh(columnGeometry, columnMaterial);
+            column.position.set(columnX, y + columnHeight/2, columnZ);
+            this.scene.add(column);
+            meshes.push(column);
+            
+            // Add subtle rim at top and bottom of each column
+            const rimGeometry = new THREE.CylinderGeometry(columnRadius * 1.3, columnRadius * 1.3, 0.1, 8);
+            const topRim = new THREE.Mesh(rimGeometry, columnMaterial);
+            topRim.position.set(columnX, y + columnHeight - 0.05, columnZ);
+            this.scene.add(topRim);
+            meshes.push(topRim);
+            
+            const bottomRim = new THREE.Mesh(rimGeometry.clone(), columnMaterial);
+            bottomRim.position.set(columnX, y + 0.05, columnZ);
+            this.scene.add(bottomRim);
+            meshes.push(bottomRim);
+        }
+    }
+    
+    addRectangularGridLines(x, y, z, width, length, meshes) {
+        // Create grid lines on rectangular floor for depth perception
+        const lineMaterial = new THREE.LineBasicMaterial({ 
+            color: 0x666666,
+            transparent: true,
+            opacity: 0.4
+        });
+        
+        const gridSpacing = 0.5; // Grid every 0.5 units
+        const halfWidth = width / 2;
+        const halfLength = length / 2;
+        
+        // Lines along width (parallel to X axis)
+        const numWidthLines = Math.floor(length / gridSpacing);
+        for (let i = -numWidthLines; i <= numWidthLines; i++) {
+            const zPos = z + i * gridSpacing;
+            if (Math.abs(zPos - z) <= halfLength) {
+                const geometry = new THREE.BufferGeometry();
+                const points = [
+                    x - halfWidth, y + 0.01, zPos,
+                    x + halfWidth, y + 0.01, zPos
+                ];
+                geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+                const line = new THREE.Line(geometry, lineMaterial);
+                this.scene.add(line);
+                meshes.push(line);
+            }
+        }
+        
+        // Lines along length (parallel to Z axis)
+        const numLengthLines = Math.floor(width / gridSpacing);
+        for (let i = -numLengthLines; i <= numLengthLines; i++) {
+            const xPos = x + i * gridSpacing;
+            if (Math.abs(xPos - x) <= halfWidth) {
+                const geometry = new THREE.BufferGeometry();
+                const points = [
+                    xPos, y + 0.01, z - halfLength,
+                    xPos, y + 0.01, z + halfLength
+                ];
+                geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+                const line = new THREE.Line(geometry, lineMaterial);
+                this.scene.add(line);
+                meshes.push(line);
+            }
+        }
+    }
+    
+    setupRadialUVMapping(geometry) {
+        // Create radial UV mapping for circular floor - video radiates from center
+        const uvAttribute = geometry.attributes.uv;
+        const posAttribute = geometry.attributes.position;
+        
+        for (let i = 0; i < uvAttribute.count; i++) {
+            const x = posAttribute.getX(i);
+            const y = posAttribute.getY(i);
+            
+            // Convert to polar coordinates and map to UV
+            const angle = Math.atan2(y, x);
+            const radius = Math.sqrt(x * x + y * y);
+            
+            // Map angle to U (0 to 1 wrapping around)
+            const u = (angle + Math.PI) / (Math.PI * 2);
+            // Map radius to V (0 at center, 1 at edge)
+            const v = radius / 10; // Assuming max radius around 10
+            
+            uvAttribute.setXY(i, u, v);
+        }
+        
+        uvAttribute.needsUpdate = true;
+    }
+    
+    setupCylindricalUVMapping(geometry) {
+        // Create continuous wrap-around UV mapping for cylindrical walls
+        const uvAttribute = geometry.attributes.uv;
+        const posAttribute = geometry.attributes.position;
+        
+        for (let i = 0; i < uvAttribute.count; i++) {
+            const x = posAttribute.getX(i);
+            const z = posAttribute.getZ(i);
+            const y = posAttribute.getY(i);
+            
+            // Angle around the cylinder (0 to 1)
+            const angle = Math.atan2(z, x);
+            const u = (angle + Math.PI) / (Math.PI * 2);
+            
+            // Height maps to V (normalized)
+            const v = (y + 3) / 6; // Assuming height of 6, centered at 0
+            
+            uvAttribute.setXY(i, u * 2, v); // *2 to make video repeat twice around cylinder
+        }
+        
+        uvAttribute.needsUpdate = true;
+    }
+    
+    setupDomeUVMapping(geometry) {
+        // Create mirrored hemisphere UV mapping - video appears twice, creating symmetry
+        const uvAttribute = geometry.attributes.uv;
+        const posAttribute = geometry.attributes.position;
+        
+        for (let i = 0; i < uvAttribute.count; i++) {
+            const x = posAttribute.getX(i);
+            const z = posAttribute.getZ(i);
+            const y = posAttribute.getY(i);
+            
+            // Spherical coordinates
+            const radius = Math.sqrt(x * x + y * y + z * z);
+            const theta = Math.atan2(z, x); // Angle around (0 to 2π)
+            const phi = Math.acos(y / radius); // Angle from top (0 to π/2 for hemisphere)
+            
+            // Map to mirrored hemispheres
+            // Split the dome into two halves, each showing the full video
+            let u = (theta + Math.PI) / (Math.PI * 2); // 0 to 1 around
+            
+            // Create mirrored effect: first half shows video, second half shows it mirrored
+            if (u > 0.5) {
+                u = 1.0 - u; // Mirror the second half
+            }
+            u *= 2; // Scale to use full texture
+            
+            // V maps from pole (0) to equator (1)
+            const v = phi / (Math.PI / 2);
+            
+            uvAttribute.setXY(i, u, v);
+        }
+        
+        uvAttribute.needsUpdate = true;
     }
     
     async loadEnvironment(spzData) {
@@ -268,7 +972,7 @@ class DreamRoomsWebcamGame {
         
         if (this.rooms.length > 0) {
             const firstRoom = this.rooms[0];
-            this.controls.getObject().position.set(
+            this.controls.object.position.set(
                 firstRoom.offsetX,
                 this.playerHeight,
                 firstRoom.offsetZ
@@ -945,7 +1649,7 @@ class DreamRoomsWebcamGame {
         if (!this.spzData) return;
         
         const currentRoom = this.rooms[this.currentRoomIndex];
-        const playerPos = this.controls.getObject().position;
+        const playerPos = this.controls.object.position;
         
         currentRoom.doors.forEach(door => {
             const distX = Math.abs(playerPos.x - door.x);
@@ -1018,7 +1722,7 @@ class DreamRoomsWebcamGame {
         if (this.rooms.length === 0) return;
         
         const currentRoom = this.rooms[this.currentRoomIndex];
-        const playerPos = this.controls.getObject().position;
+        const playerPos = this.controls.object.position;
         const roomSize = currentRoom.size;
         const halfSize = roomSize / 2;
         
@@ -1080,6 +1784,12 @@ class DreamRoomsWebcamGame {
     setupWebcamControls() {
         document.getElementById('startWebcamBtn').addEventListener('click', () => {
             this.startWebcam();
+            this.updateInputButtonStates();
+        });
+        
+        document.getElementById('startFluidCanvasBtn').addEventListener('click', () => {
+            this.startFluidCanvas();
+            this.updateInputButtonStates();
         });
         
         document.getElementById('createStreamBtn').addEventListener('click', () => {
@@ -1095,6 +1805,26 @@ class DreamRoomsWebcamGame {
         });
         
         this.populateDefaultParams();
+    }
+    
+    updateInputButtonStates() {
+        const webcamBtn = document.getElementById('startWebcamBtn');
+        const fluidBtn = document.getElementById('startFluidCanvasBtn');
+        
+        // Reset both buttons
+        webcamBtn.style.opacity = '0.5';
+        webcamBtn.style.border = 'none';
+        fluidBtn.style.opacity = '0.5';
+        fluidBtn.style.border = 'none';
+        
+        // Highlight active input
+        if (this.activeInputSource === 'webcam') {
+            webcamBtn.style.opacity = '1';
+            webcamBtn.style.border = '2px solid #fff';
+        } else if (this.activeInputSource === 'fluid') {
+            fluidBtn.style.opacity = '1';
+            fluidBtn.style.border = '2px solid #fff';
+        }
     }
     
     manualSwitchToAI() {
@@ -1114,6 +1844,8 @@ class DreamRoomsWebcamGame {
                 this.aiVideoTexture.minFilter = THREE.LinearFilter;
                 this.aiVideoTexture.magFilter = THREE.LinearFilter;
                 this.aiVideoTexture.format = THREE.RGBFormat;
+                this.aiVideoTexture.wrapS = THREE.RepeatWrapping;
+                this.aiVideoTexture.wrapT = THREE.MirroredRepeatWrapping;
                 console.log('manualSwitchToAI: AI texture created');
             } else {
                 console.error('manualSwitchToAI: Video has no dimensions, cannot create texture');
@@ -1145,17 +1877,21 @@ class DreamRoomsWebcamGame {
             this.webcamVideo.srcObject = this.webcamStream;
             document.getElementById('webcam-preview').style.display = 'block';
             
+            // Set as active input source
+            this.activeInputSource = 'webcam';
+            
             // Wait for video to be ready, then apply to walls
             this.webcamVideo.addEventListener('loadeddata', () => {
                 console.log('startWebcam: Webcam video loaded, applying to walls');
                 this.applyWebcamToWalls();
             }, { once: true });
             
-            this.updateWebcamStatus('Webcam active', 'success');
+            this.updateWebcamStatus('Webcam active (AI INPUT)', 'success');
+            this.updateFluidStatus('Fluid canvas inactive', 'default');
             document.getElementById('createStreamBtn').disabled = false;
             
-            console.log('startWebcam: Webcam started successfully');
-            this.showToast('Webcam on walls!');
+            console.log('startWebcam: Webcam started successfully, set as AI input');
+            this.showToast('Webcam on walls + AI INPUT!');
         } catch (error) {
             console.error('startWebcam: Error accessing webcam:', error);
             this.updateWebcamStatus('Webcam error: ' + error.message, 'error');
@@ -1172,12 +1908,22 @@ class DreamRoomsWebcamGame {
             return;
         }
         
-        if (!this.webcamStream) {
-            this.updateStreamStatus('Start webcam first', 'error');
+        // Check which input source is active
+        if (!this.activeInputSource) {
+            this.updateStreamStatus('Start webcam or fluid canvas first', 'error');
             return;
         }
         
-        this.updateStreamStatus('Creating AI stream...', 'warning');
+        const inputStream = this.activeInputSource === 'webcam' ? this.webcamStream : this.fluidCanvasStream;
+        const inputName = this.activeInputSource === 'webcam' ? 'Webcam' : 'Fluid Canvas';
+        
+        if (!inputStream) {
+            this.updateStreamStatus(`${inputName} not ready`, 'error');
+            return;
+        }
+        
+        console.log(`createDaydreamStream: Using ${inputName} as input source`);
+        this.updateStreamStatus(`Creating AI stream with ${inputName}...`, 'warning');
         
         try {
             const response = await fetch('https://api.daydream.live/v1/streams', {
@@ -1200,13 +1946,14 @@ class DreamRoomsWebcamGame {
             const outputPlaybackId = streamData.output_playback_id;
             
             console.log('createDaydreamStream: Stream created:', this.streamId);
-            this.updateStreamStatus('Stream created! Setting up...', 'success');
+            this.updateStreamStatus(`Stream created with ${inputName}!`, 'success');
             
-            await this.setupWebRTCStreaming(streamData.whip_url);
+            await this.setupWebRTCStreaming(streamData.whip_url, inputStream, inputName);
             
             console.log('createDaydreamStream: AI output playback ID:', outputPlaybackId);
             
             document.getElementById('updateParamsBtn').disabled = false;
+            document.getElementById('manualSwitchBtn').disabled = false;
             
             // Submit parameters first, then wait for stream to start producing video
             setTimeout(async () => {
@@ -1227,16 +1974,17 @@ class DreamRoomsWebcamGame {
         }
     }
     
-    async setupWebRTCStreaming(whipUrl) {
+    async setupWebRTCStreaming(whipUrl, inputStream, inputName) {
         console.log('setupWebRTCStreaming: Setting up WebRTC to:', whipUrl);
+        console.log('setupWebRTCStreaming: Using input source:', inputName);
         try {
             this.peerConnection = new RTCPeerConnection({
                 iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
             });
             
-            this.webcamStream.getTracks().forEach((track) => {
-                console.log('setupWebRTCStreaming: Adding track:', track.kind);
-                this.peerConnection.addTrack(track, this.webcamStream);
+            inputStream.getTracks().forEach((track) => {
+                console.log('setupWebRTCStreaming: Adding track:', track.kind, 'from', inputName);
+                this.peerConnection.addTrack(track, inputStream);
             });
             
             const offer = await this.peerConnection.createOffer();
@@ -1266,7 +2014,7 @@ class DreamRoomsWebcamGame {
             });
             
             console.log('setupWebRTCStreaming: WebRTC connection established');
-            this.updateStreamStatus('Webcam streaming to AI!', 'success');
+            this.updateStreamStatus(`${inputName} streaming to AI!`, 'success');
         } catch (error) {
             console.error('setupWebRTCStreaming: Error:', error);
             this.updateStreamStatus('Streaming failed: ' + error.message, 'error');
@@ -1310,20 +2058,52 @@ class DreamRoomsWebcamGame {
     }
     
     initializeHLS(hlsUrl, retryCount = 0) {
-        console.log('initializeHLS: Starting HLS initialization, retry:', retryCount);
+        console.log('initializeHLS: Starting HLS initialization with ultra-low latency settings, retry:', retryCount);
         if (Hls.isSupported()) {
             // Set up event listeners BEFORE loading the source (only first time)
             if (retryCount === 0) {
                 this.setupVideoTextureEvents();
             }
             
+            // ULTRA LOW LATENCY HLS Configuration
             const hls = new Hls({
                 enableWorker: true,
                 lowLatencyMode: true,
-                backBufferLength: 90,
-                maxLoadingDelay: 4,
-                maxBufferLength: 10,
-                maxMaxBufferLength: 20
+                // Aggressive low latency settings
+                backBufferLength: 0,           // Don't keep old segments
+                maxBufferLength: 1,             // Keep only 1 second buffer
+                maxMaxBufferLength: 2,          // Maximum 2 seconds
+                maxBufferSize: 10 * 1000 * 1000, // 10MB max buffer
+                maxBufferHole: 0.1,             // Small buffer hole tolerance
+                highBufferWatchdogPeriod: 1,    // Check buffer health frequently
+                nudgeOffset: 0.05,              // Tiny nudge offset
+                nudgeMaxRetry: 5,
+                maxFragLookUpTolerance: 0.1,
+                liveSyncDurationCount: 1,       // Keep only 1 segment in live sync
+                liveMaxLatencyDurationCount: 2, // Maximum 2 segments latency
+                liveDurationInfinity: false,
+                liveBackBufferLength: 0,        // No back buffer for live
+                maxLoadingDelay: 1,             // Start loading quickly
+                minAutoBitrate: 0,
+                abrEwmaFastLive: 1.5,
+                abrEwmaSlowLive: 3,
+                abrBandWidthFactor: 0.8,
+                abrBandWidthUpFactor: 0.5,
+                startLevel: -1,                 // Auto start level
+                testBandwidth: false,           // Skip bandwidth test
+                progressive: true,              // Progressive streaming
+                // Manifest loading
+                manifestLoadingTimeOut: 5000,
+                manifestLoadingMaxRetry: 2,
+                manifestLoadingRetryDelay: 500,
+                // Level loading
+                levelLoadingTimeOut: 5000,
+                levelLoadingMaxRetry: 2,
+                levelLoadingRetryDelay: 500,
+                // Fragment loading
+                fragLoadingTimeOut: 10000,
+                fragLoadingMaxRetry: 3,
+                fragLoadingRetryDelay: 500
             });
             
             hls.on(Hls.Events.MANIFEST_PARSED, () => {
@@ -1400,6 +2180,8 @@ class DreamRoomsWebcamGame {
             this.aiVideoTexture.minFilter = THREE.LinearFilter;
             this.aiVideoTexture.magFilter = THREE.LinearFilter;
             this.aiVideoTexture.format = THREE.RGBFormat;
+            this.aiVideoTexture.wrapS = THREE.RepeatWrapping;
+            this.aiVideoTexture.wrapT = THREE.MirroredRepeatWrapping;
             
             console.log('setupVideoTextureEvents: Calling applyVideoTextureToWalls with', this.wallMeshes.length, 'walls');
             this.applyVideoTextureToWalls();
@@ -1442,21 +2224,24 @@ class DreamRoomsWebcamGame {
         }
     }
     
+    
     applyWebcamToWalls() {
-        const totalSurfaces = this.wallMeshes.length + this.floorMeshes.length + this.ceilingMeshes.length;
+        const totalSurfaces = this.wallMeshes.length + this.ceilingMeshes.length;
         if (totalSurfaces === 0) {
             console.log('applyWebcamToWalls: No surfaces found, load environment first');
             this.showToast('Load environment first!');
             return;
         }
         
-        console.log('applyWebcamToWalls: Applying webcam texture to', this.wallMeshes.length, 'walls,', this.floorMeshes.length, 'floors,', this.ceilingMeshes.length, 'ceilings');
+        console.log('applyWebcamToWalls: Applying webcam texture to', this.wallMeshes.length, 'walls,', this.ceilingMeshes.length, 'ceilings (floor excluded for depth perception)');
         
-        // Create video texture from webcam
+        // Create video texture from webcam with proper wrapping
         this.webcamTexture = new THREE.VideoTexture(this.webcamVideo);
         this.webcamTexture.minFilter = THREE.LinearFilter;
         this.webcamTexture.magFilter = THREE.LinearFilter;
         this.webcamTexture.format = THREE.RGBFormat;
+        this.webcamTexture.wrapS = THREE.RepeatWrapping;
+        this.webcamTexture.wrapT = THREE.MirroredRepeatWrapping; // Mirrored repeat for seamless reflection
         
         const videoMaterial = new THREE.MeshBasicMaterial({ 
             map: this.webcamTexture,
@@ -1472,14 +2257,7 @@ class DreamRoomsWebcamGame {
             }
         });
         
-        // Apply to floors
-        this.floorMeshes.forEach((floorMesh, index) => {
-            if (floorMesh.isMesh) {
-                floorMesh.material = videoMaterial;
-                floorMesh.matrixAutoUpdate = true;
-                console.log('applyWebcamToWalls: Applied webcam to floor', index);
-            }
-        });
+        // Skip floors - keep them with their original material for depth perception
         
         // Apply to ceilings
         this.ceilingMeshes.forEach((ceilingMesh, index) => {
@@ -1507,11 +2285,15 @@ class DreamRoomsWebcamGame {
             return;
         }
         
-        const totalSurfaces = this.wallMeshes.length + this.floorMeshes.length + this.ceilingMeshes.length;
+        const totalSurfaces = this.wallMeshes.length + this.ceilingMeshes.length;
         if (totalSurfaces === 0) {
             console.error('applyVideoTextureToWalls: No surfaces found!');
             return;
         }
+        
+        // Set up proper texture wrapping for seamless appearance
+        this.aiVideoTexture.wrapS = THREE.RepeatWrapping;
+        this.aiVideoTexture.wrapT = THREE.MirroredRepeatWrapping;
         
         const videoMaterial = new THREE.MeshBasicMaterial({ 
             map: this.aiVideoTexture,
@@ -1533,16 +2315,7 @@ class DreamRoomsWebcamGame {
             }
         });
         
-        // Apply to floors
-        this.floorMeshes.forEach((floorMesh, index) => {
-            if (floorMesh.isMesh) {
-                const oldMaterial = floorMesh.material;
-                floorMesh.material = videoMaterial;
-                floorMesh.matrixAutoUpdate = true;
-                appliedCount++;
-                console.log('applyVideoTextureToWalls: Applied AI video to floor', index, '(was using:', oldMaterial.type, ')');
-            }
-        });
+        // Skip floors - keep them with their original material for depth perception
         
         // Apply to ceilings
         this.ceilingMeshes.forEach((ceilingMesh, index) => {
@@ -1706,7 +2479,7 @@ class DreamRoomsWebcamGame {
     populateDefaultParams() {
         const defaultParams = {
             seed: 42,
-            delta: 0.7,
+            delta: 0.75,  // Slightly higher for more responsiveness
             width: 512,
             height: 512,
             prompt: "beautiful dreamy room interior",
@@ -1798,10 +2571,18 @@ class DreamRoomsWebcamGame {
             this.controls.moveRight(-this.velocity.x * delta);
             this.controls.moveForward(-this.velocity.z * delta);
             
-            this.controls.getObject().position.y = this.playerHeight;
+            this.controls.object.position.y = this.playerHeight;
             
             this.checkWallCollisions();
             this.checkDoorCollision();
+        }
+        
+        // Update fluid canvas if active
+        if (this.activeVideoSource === 'canvas') {
+            this.updateFluidCanvas();
+            if (this.fluidCanvasTexture) {
+                this.fluidCanvasTexture.needsUpdate = true;
+            }
         }
         
         // Update video texture based on active source

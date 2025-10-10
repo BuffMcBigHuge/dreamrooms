@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "droom": "vite --open /index-droom.html",
+    "webcam": "vite --open /index-webcam.html",
     "start": "vite"
   },
   "keywords": [

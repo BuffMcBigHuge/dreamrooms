@@ -391,19 +391,24 @@
 
     <!-- Webcam and Daydream Controls -->
     <div id="webcam-controls">
-        <h3>Webcam to Surfaces</h3>
+        <h3>Video Input Sources</h3>
         
-        <button id="startWebcamBtn" style="background: #4CAF50; color: white;">Start Webcam</button>
+        <div style="margin-bottom: 10px; padding: 6px; background: rgba(255,255,255,0.05); border-radius: 3px;">
+            <div style="font-size: 9px; color: #aaa; margin-bottom: 4px;">Select Input Source:</div>
+            <button id="startWebcamBtn" style="background: #4CAF50; color: white;">📹 Webcam</button>
+            <button id="startFluidCanvasBtn" style="background: #00CED1; color: white;">🌊 Fluid Canvas</button>
+        </div>
         
         <div style="margin-bottom: 10px;">
             <input type="text" id="apiKey" placeholder="Daydream API key" style="width: 100%; padding: 6px; border: 1px solid #555; border-radius: 3px; background: rgba(255,255,255,0.1); color: #fff; font-size: 10px;">
         </div>
         
-        <button id="createStreamBtn" style="background: #2196F3; color: white;" disabled>Create AI Stream</button>
-        <button id="updateParamsBtn" style="background: #FF9800; color: white;" disabled>Update AI</button>
-        <button id="manualSwitchBtn" style="background: #9C27B0; color: white;" disabled>Switch to AI Now</button>
+        <button id="createStreamBtn" style="background: #2196F3; color: white;" disabled>🚀 Create AI Stream</button>
+        <button id="updateParamsBtn" style="background: #FF9800; color: white;" disabled>⚙️ Update AI</button>
+        <button id="manualSwitchBtn" style="background: #9C27B0; color: white;" disabled>✨ Switch to AI Now</button>
         
         <div class="status" id="webcamStatus">Webcam: Not started</div>
+        <div class="status" id="fluidStatus">Fluid: Not started</div>
         <div class="status" id="streamStatus">AI Stream: Not created</div>
         
         <div style="margin-top: 7px;">
@@ -421,7 +426,15 @@
     <!-- AI Video Preview -->
     <div id="ai-preview" style="display: none; position: absolute; bottom: 20px; right: 240px; width: 200px; background: rgba(0, 0, 0, 0.8); border-radius: 10px; backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); z-index: 200; overflow: hidden;">
         <h4 style="padding: 8px; margin: 0; color: #2196F3; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);">AI Video Preview</h4>
-        <video id="ai-output-video" autoplay playsinline muted loop crossorigin="anonymous" preload="auto" style="width: 100%; display: block;"></video>
+        <video id="ai-output-video" 
+               autoplay 
+               playsinline 
+               muted 
+               crossorigin="anonymous"
+               preload="metadata"
+               style="width: 100%; display: block;"
+               disablepictureinpicture
+               x-webkit-airplay="deny"></video>
     </div>
 
     <script type="importmap">
