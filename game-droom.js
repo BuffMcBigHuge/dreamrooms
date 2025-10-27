@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { FurnitureFactory } from './furniture/furniture.js';
 
+const TIME_LIMIT = 60*5;
+
 class DreamRoomsDroomGame {
     constructor() {
         this.scene = new THREE.Scene();
@@ -65,7 +67,7 @@ class DreamRoomsDroomGame {
         this.aiOutputVisible = false;
         
         // Game timer
-        this.timeRemaining = 60;
+        this.timeRemaining = TIME_LIMIT;
         this.timerActive = false;
         this.lastTimerUpdate = 0;
         this.gameOver = false;
@@ -89,6 +91,13 @@ class DreamRoomsDroomGame {
         
         // Start message shown flag
         this.startMessageShown = false;
+        
+        // Controller support
+        this.gamepad = null;
+        this.gamepadIndex = -1;
+        this.controllerLookSensitivity = 0.05;
+        this.controllerMoveSensitivity = 1.5;
+        this.controllerDeadzone = 0.15;
         
         this.init();
     }
@@ -145,6 +154,9 @@ class DreamRoomsDroomGame {
         
         // Set default API key and auto-create stream
         this.setDefaultAPIKeyAndCreateStream();
+        
+        // Setup controller support
+        this.setupControllerSupport();
         
         // Start animation loop
         this.animate();
@@ -236,7 +248,7 @@ class DreamRoomsDroomGame {
 
         // Reset game state
         this.gameOver = false;
-        this.timeRemaining = 60;
+        this.timeRemaining = TIME_LIMIT;
         this.timerActive = false;
         this.currentDroomIndex = 0; // Reset to start of sequence
 
@@ -967,7 +979,7 @@ class DreamRoomsDroomGame {
     }
     
     startTimer() {
-        this.timeRemaining = 60;
+        this.timeRemaining = TIME_LIMIT;
         this.timerActive = true;
         this.lastTimerUpdate = performance.now();
         this.updateTimerDisplay();
@@ -1024,19 +1036,20 @@ class DreamRoomsDroomGame {
     updateDenoiseParameter() {
         if (!this.streamId) return;
         
-        // Calculate delta based on time: 0.2 at 60s, 1.0 at 0s
-        // Linear interpolation: delta = 0.2 + (1.0 - 0.2) * (1 - timeRemaining/60)
-        const normalizedTime = Math.max(0, Math.min(1, this.timeRemaining / 60));
-        const delta = 0.2 + (1.0 - 0.2) * (1 - normalizedTime);
+        // Calculate t_index_list value based on time: 30 at 0s, 5 at TIME_LIMIT
+        // Linear interpolation: t_index = 30 - (30 - 5) * (TIME_LIMIT - timeRemaining) / TIME_LIMIT
+        const normalizedTime = Math.max(0, Math.min(1, (TIME_LIMIT - this.timeRemaining) / TIME_LIMIT));
+        const tIndex = Math.round(15 - (15 - 5) * normalizedTime);
         
-        // Only update if delta changed significantly (avoid too many API calls)
-        if (!this.lastDelta || Math.abs(delta - this.lastDelta) > 0.05) {
-            this.lastDelta = delta;
-            this.updateParametersWithDelta(delta);
+        // Only update if t_index changed (avoid too many API calls)
+        if (!this.lastTIndex || tIndex !== this.lastTIndex) {
+            this.lastTIndex = tIndex;
+            tIndex = 40;
+            this.updateParametersWithTIndex(tIndex);
         }
     }
     
-    async updateParametersWithDelta(delta) {
+    async updateParametersWithTIndex(tIndex) {
         if (!this.streamId) return;
         
         const apiKey = document.getElementById('apiKey').value.trim();
@@ -1046,7 +1059,7 @@ class DreamRoomsDroomGame {
         
         let pipelineParams = {
             seed: 42,
-            delta: delta,
+            delta: 0.2,
             width: 512,
             height: 512,
             prompt: "Room",
@@ -1093,7 +1106,7 @@ class DreamRoomsDroomGame {
             ],
             acceleration: 'tensorrt',
             do_add_noise: true,
-            t_index_list: [5],
+            t_index_list: [tIndex],
             use_lcm_lora: true,
             guidance_scale: 1,
             negative_prompt: "blurry, low quality, flat, 2d",
@@ -1112,7 +1125,7 @@ class DreamRoomsDroomGame {
         if (pipelineParamsText) {
             try {
                 const customParams = JSON.parse(pipelineParamsText);
-                pipelineParams = { ...pipelineParams, ...customParams, delta: delta };
+                pipelineParams = { ...pipelineParams, ...customParams, t_index_list: [tIndex] };
             } catch (error) {
                 console.error('Error parsing custom pipeline parameters:', error);
             }
@@ -1463,7 +1476,7 @@ class DreamRoomsDroomGame {
         // Default pipeline parameters (SDXL-turbo)
         let pipelineParams = {
             seed: 42,
-            delta: 0.7,
+            delta: 0.2,
             width: 512,
             height: 512,
             prompt: customPrompt || "Room",
@@ -1510,7 +1523,7 @@ class DreamRoomsDroomGame {
             ],
             acceleration: 'tensorrt',
             do_add_noise: true,
-            t_index_list: [5],
+            t_index_list: [15],
             use_lcm_lora: true,
             guidance_scale: 1,
             negative_prompt: "blurry, low quality, flat, 2d",
@@ -1628,7 +1641,7 @@ class DreamRoomsDroomGame {
     populateDefaultParams() {
         const defaultParams = {
             seed: 42,
-            delta: 0.7,
+            delta: 0.2,
             width: 512,
             height: 512,
             prompt: "Room",
@@ -1675,7 +1688,7 @@ class DreamRoomsDroomGame {
             ],
             acceleration: "tensorrt",
             do_add_noise: true,
-            t_index_list: [5],
+            t_index_list: [15],
             use_lcm_lora: true,
             guidance_scale: 1,
             negative_prompt: "blurry, low quality, flat, 2d",
@@ -1796,6 +1809,110 @@ class DreamRoomsDroomGame {
         copyCanvas();
     }
     
+    // Controller Support Methods
+    
+    setupControllerSupport() {
+        // Listen for gamepad connection
+        window.addEventListener('gamepadconnected', (e) => {
+            console.log('Gamepad connected:', e.gamepad.id);
+            this.gamepad = e.gamepad;
+            this.gamepadIndex = e.gamepad.index;
+            this.updateControllerStatus(true, e.gamepad.id);
+            this.showToast('Controller connected!');
+        });
+        
+        // Listen for gamepad disconnection
+        window.addEventListener('gamepaddisconnected', (e) => {
+            console.log('Gamepad disconnected:', e.gamepad.id);
+            this.gamepad = null;
+            this.gamepadIndex = -1;
+            this.updateControllerStatus(false, null);
+            this.showToast('Controller disconnected');
+        });
+        
+        // Check if a gamepad is already connected
+        const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+        for (let i = 0; i < gamepads.length; i++) {
+            if (gamepads[i]) {
+                this.gamepad = gamepads[i];
+                this.gamepadIndex = i;
+                this.updateControllerStatus(true, gamepads[i].id);
+                console.log('Gamepad already connected:', gamepads[i].id);
+                break;
+            }
+        }
+    }
+    
+    updateControllerStatus(connected, name) {
+        const statusEl = document.getElementById('controller-status');
+        const nameEl = document.getElementById('controller-name');
+        const buttonsEl = document.getElementById('controller-buttons');
+        
+        if (connected) {
+            statusEl.textContent = 'Connected';
+            statusEl.style.color = '#4CAF50';
+            nameEl.textContent = name || 'Unknown Controller';
+            buttonsEl.querySelector('p:last-child').textContent = 'Controller active!';
+            buttonsEl.querySelector('p:last-child').style.color = '#4CAF50';
+        } else {
+            statusEl.textContent = 'No controller detected';
+            statusEl.style.color = '#ff9800';
+            nameEl.textContent = 'N/A';
+            buttonsEl.querySelector('p:last-child').textContent = 'Connect a Bluetooth controller to enable';
+            buttonsEl.querySelector('p:last-child').style.color = '#888';
+        }
+    }
+    
+    applyDeadzone(value) {
+        return Math.abs(value) < this.controllerDeadzone ? 0 : value;
+    }
+    
+    updateGamepadInput() {
+        if (this.gamepadIndex === -1) return;
+        
+        // Get the latest gamepad state
+        const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+        this.gamepad = gamepads[this.gamepadIndex];
+        
+        if (!this.gamepad) return;
+        
+        // Standard gamepad mapping:
+        // axes[0] = left stick X (left: -1, right: +1)
+        // axes[1] = left stick Y (up: -1, down: +1)
+        // axes[2] = right stick X (left: -1, right: +1)
+        // axes[3] = right stick Y (up: -1, down: +1)
+        
+        const leftStickX = this.applyDeadzone(this.gamepad.axes[0]);
+        const leftStickY = this.applyDeadzone(this.gamepad.axes[1]);
+        const rightStickX = this.applyDeadzone(this.gamepad.axes[2]);
+        const rightStickY = this.applyDeadzone(this.gamepad.axes[3]);
+        
+        // Apply movement from left stick
+        if (Math.abs(leftStickX) > 0 || Math.abs(leftStickY) > 0) {
+            const delta = (performance.now() - this.prevTime) / 1000;
+            
+            // Forward/backward movement (reversed: +1 is forward, -1 is backward)
+            this.velocity.z += leftStickY * this.controllerMoveSensitivity * this.moveSpeed * delta;
+            
+            // Left/right movement
+            this.velocity.x -= leftStickX * this.controllerMoveSensitivity * this.moveSpeed * delta;
+        }
+        
+        // Apply look rotation from right stick
+        if (Math.abs(rightStickX) > 0 || Math.abs(rightStickY) > 0) {
+            // Horizontal look (yaw)
+            this.camera.rotation.y -= rightStickX * this.controllerLookSensitivity;
+            
+            // Vertical look (pitch) - using PointerLockControls' euler
+            const euler = this.controls.object.rotation;
+            euler.x -= rightStickY * this.controllerLookSensitivity;
+            
+            // Clamp vertical rotation to prevent flipping
+            const maxPitch = Math.PI / 2 - 0.1;
+            euler.x = Math.max(-maxPitch, Math.min(maxPitch, euler.x));
+        }
+    }
+    
     async animate() {
         requestAnimationFrame(() => this.animate());
         
@@ -1803,6 +1920,11 @@ class DreamRoomsDroomGame {
         
         // Update timer
         this.updateTimer(time);
+        
+        // Update gamepad input (works even without pointer lock)
+        if (this.spzData && !this.gameOver) {
+            this.updateGamepadInput();
+        }
         
         if (this.controls.isLocked && this.spzData && !this.gameOver) {
             const delta = (time - this.prevTime) / 1000;
