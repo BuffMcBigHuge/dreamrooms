@@ -454,6 +454,7 @@
         <ul>
             <li>WASD or Arrow Keys - Move</li>
             <li>Mouse - Look around</li>
+            <li>Controller - Left stick moves, Right stick looks</li>
             <li>Click to lock pointer</li>
             <li>ESC - Release pointer</li>
             <li>Find the black exit door!</li>
@@ -522,6 +523,20 @@
                 <p><strong>Author:</strong> <span id="settings-env-author">Unknown</span></p>
                 <p><strong>Rooms:</strong> <span id="settings-env-rooms">0</span></p>
                 <p><strong>Current Room:</strong> <span id="settings-room-number">1</span></p>
+            </div>
+        </section>
+
+        <!-- Controller Support -->
+        <section>
+            <h4>🎮 Controller</h4>
+            <div class="settings-content">
+                <p><strong>Status:</strong> <span id="controller-status" style="color: #ff9800;">No controller detected</span></p>
+                <p><strong>Name:</strong> <span id="controller-name">N/A</span></p>
+                <div id="controller-buttons" style="margin-top: 8px; padding: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; font-size: 10px;">
+                    <p style="margin: 2px 0;"><strong>Left Stick:</strong> Movement</p>
+                    <p style="margin: 2px 0;"><strong>Right Stick:</strong> Look around</p>
+                    <p style="margin: 2px 0; margin-top: 6px; color: #888;">Connect a Bluetooth controller to enable</p>
+                </div>
             </div>
         </section>
 
