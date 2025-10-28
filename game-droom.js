@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { FurnitureFactory } from './furniture/furniture.js';
+import { config } from './config.js';
 
 class DreamRoomsDroomGame {
     constructor() {
@@ -89,6 +90,72 @@ class DreamRoomsDroomGame {
         
         // Start message shown flag
         this.startMessageShown = false;
+
+        // Default pipeline parameters
+        this.defaultParams = {
+            seed: 42,
+            delta: 0.7,
+            width: 512,
+            height: 512,
+            prompt: "room",
+            model_id: "stabilityai/sdxl-turbo",
+            lora_dict: null,
+            ip_adapter: {
+                type: "regular",
+                scale: 1,
+                enabled: false
+            },
+            controlnets: [
+                {
+                    enabled: true,
+                    model_id: "xinsir/controlnet-depth-sdxl-1.0",
+                    preprocessor: "depth_tensorrt",
+                    conditioning_scale: 0.58,
+                    preprocessor_params: {},
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                },
+                {
+                    enabled: false,
+                    model_id: "xinsir/controlnet-canny-sdxl-1.0",
+                    preprocessor: "canny",
+                    conditioning_scale: 0,
+                    preprocessor_params: {
+                        low_threshold: 100,
+                        high_threshold: 200
+                    },
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                },
+                {
+                    enabled: true,
+                    model_id: "xinsir/controlnet-tile-sdxl-1.0",
+                    preprocessor: "feedback",
+                    conditioning_scale: 0.21,
+                    preprocessor_params: {
+                        feedback_strength: 0.5
+                    },
+                    control_guidance_end: 1,
+                    control_guidance_start: 0
+                }
+            ],
+            acceleration: "tensorrt",
+            do_add_noise: true,
+            t_index_list: [40],
+            use_lcm_lora: true,
+            guidance_scale: 1,
+            negative_prompt: "blurry, low quality",
+            num_inference_steps: 50,
+            use_denoising_batch: true,
+            normalize_seed_weights: true,
+            normalize_prompt_weights: true,
+            seed_interpolation_method: "linear",
+            ip_adapter_style_image_url: "https://storage.googleapis.com/thom-vod-testing/style-presets/default_preset.png",
+            enable_similar_image_filter: false,
+            prompt_interpolation_method: "linear",
+            similar_image_filter_threshold: 0.98,
+            similar_image_filter_max_skip_frame: 10
+        };
         
         this.init();
     }
@@ -517,10 +584,13 @@ class DreamRoomsDroomGame {
             const wallSpan = isNorthSouth ? width : depth;
             const wallThick = isNorthSouth ? depth : width;
             
-            // Calculate wall segments around the door
-            const leftSpan = (wallSpan - doorWidth) / 2;
+            // Padding to prevent z-fighting with doorframe (gap between wall and frame)
+            const doorPadding = 0.02;
+            
+            // Calculate wall segments around the door with padding
+            const leftSpan = (wallSpan - doorWidth) / 2 - doorPadding;
             const rightSpan = leftSpan;
-            const topHeight = height - doorHeight;
+            const topHeight = height - doorHeight - doorPadding;
             
             // Create wall segments with correct orientation
             let leftGeometry, rightGeometry, topGeometry;
@@ -549,15 +619,15 @@ class DreamRoomsDroomGame {
             const topWall = new THREE.Mesh(topGeometry, material);
             
             if (isNorthSouth) {
-                // North/South: segments along X axis
-                leftWall.position.set(x - doorWidth/2 - leftSpan/2, y, z);
-                rightWall.position.set(x + doorWidth/2 + rightSpan/2, y, z);
-                topWall.position.set(x, y + doorHeight/2 + topHeight/2, z);
+                // North/South: segments along X axis, with padding
+                leftWall.position.set(x - doorWidth/2 - doorPadding - leftSpan/2, y, z);
+                rightWall.position.set(x + doorWidth/2 + doorPadding + rightSpan/2, y, z);
+                topWall.position.set(x, y + doorHeight/2 + doorPadding + topHeight/2, z);
             } else {
-                // East/West: segments along Z axis
-                leftWall.position.set(x, y, z - doorWidth/2 - leftSpan/2);
-                rightWall.position.set(x, y, z + doorWidth/2 + rightSpan/2);
-                topWall.position.set(x, y + doorHeight/2 + topHeight/2, z);
+                // East/West: segments along Z axis, with padding
+                leftWall.position.set(x, y, z - doorWidth/2 - doorPadding - leftSpan/2);
+                rightWall.position.set(x, y, z + doorWidth/2 + doorPadding + rightSpan/2);
+                topWall.position.set(x, y + doorHeight/2 + doorPadding + topHeight/2, z);
             }
             
             leftWall.matrixAutoUpdate = false;
@@ -885,7 +955,7 @@ class DreamRoomsDroomGame {
                     // Update AI prompt based on room's prompt field
                     if (this.streamId && adjacentRoom.prompt) {
                         console.log('Updating AI prompt to:', adjacentRoom.prompt);
-                        await this.updateParameters(adjacentRoom.prompt);
+                        this.updateParameters(adjacentRoom.prompt);
                     }
                 }
             } else {
@@ -1044,70 +1114,7 @@ class DreamRoomsDroomGame {
         
         const pipelineParamsText = document.getElementById('pipelineParams').value.trim();
         
-        let pipelineParams = {
-            seed: 42,
-            delta: delta,
-            width: 512,
-            height: 512,
-            prompt: "Room",
-            model_id: 'stabilityai/sdxl-turbo',
-            lora_dict: null,
-            ip_adapter: {
-                type: 'regular',
-                scale: 1,
-                enabled: false
-            },
-            controlnets: [
-                {
-                    enabled: true,
-                    model_id: 'xinsir/controlnet-depth-sdxl-1.0',
-                    preprocessor: 'depth_tensorrt',
-                    conditioning_scale: 0.58,
-                    preprocessor_params: {},
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                },
-                {
-                    enabled: true,
-                    model_id: 'xinsir/controlnet-canny-sdxl-1.0',
-                    preprocessor: 'canny',
-                    conditioning_scale: 0,
-                    preprocessor_params: {
-                        low_threshold: 100,
-                        high_threshold: 200
-                    },
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                },
-                {
-                    enabled: true,
-                    model_id: 'xinsir/controlnet-tile-sdxl-1.0',
-                    preprocessor: 'feedback',
-                    conditioning_scale: 0.21,
-                    preprocessor_params: {
-                        feedback_strength: 0.5
-                    },
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                }
-            ],
-            acceleration: 'tensorrt',
-            do_add_noise: true,
-            t_index_list: [5],
-            use_lcm_lora: true,
-            guidance_scale: 1,
-            negative_prompt: "blurry, low quality, flat, 2d",
-            num_inference_steps: 50,
-            use_denoising_batch: true,
-            normalize_seed_weights: true,
-            normalize_prompt_weights: true,
-            seed_interpolation_method: 'linear',
-            ip_adapter_style_image_url: 'https://storage.googleapis.com/thom-vod-testing/style-presets/default_preset.png',
-            enable_similar_image_filter: false,
-            prompt_interpolation_method: 'linear',
-            similar_image_filter_threshold: 0.98,
-            similar_image_filter_max_skip_frame: 10
-        };
+        let pipelineParams = this.defaultParams;
         
         if (pipelineParamsText) {
             try {
@@ -1125,8 +1132,9 @@ class DreamRoomsDroomGame {
         };
         
         try {
+            // Use local proxy server to avoid CORS issues
             const response = await fetch(
-                `https://api.daydream.live/beta/streams/${this.streamId}/prompts`,
+                `${config.PROXY_URL}/streams/${this.streamId}/prompts`,
                 {
                     method: 'POST',
                     headers: {
@@ -1399,7 +1407,9 @@ class DreamRoomsDroomGame {
         this.updateStreamStatus('Creating AI stream...', 'warning');
         
         try {
-            const response = await fetch('https://api.daydream.live/v1/streams', {
+            // Use local proxy server to avoid CORS issues
+            const proxyUrl = `${config.PROXY_URL}/streams`;
+            const response = await fetch(proxyUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -1461,70 +1471,7 @@ class DreamRoomsDroomGame {
         });
         
         // Default pipeline parameters (SDXL-turbo)
-        let pipelineParams = {
-            seed: 42,
-            delta: 0.7,
-            width: 512,
-            height: 512,
-            prompt: customPrompt || "Room",
-            model_id: 'stabilityai/sdxl-turbo',
-            lora_dict: null,
-            ip_adapter: {
-                type: 'regular',
-                scale: 1,
-                enabled: false
-            },
-            controlnets: [
-                {
-                    enabled: true,
-                    model_id: 'xinsir/controlnet-depth-sdxl-1.0',
-                    preprocessor: 'depth_tensorrt',
-                    conditioning_scale: 0.58,
-                    preprocessor_params: {},
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                },
-                {
-                    enabled: true,
-                    model_id: 'xinsir/controlnet-canny-sdxl-1.0',
-                    preprocessor: 'canny',
-                    conditioning_scale: 0,
-                    preprocessor_params: {
-                        low_threshold: 100,
-                        high_threshold: 200
-                    },
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                },
-                {
-                    enabled: true,
-                    model_id: 'xinsir/controlnet-tile-sdxl-1.0',
-                    preprocessor: 'feedback',
-                    conditioning_scale: 0.21,
-                    preprocessor_params: {
-                        feedback_strength: 0.5
-                    },
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                }
-            ],
-            acceleration: 'tensorrt',
-            do_add_noise: true,
-            t_index_list: [5],
-            use_lcm_lora: true,
-            guidance_scale: 1,
-            negative_prompt: "blurry, low quality, flat, 2d",
-            num_inference_steps: 50,
-            use_denoising_batch: true,
-            normalize_seed_weights: true,
-            normalize_prompt_weights: true,
-            seed_interpolation_method: 'linear',
-            ip_adapter_style_image_url: 'https://storage.googleapis.com/thom-vod-testing/style-presets/default_preset.png',
-            enable_similar_image_filter: false,
-            prompt_interpolation_method: 'linear',
-            similar_image_filter_threshold: 0.98,
-            similar_image_filter_max_skip_frame: 10
-        };
+        let pipelineParams = this.defaultParams;
         
         // If custom JSON is provided, parse and merge it
         if (pipelineParamsText) {
@@ -1550,8 +1497,9 @@ class DreamRoomsDroomGame {
             this.updateStreamStatus('Updating parameters...', 'warning');
             console.log('Sending parameters to stream:', params);
             
+            // Use local proxy server to avoid CORS issues
             const response = await fetch(
-                `https://api.daydream.live/beta/streams/${this.streamId}/prompts`,
+                `${config.PROXY_URL}/streams/${this.streamId}/prompts`,
                 {
                     method: 'POST',
                     headers: {
@@ -1610,86 +1558,37 @@ class DreamRoomsDroomGame {
     
     // Set default API key and automatically create stream
     setDefaultAPIKeyAndCreateStream() {
-        /* const defaultAPIKey = '';
-        const apiKeyInput = document.getElementById('apiKey');
+        // Store game instance globally for access from intro panel
+        window.dreamroomsGame = this;
         
-        if (apiKeyInput) {
-            apiKeyInput.value = defaultAPIKey;
-            console.log('Default API key set, auto-creating stream...');
+        // Check if API key was provided from intro panel (in case button was clicked before game loaded)
+        if (window.shouldCreateStream && window.pendingApiKey) {
+            console.log('API key provided from intro panel (early), auto-creating stream...');
             
             // Wait a short moment for everything to be initialized, then create stream
             setTimeout(() => {
                 this.createStream();
-            }, 1000);
-        } */
+            }, 1500);
+            
+            // Reset the flags
+            window.shouldCreateStream = false;
+            window.pendingApiKey = null;
+        }
+    }
+    
+    // Method to trigger stream creation from intro panel (called after game is ready)
+    triggerStreamCreation() {
+        console.log('triggerStreamCreation called, creating stream...');
+        
+        // Wait a short moment for everything to be initialized, then create stream
+        setTimeout(() => {
+            this.createStream();
+        }, 1500);
     }
     
     // Populate the textarea with default pipeline parameters
     populateDefaultParams() {
-        const defaultParams = {
-            seed: 42,
-            delta: 0.7,
-            width: 512,
-            height: 512,
-            prompt: "Room",
-            model_id: "stabilityai/sdxl-turbo",
-            lora_dict: null,
-            ip_adapter: {
-                type: "regular",
-                scale: 1,
-                enabled: false
-            },
-            controlnets: [
-                {
-                    enabled: true,
-                    model_id: "xinsir/controlnet-depth-sdxl-1.0",
-                    preprocessor: "depth_tensorrt",
-                    conditioning_scale: 0.58,
-                    preprocessor_params: {},
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                },
-                {
-                    enabled: true,
-                    model_id: "xinsir/controlnet-canny-sdxl-1.0",
-                    preprocessor: "canny",
-                    conditioning_scale: 0,
-                    preprocessor_params: {
-                        low_threshold: 100,
-                        high_threshold: 200
-                    },
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                },
-                {
-                    enabled: true,
-                    model_id: "xinsir/controlnet-tile-sdxl-1.0",
-                    preprocessor: "feedback",
-                    conditioning_scale: 0.21,
-                    preprocessor_params: {
-                        feedback_strength: 0.5
-                    },
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                }
-            ],
-            acceleration: "tensorrt",
-            do_add_noise: true,
-            t_index_list: [5],
-            use_lcm_lora: true,
-            guidance_scale: 1,
-            negative_prompt: "blurry, low quality, flat, 2d",
-            num_inference_steps: 50,
-            use_denoising_batch: true,
-            normalize_seed_weights: true,
-            normalize_prompt_weights: true,
-            seed_interpolation_method: "linear",
-            ip_adapter_style_image_url: "https://storage.googleapis.com/thom-vod-testing/style-presets/default_preset.png",
-            enable_similar_image_filter: false,
-            prompt_interpolation_method: "linear",
-            similar_image_filter_threshold: 0.98,
-            similar_image_filter_max_skip_frame: 10
-        };
+        const defaultParams = this.defaultParams;
         
         const textarea = document.getElementById('pipelineParams');
         textarea.value = JSON.stringify(defaultParams, null, 2);

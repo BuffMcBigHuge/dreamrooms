@@ -116,7 +116,7 @@
 
         #instructions {
             position: absolute;
-            top: 80px;
+            top: 100px;
             left: 20px;
             background: rgba(0, 0, 0, 0.7);
             color: #fff;
@@ -278,6 +278,35 @@
             border: 1px solid #ff4444;
         }
 
+        /* Logo and Brand */
+        #logo-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 12px 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #logo-container img {
+            height: 40px;
+            width: auto;
+            filter: brightness(0) invert(1);
+        }
+
+        #logo-container .brand-name {
+            color: #4CAF50;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
         /* Settings Icon */
         #settings-icon {
             position: absolute;
@@ -410,6 +439,195 @@
             }
         }
 
+        /* Intro Panel */
+        #intro-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000;
+            backdrop-filter: blur(10px);
+        }
+
+        #intro-panel.hidden {
+            display: none;
+        }
+
+        .intro-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(76, 175, 80, 0.3);
+            animation: introSlideIn 0.5s ease-out;
+        }
+
+        @keyframes introSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .intro-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .intro-logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            filter: brightness(0) invert(1);
+        }
+
+        .intro-title {
+            font-size: 48px;
+            font-weight: 700;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .intro-subtitle {
+            font-size: 18px;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .intro-description {
+            color: #ccc;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .daydream-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .daydream-section h3 {
+            color: #4CAF50;
+            font-size: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .daydream-section p {
+            color: #aaa;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .api-input-group {
+            margin-bottom: 15px;
+        }
+
+        .api-input-group label {
+            display: block;
+            color: #4CAF50;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .api-input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.4);
+            color: #fff;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .api-input-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .api-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .api-links a {
+            color: #4CAF50;
+            text-decoration: none;
+            font-size: 13px;
+            padding: 6px 12px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: 5px;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .api-links a:hover {
+            background: rgba(76, 175, 80, 0.2);
+            border-color: #4CAF50;
+        }
+
+        .intro-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .intro-btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: "Dosis", sans-serif;
+        }
+
+        .intro-btn-primary {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .intro-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.6);
+        }
+
+        .intro-btn-secondary {
+            background: transparent;
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .intro-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
         /* Transition overlay for room changes */
         #transition-overlay {
             position: absolute;
@@ -440,6 +658,60 @@
     </style>
 </head>
 <body>
+    <!-- Intro Panel -->
+    <div id="intro-panel">
+        <div class="intro-content">
+            <div class="intro-header">
+                <img src="images/logo.svg" alt="Dreamrooms Logo" class="intro-logo">
+                <h1 class="intro-title">Dreamrooms</h1>
+                <p class="intro-subtitle">Escape the Rooms. Beat the Clock.</p>
+            </div>
+
+            <p class="intro-description">
+                Welcome to Dreamrooms! Navigate through mysterious rooms, find the exit door, and escape before time runs out. Each room is unique and filled with surprises.
+            </p>
+
+            <div class="daydream-section">
+                <h3>
+                    <span>🎨</span>
+                    <span>Daydream Live AI Enhancement</span>
+                </h3>
+                <p>
+                    Enhance your experience with Daydream AI's real-time visual effects. 
+                    Enter your API key below to enable AI-powered transformations.
+                </p>
+                
+                <div class="api-input-group">
+                    <label for="intro-api-key">Daydream API Key (Optional)</label>
+                    <input 
+                        type="text" 
+                        id="intro-api-key" 
+                        placeholder="Enter your API key or leave blank to play without AI"
+                        autocomplete="off"
+                    >
+                </div>
+
+                <div class="api-links">
+                    <a href="https://app.daydream.live/dashboard/api-keys" target="_blank" rel="noopener noreferrer">
+                        📋 Get API Key
+                    </a>
+                    <a href="https://docs.daydream.live/api_keys" target="_blank" rel="noopener noreferrer">
+                        📖 Documentation
+                    </a>
+                </div>
+            </div>
+
+            <div class="intro-buttons">
+                <button class="intro-btn intro-btn-primary" id="start-game-btn">
+                    Start Game
+                </button>
+                <button class="intro-btn intro-btn-secondary" id="skip-intro-btn">
+                    Skip & Play
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="canvas-container"></div>
     
     <div id="loading-screen">
@@ -448,6 +720,11 @@
         <div class="loading-info">Please wait</div>
     </div>
 
+    <!-- Logo and Brand -->
+    <div id="logo-container">
+        <img src="images/logo.svg" alt="Dreamrooms Logo">
+        <span class="brand-name">Dreamrooms</span>
+    </div>
     
     <div id="instructions">
         <h2>Controls</h2>
@@ -557,6 +834,70 @@
             </div>
         </section>
     </div>
+
+    <script>
+        // Intro Panel Logic
+        const introPanel = document.getElementById('intro-panel');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const skipIntroBtn = document.getElementById('skip-intro-btn');
+        const introApiKeyInput = document.getElementById('intro-api-key');
+        const settingsApiKeyInput = document.getElementById('apiKey');
+
+        // Store game instance globally so we can access it from intro
+        window.dreamroomsGame = null;
+        window.pendingApiKey = null;
+        window.shouldCreateStream = false;
+
+        // Function to close intro and start game
+        function closeIntroPanel() {
+            introPanel.classList.add('hidden');
+        }
+
+        // Start game with API key if provided
+        startGameBtn.addEventListener('click', () => {
+            const apiKey = introApiKeyInput.value.trim();
+            if (apiKey) {
+                // Transfer API key to settings panel
+                settingsApiKeyInput.value = apiKey;
+                // Store in localStorage for future sessions
+                localStorage.setItem('daydreamApiKey', apiKey);
+                
+                console.log('API key provided, checking if game is ready...');
+                
+                // Check if game is already initialized
+                if (window.dreamroomsGame) {
+                    // Game is ready, trigger stream creation directly
+                    console.log('Game is ready, triggering stream creation...');
+                    window.dreamroomsGame.triggerStreamCreation();
+                } else {
+                    // Game not ready yet, set flags for when it initializes
+                    console.log('Game not ready yet, setting flags...');
+                    window.pendingApiKey = apiKey;
+                    window.shouldCreateStream = true;
+                }
+            }
+            closeIntroPanel();
+        });
+
+        // Skip intro and play without API key
+        skipIntroBtn.addEventListener('click', () => {
+            closeIntroPanel();
+        });
+
+        // Allow Enter key to submit
+        introApiKeyInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                startGameBtn.click();
+            }
+        });
+
+        // Load saved API key if exists
+        const savedApiKey = localStorage.getItem('daydreamApiKey');
+        if (savedApiKey) {
+            introApiKeyInput.value = savedApiKey;
+            settingsApiKeyInput.value = savedApiKey;
+        }
+    </script>
 
     <script type="module" src="game-droom.js"></script>
 </body>
