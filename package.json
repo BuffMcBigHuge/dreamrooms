@@ -7,10 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "droom": "vite --open /index-droom.html",
-    "start": "vite"
+    "start": "vite",
+    "proxy": "node proxy-server.js"
   },
   "keywords": [
+    "daydream",
     "three.js",
     "3d",
     "game",
@@ -28,6 +29,8 @@
   },
   "dependencies": {
     "@sparkjsdev/spark": "^0.1.9",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
     "three": "^0.180.0"
   }
 }

@@ -9,7 +9,6 @@ export default defineConfig({
       input: {
         loading: resolve(__dirname, 'loading.html'),
         main: resolve(__dirname, 'index.html'),
-        droom: resolve(__dirname, 'index-droom.html'),
       },
     },
   },

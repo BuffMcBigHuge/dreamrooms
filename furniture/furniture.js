@@ -16,38 +16,58 @@ export class FurnitureFactory {
    */
   static initializeAssetGeometries() {
     return {
-      // Couch components
-      couchBase: new THREE.BoxGeometry(3, 0.6, 1.2),
-      couchBack: new THREE.BoxGeometry(3, 0.9, 0.2),
-      couchArmrest: new THREE.BoxGeometry(0.25, 0.75, 1.2),
-      couchCushion: new THREE.BoxGeometry(1.35, 0.3, 1.0),
+      // Couch components (improved proportions)
+      couchBase: new THREE.BoxGeometry(2.8, 0.5, 1.1),
+      couchBack: new THREE.BoxGeometry(2.8, 0.8, 0.15),
+      couchArmrest: new THREE.BoxGeometry(0.2, 0.6, 1.1),
+      couchCushion: new THREE.BoxGeometry(1.3, 0.25, 0.95),
 
-      // Planter variants
-      planterPotSmall: new THREE.CylinderGeometry(0.25, 0.2, 0.4, 6),
-      planterPotMedium: new THREE.CylinderGeometry(0.35, 0.25, 0.5, 6),
-      planterPotLarge: new THREE.CylinderGeometry(0.45, 0.35, 0.6, 6),
-      planterPlantSmall: new THREE.ConeGeometry(0.3, 0.5, 6),
-      planterPlantMedium: new THREE.ConeGeometry(0.4, 0.6, 6),
-      planterPlantLarge: new THREE.ConeGeometry(0.5, 0.7, 6),
+      // Planter variants (more realistic)
+      planterPotSmall: new THREE.CylinderGeometry(0.2, 0.15, 0.35, 8),
+      planterPotMedium: new THREE.CylinderGeometry(0.3, 0.22, 0.45, 8),
+      planterPotLarge: new THREE.CylinderGeometry(0.4, 0.3, 0.55, 8),
+      planterPlantSmall: new THREE.ConeGeometry(0.25, 0.45, 8),
+      planterPlantMedium: new THREE.ConeGeometry(0.35, 0.55, 8),
+      planterPlantLarge: new THREE.ConeGeometry(0.45, 0.65, 8),
 
-      // Boxes
-      boxSmall: new THREE.BoxGeometry(0.45, 0.45, 0.45),
-      boxMedium: new THREE.BoxGeometry(0.6, 0.55, 0.6),
-      boxLarge: new THREE.BoxGeometry(0.75, 0.6, 0.75),
+      // Boxes (more variety)
+      boxSmall: new THREE.BoxGeometry(0.4, 0.4, 0.4),
+      boxMedium: new THREE.BoxGeometry(0.55, 0.5, 0.55),
+      boxLarge: new THREE.BoxGeometry(0.7, 0.55, 0.7),
 
-      // Table variants
-      tableTopSmall: new THREE.BoxGeometry(1.5, 0.1, 1.0),
-      tableTopMedium: new THREE.BoxGeometry(1.8, 0.12, 1.2),
-      tableTopLarge: new THREE.BoxGeometry(2.1, 0.12, 1.5),
-      tableLeg: new THREE.BoxGeometry(0.08, 0.7, 0.08),
+      // Table variants (better proportions)
+      tableTopSmall: new THREE.BoxGeometry(1.2, 0.08, 0.8),
+      tableTopMedium: new THREE.BoxGeometry(1.6, 0.1, 1.0),
+      tableTopLarge: new THREE.BoxGeometry(2.0, 0.1, 1.3),
+      tableLeg: new THREE.BoxGeometry(0.06, 0.65, 0.06),
 
-      // Picture frame variants
-      frameOuterSmall: new THREE.BoxGeometry(0.8, 1.0, 0.08),
-      frameInnerSmall: new THREE.PlaneGeometry(0.65, 0.85),
-      frameOuterMedium: new THREE.BoxGeometry(1.0, 1.3, 0.08),
-      frameInnerMedium: new THREE.PlaneGeometry(0.85, 1.15),
-      frameOuterLarge: new THREE.BoxGeometry(1.3, 1.6, 0.08),
-      frameInnerLarge: new THREE.PlaneGeometry(1.15, 1.45),
+      // Picture frame variants (more realistic)
+      frameOuterSmall: new THREE.BoxGeometry(0.7, 0.9, 0.06),
+      frameInnerSmall: new THREE.PlaneGeometry(0.6, 0.8),
+      frameOuterMedium: new THREE.BoxGeometry(0.9, 1.2, 0.07),
+      frameInnerMedium: new THREE.PlaneGeometry(0.8, 1.1),
+      frameOuterLarge: new THREE.BoxGeometry(1.2, 1.5, 0.08),
+      frameInnerLarge: new THREE.PlaneGeometry(1.1, 1.4),
+
+      // Lamp components
+      lampBase: new THREE.CylinderGeometry(0.15, 0.18, 0.08, 12),
+      lampPole: new THREE.CylinderGeometry(0.03, 0.03, 1.2, 8),
+      lampShade: new THREE.CylinderGeometry(0.25, 0.35, 0.4, 12),
+
+      // Rug variants
+      rugSmall: new THREE.PlaneGeometry(1.5, 2.0),
+      rugMedium: new THREE.PlaneGeometry(2.0, 2.8),
+      rugLarge: new THREE.PlaneGeometry(2.5, 3.5),
+
+      // Bookshelf components
+      shelfVertical: new THREE.BoxGeometry(0.05, 1.8, 0.4),
+      shelfHorizontal: new THREE.BoxGeometry(1.0, 0.03, 0.35),
+      
+      // Bed components (improved)
+      bedFrame: new THREE.BoxGeometry(2.0, 0.08, 1.6),
+      bedMattress: new THREE.BoxGeometry(1.9, 0.25, 1.5),
+      bedHeadboard: new THREE.BoxGeometry(2.0, 0.8, 0.1),
+      bedPillow: new THREE.BoxGeometry(0.45, 0.15, 0.7),
     };
   }
 
@@ -514,7 +534,7 @@ export class FurnitureFactory {
   }
 
   /**
-   * Create a couch
+   * Create a couch (improved proportions and realism)
    */
   createCouch(room, x, y, z, rotation) {
     const couchMaterial = this.getSharedMaterial('couch', () => {
@@ -533,28 +553,32 @@ export class FurnitureFactory {
 
     const group = new THREE.Group();
 
+    // Base with better proportions
     const base = new THREE.Mesh(this.assetGeometries.couchBase, couchMaterial);
-    base.position.set(0, 0.3, 0);
+    base.position.set(0, 0.25, 0);
     group.add(base);
 
+    // Back rest
     const back = new THREE.Mesh(this.assetGeometries.couchBack, couchMaterial);
-    back.position.set(0, 0.75, -0.5);
+    back.position.set(0, 0.65, -0.475);
     group.add(back);
 
+    // Armrests
     const armLeft = new THREE.Mesh(this.assetGeometries.couchArmrest, couchMaterial);
-    armLeft.position.set(-1.375, 0.675, 0);
+    armLeft.position.set(-1.3, 0.55, 0);
     group.add(armLeft);
 
     const armRight = new THREE.Mesh(this.assetGeometries.couchArmrest, couchMaterial);
-    armRight.position.set(1.375, 0.675, 0);
+    armRight.position.set(1.3, 0.55, 0);
     group.add(armRight);
 
+    // Cushions with improved placement
     const cushionLeft = new THREE.Mesh(this.assetGeometries.couchCushion, cushionMaterial);
-    cushionLeft.position.set(-0.75, 0.75, 0.1);
+    cushionLeft.position.set(-0.7, 0.625, 0.05);
     group.add(cushionLeft);
 
     const cushionRight = new THREE.Mesh(this.assetGeometries.couchCushion, cushionMaterial);
-    cushionRight.position.set(0.75, 0.75, 0.1);
+    cushionRight.position.set(0.7, 0.625, 0.05);
     group.add(cushionRight);
 
     group.position.set(x, y, z);
@@ -641,7 +665,7 @@ export class FurnitureFactory {
   }
 
   /**
-   * Create a pile of boxes
+   * Create a pile of boxes (fixed alignment)
    */
   createBoxPile(room, x, y, z) {
     const boxMaterial = this.getSharedMaterial('box', () => {
@@ -653,18 +677,22 @@ export class FurnitureFactory {
 
     const group = new THREE.Group();
 
+    // Box sizes: large=0.7x0.55x0.7, medium=0.55x0.5x0.55, small=0.4x0.4x0.4
+    // Bottom box (large) - centered on ground
     const box1 = new THREE.Mesh(this.assetGeometries.boxLarge, boxMaterial);
-    box1.position.set(0, 0.3, 0);
+    box1.position.set(0, 0.275, 0); // 0.55/2 = 0.275 (half height)
     box1.rotation.y = 0.2;
     group.add(box1);
 
+    // Middle box (medium) - on top of large box
     const box2 = new THREE.Mesh(this.assetGeometries.boxMedium, boxMaterial);
-    box2.position.set(0.15, 0.875, 0.08);
+    box2.position.set(0.1, 0.8, 0.05); // 0.55 + 0.5/2 = 0.8
     box2.rotation.y = -0.5;
     group.add(box2);
 
+    // Top box (small) - on top of medium box
     const box3 = new THREE.Mesh(this.assetGeometries.boxSmall, boxMaterial);
-    box3.position.set(-0.15, 1.45, -0.08);
+    box3.position.set(-0.1, 1.25, -0.05); // 0.55 + 0.5 + 0.4/2 = 1.25
     box3.rotation.y = 0.8;
     group.add(box3);
 
@@ -682,7 +710,7 @@ export class FurnitureFactory {
   }
 
   /**
-   * Create a table
+   * Create a table (fixed leg alignment)
    */
   createTable(room, x, y, z, variant = 1) {
     const tableMaterial = this.getSharedMaterial('table', () => {
@@ -692,39 +720,52 @@ export class FurnitureFactory {
       });
     });
 
-    let tableTopGeometry, legPositions;
+    // Table dimensions and leg positions
+    // Leg geometry: 0.06 x 0.65 x 0.06
+    // Table tops: small=1.2x0.08x0.8, medium=1.6x0.1x1.0, large=2.0x0.1x1.3
+    let tableTopGeometry, legPositions, tableHeight;
+    const legInset = 0.05; // Inset legs slightly from edge
+    
     if (variant === 0) {
+      // Small table: 1.2 x 0.8
       tableTopGeometry = this.assetGeometries.tableTopSmall;
+      tableHeight = 0.65;
       legPositions = [
-        [-0.65, 0.35, -0.45],
-        [0.65, 0.35, -0.45],
-        [-0.65, 0.35, 0.45],
-        [0.65, 0.35, 0.45],
+        [-(1.2/2 - legInset), tableHeight/2, -(0.8/2 - legInset)],
+        [+(1.2/2 - legInset), tableHeight/2, -(0.8/2 - legInset)],
+        [-(1.2/2 - legInset), tableHeight/2, +(0.8/2 - legInset)],
+        [+(1.2/2 - legInset), tableHeight/2, +(0.8/2 - legInset)],
       ];
     } else if (variant === 2) {
+      // Large table: 2.0 x 1.3
       tableTopGeometry = this.assetGeometries.tableTopLarge;
+      tableHeight = 0.65;
       legPositions = [
-        [-0.95, 0.35, -0.7],
-        [0.95, 0.35, -0.7],
-        [-0.95, 0.35, 0.7],
-        [0.95, 0.35, 0.7],
+        [-(2.0/2 - legInset), tableHeight/2, -(1.3/2 - legInset)],
+        [+(2.0/2 - legInset), tableHeight/2, -(1.3/2 - legInset)],
+        [-(2.0/2 - legInset), tableHeight/2, +(1.3/2 - legInset)],
+        [+(2.0/2 - legInset), tableHeight/2, +(1.3/2 - legInset)],
       ];
     } else {
+      // Medium table: 1.6 x 1.0
       tableTopGeometry = this.assetGeometries.tableTopMedium;
+      tableHeight = 0.65;
       legPositions = [
-        [-0.8, 0.35, -0.55],
-        [0.8, 0.35, -0.55],
-        [-0.8, 0.35, 0.55],
-        [0.8, 0.35, 0.55],
+        [-(1.6/2 - legInset), tableHeight/2, -(1.0/2 - legInset)],
+        [+(1.6/2 - legInset), tableHeight/2, -(1.0/2 - legInset)],
+        [-(1.6/2 - legInset), tableHeight/2, +(1.0/2 - legInset)],
+        [+(1.6/2 - legInset), tableHeight/2, +(1.0/2 - legInset)],
       ];
     }
 
     const group = new THREE.Group();
 
+    // Table top positioned at proper height
     const top = new THREE.Mesh(tableTopGeometry, tableMaterial);
-    top.position.set(0, 0.7, 0);
+    top.position.set(0, tableHeight, 0);
     group.add(top);
 
+    // Add legs at calculated positions
     legPositions.forEach((pos) => {
       const leg = new THREE.Mesh(this.assetGeometries.tableLeg, tableMaterial);
       leg.position.set(...pos);
@@ -846,12 +887,12 @@ export class FurnitureFactory {
   }
 
   /**
-   * Create a bed
+   * Create a bed (improved with better proportions)
    */
   createBed(room, x, y, z, rotation, variant) {
     const bedFrameMaterial = this.getSharedMaterial('bedFrame', () => {
       return new THREE.MeshLambertMaterial({
-        color: 0x8b4513,
+        color: 0x654321,
         flatShading: true,
       });
     });
@@ -872,23 +913,30 @@ export class FurnitureFactory {
 
     const group = new THREE.Group();
 
-    // Bed frame
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.1, 1.5), bedFrameMaterial);
-    frame.position.set(0, 0.05, 0);
+    // Frame
+    const frame = new THREE.Mesh(this.assetGeometries.bedFrame, bedFrameMaterial);
+    frame.position.set(0, 0.04, 0);
     group.add(frame);
 
     // Mattress
-    const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.2, 1.3), mattressMaterial);
+    const mattress = new THREE.Mesh(this.assetGeometries.bedMattress, mattressMaterial);
     mattress.position.set(0, 0.2, 0);
     group.add(mattress);
 
+    // Headboard
+    const headboard = new THREE.Mesh(this.assetGeometries.bedHeadboard, bedFrameMaterial);
+    headboard.position.set(0, 0.5, -0.8);
+    group.add(headboard);
+
     // Pillows
-    const pillow1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.6), pillowMaterial);
-    pillow1.position.set(-0.4, 0.35, 0.3);
+    const pillow1 = new THREE.Mesh(this.assetGeometries.bedPillow, pillowMaterial);
+    pillow1.position.set(-0.4, 0.4, -0.4);
+    pillow1.rotation.z = 0.1;
     group.add(pillow1);
 
-    const pillow2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 0.6), pillowMaterial);
-    pillow2.position.set(0.4, 0.35, 0.3);
+    const pillow2 = new THREE.Mesh(this.assetGeometries.bedPillow, pillowMaterial);
+    pillow2.position.set(0.4, 0.4, -0.4);
+    pillow2.rotation.z = -0.1;
     group.add(pillow2);
 
     group.position.set(x, y, z);
@@ -906,7 +954,7 @@ export class FurnitureFactory {
   }
 
   /**
-   * Create a nightstand
+   * Create a nightstand (fixed leg alignment)
    */
   createNightstand(room, x, y, z, rotation) {
     const nightstandMaterial = this.getSharedMaterial('nightstand', () => {
@@ -918,21 +966,27 @@ export class FurnitureFactory {
 
     const group = new THREE.Group();
 
+    // Nightstand: 0.6 x 0.05 x 0.4, legs: 0.05 x 0.35 x 0.05
+    const tableWidth = 0.6;
+    const tableDepth = 0.4;
+    const tableHeight = 0.35;
+    const legInset = 0.05;
+
     // Top
-    const top = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.05, 0.4), nightstandMaterial);
-    top.position.set(0, 0.35, 0);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(tableWidth, 0.05, tableDepth), nightstandMaterial);
+    top.position.set(0, tableHeight, 0);
     group.add(top);
 
-    // Legs
+    // Legs - properly aligned with corners
     const legPositions = [
-      [-0.25, 0.175, -0.15],
-      [0.25, 0.175, -0.15],
-      [-0.25, 0.175, 0.15],
-      [0.25, 0.175, 0.15],
+      [-(tableWidth/2 - legInset), tableHeight/2, -(tableDepth/2 - legInset)],
+      [+(tableWidth/2 - legInset), tableHeight/2, -(tableDepth/2 - legInset)],
+      [-(tableWidth/2 - legInset), tableHeight/2, +(tableDepth/2 - legInset)],
+      [+(tableWidth/2 - legInset), tableHeight/2, +(tableDepth/2 - legInset)],
     ];
 
     legPositions.forEach((pos) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.35, 0.05), nightstandMaterial);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, tableHeight, 0.05), nightstandMaterial);
       leg.position.set(...pos);
       group.add(leg);
     });
@@ -1283,7 +1337,7 @@ export class FurnitureFactory {
   }
 
   /**
-   * Create a coffee table
+   * Create a coffee table (fixed leg alignment)
    */
   createCoffeeTable(room, x, y, z, rotation) {
     const tableMaterial = this.getSharedMaterial('coffeeTable', () => {
@@ -1295,21 +1349,27 @@ export class FurnitureFactory {
 
     const group = new THREE.Group();
 
+    // Coffee table: 1.2 x 0.05 x 0.6, legs: 0.05 x 0.35 x 0.05
+    const tableWidth = 1.2;
+    const tableDepth = 0.6;
+    const tableHeight = 0.35;
+    const legInset = 0.05;
+
     // Table top
-    const top = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.05, 0.6), tableMaterial);
-    top.position.set(0, 0.35, 0);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(tableWidth, 0.05, tableDepth), tableMaterial);
+    top.position.set(0, tableHeight, 0);
     group.add(top);
 
-    // Legs
+    // Legs - properly aligned with corners, inset slightly
     const legPositions = [
-      [-0.5, 0.175, -0.25],
-      [0.5, 0.175, -0.25],
-      [-0.5, 0.175, 0.25],
-      [0.5, 0.175, 0.25],
+      [-(tableWidth/2 - legInset), tableHeight/2, -(tableDepth/2 - legInset)],
+      [+(tableWidth/2 - legInset), tableHeight/2, -(tableDepth/2 - legInset)],
+      [-(tableWidth/2 - legInset), tableHeight/2, +(tableDepth/2 - legInset)],
+      [+(tableWidth/2 - legInset), tableHeight/2, +(tableDepth/2 - legInset)],
     ];
 
     legPositions.forEach((pos) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.35, 0.05), tableMaterial);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, tableHeight, 0.05), tableMaterial);
       leg.position.set(...pos);
       group.add(leg);
     });
@@ -1329,11 +1389,55 @@ export class FurnitureFactory {
   }
 
   /**
-   * Create a side table
+   * Create a side table (fixed leg alignment)
    */
   createSideTable(room, x, y, z, rotation) {
-    // TODO: Implement side table creation
-    console.log('Creating side table at', x, y, z);
+    const tableMaterial = this.getSharedMaterial('sideTable', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x654321,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Side table: 0.5 x 0.05 x 0.5, legs: 0.04 x 0.5 x 0.04
+    const tableWidth = 0.5;
+    const tableDepth = 0.5;
+    const tableHeight = 0.5;
+    const legInset = 0.04;
+
+    // Table top (smaller than regular table)
+    const top = new THREE.Mesh(new THREE.BoxGeometry(tableWidth, 0.05, tableDepth), tableMaterial);
+    top.position.set(0, tableHeight, 0);
+    group.add(top);
+
+    // Legs - properly aligned with corners
+    const legPositions = [
+      [-(tableWidth/2 - legInset), tableHeight/2, -(tableDepth/2 - legInset)],
+      [+(tableWidth/2 - legInset), tableHeight/2, -(tableDepth/2 - legInset)],
+      [-(tableWidth/2 - legInset), tableHeight/2, +(tableDepth/2 - legInset)],
+      [+(tableWidth/2 - legInset), tableHeight/2, +(tableDepth/2 - legInset)],
+    ];
+
+    legPositions.forEach((pos) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, tableHeight, 0.04), tableMaterial);
+      leg.position.set(...pos);
+      group.add(leg);
+    });
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
@@ -1491,7 +1595,7 @@ export class FurnitureFactory {
   }
 
   /**
-   * Create a rug/carpet
+   * Create a rug/carpet (improved implementation using geometry cache)
    */
   createRug(room, x, y, z, rotation, variant) {
     const rugMaterial = this.getSharedMaterial('rug', () => {
@@ -1503,23 +1607,17 @@ export class FurnitureFactory {
 
     const group = new THREE.Group();
 
-    let rugWidth, rugLength;
+    let rugGeometry;
     if (variant === 0) {
-      // Small rug
-      rugWidth = 1.5;
-      rugLength = 2.0;
+      rugGeometry = this.assetGeometries.rugSmall;
     } else if (variant === 2) {
-      // Large rug
-      rugWidth = 2.5;
-      rugLength = 3.5;
+      rugGeometry = this.assetGeometries.rugLarge;
     } else {
-      // Medium rug
-      rugWidth = 2.0;
-      rugLength = 3.0;
+      rugGeometry = this.assetGeometries.rugMedium;
     }
 
-    // Rug
-    const rug = new THREE.Mesh(new THREE.PlaneGeometry(rugWidth, rugLength), rugMaterial);
+    // Main rug
+    const rug = new THREE.Mesh(rugGeometry, rugMaterial);
     rug.rotation.x = -Math.PI / 2;
     rug.position.set(0, 0.01, 0);
     group.add(rug);
@@ -1997,8 +2095,66 @@ export class FurnitureFactory {
    * Create a bookshelf
    */
   createBookshelf(room, x, y, z, rotation, variant) {
-    // TODO: Implement bookshelf creation
-    console.log('Creating bookshelf at', x, y, z);
+    const shelfMaterial = this.getSharedMaterial('bookshelf', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x654321,
+        flatShading: true,
+      });
+    });
+
+    const bookMaterial = this.getSharedMaterial('books', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x8b4513,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Left vertical support
+    const leftSupport = new THREE.Mesh(this.assetGeometries.shelfVertical, shelfMaterial);
+    leftSupport.position.set(-0.475, 0.9, 0);
+    group.add(leftSupport);
+
+    // Right vertical support
+    const rightSupport = new THREE.Mesh(this.assetGeometries.shelfVertical, shelfMaterial);
+    rightSupport.position.set(0.475, 0.9, 0);
+    group.add(rightSupport);
+
+    // Create 5 horizontal shelves
+    const shelfCount = 5;
+    for (let i = 0; i < shelfCount; i++) {
+      const shelf = new THREE.Mesh(this.assetGeometries.shelfHorizontal, shelfMaterial);
+      shelf.position.set(0, 0.36 * i, 0);
+      group.add(shelf);
+
+      // Add books on some shelves
+      if (i > 0 && i < shelfCount - 1) {
+        const bookCount = 3 + Math.floor(Math.random() * 3);
+        for (let j = 0; j < bookCount; j++) {
+          const book = new THREE.Mesh(
+            new THREE.BoxGeometry(0.15, 0.25, 0.08),
+            bookMaterial
+          );
+          book.position.set(-0.35 + j * 0.18, 0.36 * i + 0.15, 0);
+          book.rotation.y = (Math.random() - 0.5) * 0.2;
+          group.add(book);
+        }
+      }
+    }
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**
@@ -2089,8 +2245,56 @@ export class FurnitureFactory {
    * Create a floor lamp/table lamp
    */
   createFloorLamp(room, x, y, z, rotation) {
-    // TODO: Implement floor lamp creation
-    console.log('Creating floor lamp at', x, y, z);
+    const baseMaterial = this.getSharedMaterial('lampBase', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x654321,
+        flatShading: true,
+      });
+    });
+
+    const poleMaterial = this.getSharedMaterial('lampPole', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0x8b7355,
+        flatShading: true,
+      });
+    });
+
+    const shadeMaterial = this.getSharedMaterial('lampShade', () => {
+      return new THREE.MeshLambertMaterial({
+        color: 0xf5deb3,
+        flatShading: true,
+      });
+    });
+
+    const group = new THREE.Group();
+
+    // Base
+    const base = new THREE.Mesh(this.assetGeometries.lampBase, baseMaterial);
+    base.position.set(0, 0.04, 0);
+    group.add(base);
+
+    // Pole
+    const pole = new THREE.Mesh(this.assetGeometries.lampPole, poleMaterial);
+    pole.position.set(0, 0.7, 0);
+    group.add(pole);
+
+    // Shade
+    const shade = new THREE.Mesh(this.assetGeometries.lampShade, shadeMaterial);
+    shade.position.set(0, 1.5, 0);
+    group.add(shade);
+
+    group.position.set(x, y, z);
+    group.rotation.y = rotation;
+
+    group.traverse((child) => {
+      if (child.isMesh) {
+        child.matrixAutoUpdate = false;
+        child.updateMatrix();
+      }
+    });
+
+    this.scene.add(group);
+    room.meshes.push(group);
   }
 
   /**

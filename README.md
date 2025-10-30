@@ -4,6 +4,9 @@ A Three.js-based first-person navigation experience where you explore interconne
 
 ## Features
 
+- **AI Enhancement Options**: Real-time AI visual effects with two backends:
+  - **Daydream Live**: Cloud-based API service (requires API key)
+  - **StreamDiffusion Local**: Self-hosted local API (requires local setup)
 - **Three Viewing Modes**:
   - **Procedural Mode** (`index.html`): Infinite randomly generated rooms
   - **Custom Environments** (`index-spz.html`): Load DreamRooms environment files (.droom)
@@ -33,6 +36,69 @@ A Three.js-based first-person navigation experience where you explore interconne
 - **ESC**: Release pointer lock
 
 ## How to Run
+
+### Quick Start (with AI Integration)
+
+#### Option 1: Daydream Live (Cloud)
+
+The easiest way to run Dreamrooms with Daydream AI:
+
+```bash
+# Install dependencies (first time only)
+npm install
+
+# Start both proxy and dev server
+./start.sh
+```
+
+Or manually start them in separate terminals:
+
+```bash
+# Terminal 1: Start the CORS proxy
+npm run proxy
+
+# Terminal 2: Start the dev server
+npm run dev
+```
+
+Then open your browser to the URL shown (usually `http://localhost:5173`).
+
+**Getting a Daydream API Key**:
+1. Visit [Daydream API Dashboard](https://app.daydream.live/dashboard/api-keys)
+2. Generate a new API key
+3. Enter it in the game's intro screen or settings panel
+
+See [DAYDREAM_PROXY.md](DAYDREAM_PROXY.md) for more details on the proxy setup.
+
+#### Option 2: StreamDiffusion Local (Self-Hosted)
+
+Run AI processing locally on your machine:
+
+1. **Set up StreamDiffusion** (one-time setup):
+   ```bash
+   cd StreamDiffusion/demo/realtime-img2img
+   pip install -r requirements.txt
+   cd frontend && npm install && npm run build && cd ..
+   ```
+
+2. **Start StreamDiffusion server**:
+   ```bash
+   python main.py --acceleration tensorrt --port 7860
+   ```
+
+3. **Start Dreamrooms**:
+   ```bash
+   npm run dev
+   ```
+
+4. In the intro panel, select **"StreamDiffusion Local"** and enter `http://localhost:7860`
+
+See [STREAMDIFFUSION_INTEGRATION.md](STREAMDIFFUSION_INTEGRATION.md) for complete setup guide, ControlNet support, and advanced configuration.
+
+**Requirements**:
+- NVIDIA GPU with CUDA support
+- Python 3.10+
+- 8GB+ VRAM (for SDXL models)
 
 ### Procedural Mode (Infinite Rooms)
 Simply open `index.html` in a modern web browser. The game uses CDN-hosted Three.js libraries, so no build process is required.
@@ -247,6 +313,34 @@ SPZ (Serialized Procedural Zone) is a JSON-based file format for defining custom
 - **SPZ_FORMAT.md**: Complete format specification
 - **example.spz**: Working example environment
 - **spz-creator.html**: Visual environment editor
+
+## Troubleshooting
+
+### AI Integration Issues
+
+#### Daydream Live
+
+If you see CORS errors when creating a stream:
+1. Make sure the proxy server is running (`npm run proxy`)
+2. Check that both servers are running on the correct ports
+3. See [DAYDREAM_PROXY.md](DAYDREAM_PROXY.md) for detailed troubleshooting
+
+**Getting a Daydream API Key**:
+1. Visit [Daydream API Dashboard](https://app.daydream.live/dashboard/api-keys)
+2. Click "+ New API Key"
+3. Name your key and generate it
+4. Copy the key (you won't be able to see it again!)
+5. Enter it in the game's intro screen or settings panel
+
+See the [Daydream API Documentation](https://docs.daydream.live/api_keys) for more details.
+
+#### StreamDiffusion Local
+
+If you have connection or performance issues:
+- **Connection**: Verify StreamDiffusion is running at `http://localhost:7860`
+- **Performance**: Use TensorRT acceleration, reduce resolution to 512x512
+- **Models**: Ensure sufficient VRAM (8GB+ for SDXL)
+- **Detailed Guide**: See [STREAMDIFFUSION_INTEGRATION.md](STREAMDIFFUSION_INTEGRATION.md)
 
 ## Future Enhancements
 
