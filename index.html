@@ -20,6 +20,17 @@
           font-family: "Dosis", sans-serif;
           overflow: hidden;
           background: #000;
+          cursor: default;
+        }
+        
+        /* Show cursor when paused for better UX */
+        body.game-paused {
+            cursor: default !important;
+        }
+        
+        /* Hide cursor in active gameplay */
+        body.game-active {
+            cursor: none !important;
         }
 
         #canvas-container {
@@ -126,7 +137,7 @@
             max-width: 300px;
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            z-index: 100;
+            z-index: 500;
         }
 
         #instructions h2 {
@@ -164,7 +175,7 @@
             font-size: 16px;
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            z-index: 100;
+            z-index: 500;
         }
 
         #environment-info {
@@ -178,7 +189,7 @@
             font-size: 13px;
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            z-index: 100;
+            z-index: 500;
             max-width: 250px;
         }
 
@@ -198,7 +209,7 @@
             bottom: 30px;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 1000;
+            z-index: 1500;
         }
 
         .toast {
@@ -278,6 +289,46 @@
             border: 1px solid #ff4444;
         }
 
+        /* Original Canvas - Always visible in bottom right during gameplay */
+        #original-canvas-overlay {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+            height: 240px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+            border: 2px solid rgba(76, 175, 80, 0.5);
+            padding: 10px;
+            z-index: 600;
+            backdrop-filter: blur(10px);
+            display: none;
+            pointer-events: auto;
+        }
+        
+        #original-canvas-overlay.show {
+            display: block;
+        }
+        
+        #original-canvas-overlay h4 {
+            color: #4CAF50;
+            font-size: 14px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        
+        #original-canvas-overlay canvas {
+            width: 100%;
+            height: calc(100% - 30px);
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Hide when paused */
+        body.game-paused #original-canvas-overlay {
+            display: none !important;
+        }
+
         /* Logo and Brand */
         #logo-container {
             position: absolute;
@@ -286,7 +337,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            z-index: 100;
+            z-index: 500;
             background: rgba(0, 0, 0, 0.7);
             padding: 12px 20px;
             border-radius: 10px;
@@ -318,7 +369,7 @@
             border-radius: 50%;
             border: 2px solid rgba(255, 255, 255, 0.2);
             cursor: pointer;
-            z-index: 200;
+            z-index: 600;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -347,7 +398,7 @@
             border-radius: 10px;
             border: 1px solid rgba(255, 255, 255, 0.2);
             padding: 20px;
-            z-index: 199;
+            z-index: 650;
             backdrop-filter: blur(10px);
             display: none;
             max-width: 350px;
@@ -628,6 +679,46 @@
             border-color: rgba(255, 255, 255, 0.5);
         }
 
+        /* Game states */
+        body.game-paused #pause-menu {
+            display: flex !important;
+        }
+
+        body.game-paused #crosshair {
+            display: none;
+        }
+        
+        body.game-paused #settings-icon {
+            display: none;
+        }
+
+        body.game-active #pause-menu {
+            display: none !important;
+        }
+
+        /* When paused, ensure AI output doesn't block UI */
+        body.game-paused #mainAIOutput {
+            pointer-events: auto !important;
+        }
+        
+        /* When active, AI output stays click-through */
+        body.game-active #mainAIOutput {
+            pointer-events: none !important;
+        }
+
+        /* Always keep UI elements above AI output */
+        #logo-container,
+        #instructions,
+        #timer-display,
+        #settings-icon,
+        #settings-panel,
+        #toast-container,
+        #room-info,
+        #environment-info {
+            position: absolute;
+            pointer-events: auto !important;
+        }
+
         /* Transition overlay for room changes */
         #transition-overlay {
             position: absolute;
@@ -674,14 +765,30 @@
             <div class="daydream-section">
                 <h3>
                     <span>🎨</span>
-                    <span>Daydream Live AI Enhancement</span>
+                    <span>AI Enhancement Options</span>
                 </h3>
                 <p>
-                    Enhance your experience with Daydream AI's real-time visual effects. 
-                    Enter your API key below to enable AI-powered transformations.
+                    Enhance your experience with real-time AI visual effects. 
+                    Choose your preferred AI provider below.
                 </p>
                 
+                <!-- API Provider Selection -->
                 <div class="api-input-group">
+                    <label>AI Provider:</label>
+                    <div style="display: flex; gap: 15px; margin-top: 8px;">
+                        <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; color: #ccc;">
+                            <input type="radio" name="intro-api-provider" value="daydream" checked style="cursor: pointer;">
+                            <span>Daydream Live</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; color: #ccc;">
+                            <input type="radio" name="intro-api-provider" value="streamdiffusion" style="cursor: pointer;">
+                            <span>StreamDiffusion Local</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Daydream API Key Input -->
+                <div class="api-input-group" id="intro-daydream-config">
                     <label for="intro-api-key">Daydream API Key (Optional)</label>
                     <input 
                         type="text" 
@@ -689,15 +796,30 @@
                         placeholder="Enter your API key or leave blank to play without AI"
                         autocomplete="off"
                     >
+                    <div class="api-links">
+                        <a href="https://app.daydream.live/dashboard/api-keys" target="_blank" rel="noopener noreferrer">
+                            📋 Get API Key
+                        </a>
+                        <a href="https://docs.daydream.live/api_keys" target="_blank" rel="noopener noreferrer">
+                            📖 Documentation
+                        </a>
+                    </div>
                 </div>
 
-                <div class="api-links">
-                    <a href="https://app.daydream.live/dashboard/api-keys" target="_blank" rel="noopener noreferrer">
-                        📋 Get API Key
-                    </a>
-                    <a href="https://docs.daydream.live/api_keys" target="_blank" rel="noopener noreferrer">
-                        📖 Documentation
-                    </a>
+                <!-- StreamDiffusion Local Config -->
+                <div class="api-input-group" id="intro-streamdiffusion-config" style="display: none;">
+                    <label for="intro-sd-url">StreamDiffusion API URL</label>
+                    <input 
+                        type="text" 
+                        id="intro-sd-url" 
+                        placeholder="http://localhost:7860"
+                        value="http://localhost:7860"
+                        autocomplete="off"
+                    >
+                    <p style="color: #888; font-size: 12px; margin-top: 8px;">
+                        Make sure StreamDiffusion is running locally with:<br>
+                        <code style="background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 3px;">python main.py --acceleration tensorrt</code>
+                    </p>
                 </div>
             </div>
 
@@ -731,8 +853,8 @@
         <ul>
             <li>WASD or Arrow Keys - Move</li>
             <li>Mouse - Look around</li>
-            <li>Click to lock pointer</li>
-            <li>ESC - Release pointer</li>
+            <li>Click game to start playing</li>
+            <li>ESC - Pause game</li>
             <li>Find the black exit door!</li>
         </ul>
     </div>
@@ -755,8 +877,8 @@
     <div id="vignette-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 500; opacity: 0; background: radial-gradient(circle, transparent 0%, white 100%); transition: opacity 0.1s linear;"></div>
     
     <div id="game-over-screen" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; display: none; align-items: center; justify-content: center; z-index: 1000; flex-direction: column;">
-        <h1 style="font-size: 72px; color: #000; margin-bottom: 20px; font-weight: bold;">TIME'S UP</h1>
-        <p style="font-size: 24px; color: #333; margin-bottom: 40px;">You couldn't escape in time!</p>
+        <h1 id="game-over-title" style="font-size: 72px; color: #000; margin-bottom: 20px; font-weight: bold;">TIME'S UP</h1>
+        <p id="game-over-message" style="font-size: 24px; color: #333; margin-bottom: 40px;">You couldn't escape in time!</p>
         <button id="restart-btn" style="padding: 20px 40px; font-size: 24px; background: #4CAF50; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold;">Try Again</button>
     </div>
 
@@ -768,6 +890,100 @@
     <!-- Transition Overlay -->
     <div id="transition-overlay">
         <div id="transition-text"></div>
+    </div>
+
+    <!-- Pause Menu -->
+    <div id="pause-menu" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); display: none; align-items: center; justify-content: center; z-index: 4000; backdrop-filter: blur(10px); overflow-y: auto; padding: 20px;">
+        <div style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 20px; padding: 40px 50px; border: 2px solid rgba(76, 175, 80, 0.3); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8); max-width: 600px; width: 90%;">
+            <h2 style="color: #4CAF50; font-size: 42px; margin-bottom: 10px; font-weight: 700; text-align: center;">PAUSED</h2>
+            <p style="color: #888; font-size: 14px; margin-bottom: 30px; text-align: center;">
+                Press ESC or click Resume to continue
+            </p>
+
+            <!-- Performance Stats -->
+            <div style="margin-bottom: 25px; background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                <h4 style="color: #4CAF50; font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <span>🎮</span>
+                    <span>Performance</span>
+                </h4>
+                <div style="color: #ccc; font-size: 13px; line-height: 1.8;">
+                    <p style="margin: 4px 0;"><strong>FPS:</strong> <span id="pause-fps">0</span></p>
+                    <p style="margin: 4px 0;"><strong>Draw Calls:</strong> <span id="pause-calls">0</span></p>
+                    <p style="margin: 4px 0;"><strong>Triangles:</strong> <span id="pause-triangles">0</span></p>
+                </div>
+            </div>
+
+            <!-- Environment Info -->
+            <div style="margin-bottom: 25px; background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                <h4 style="color: #4CAF50; font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <span>🌍</span>
+                    <span>Environment</span>
+                </h4>
+                <div style="color: #ccc; font-size: 13px; line-height: 1.8;">
+                    <p style="margin: 4px 0;"><strong>Name:</strong> <span id="pause-env-name">None</span></p>
+                    <p style="margin: 4px 0;"><strong>Author:</strong> <span id="pause-env-author">Unknown</span></p>
+                    <p style="margin: 4px 0;"><strong>Rooms:</strong> <span id="pause-env-rooms">0</span></p>
+                    <p style="margin: 4px 0;"><strong>Current Room:</strong> <span id="pause-room-number">1</span></p>
+                </div>
+            </div>
+
+            <!-- AI Integration -->
+            <div style="margin-bottom: 30px; background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                <h4 style="color: #4CAF50; font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <span>🎨</span>
+                    <span>AI Integration</span>
+                </h4>
+                <div style="color: #ccc; font-size: 13px;">
+                    <!-- API Provider Selection -->
+                    <div style="margin-bottom: 12px;">
+                        <label style="display: block; margin-bottom: 6px; color: #4CAF50; font-weight: bold; font-size: 12px;">AI Provider:</label>
+                        <div style="display: flex; gap: 12px;">
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; color: #ccc; font-size: 12px;">
+                                <input type="radio" name="pause-api-provider" value="daydream" checked style="cursor: pointer;">
+                                <span>Daydream</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; color: #ccc; font-size: 12px;">
+                                <input type="radio" name="pause-api-provider" value="streamdiffusion" style="cursor: pointer;">
+                                <span>StreamDiffusion</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Daydream Config -->
+                    <div id="pause-daydream-config">
+                        <div style="margin-bottom: 10px;">
+                            <input type="text" id="pause-apiKey" placeholder="Enter your Daydream API key" style="width: 100%; padding: 8px; border: 1px solid #555; border-radius: 5px; background: rgba(255,255,255,0.1); color: #fff; font-size: 12px;">
+                        </div>
+                    </div>
+
+                    <!-- StreamDiffusion Config -->
+                    <div id="pause-streamdiffusion-config" style="display: none;">
+                        <div style="margin-bottom: 10px;">
+                            <input type="text" id="pause-streamdiffusionUrl" placeholder="http://localhost:7860" value="http://localhost:7860" style="width: 100%; padding: 8px; border: 1px solid #555; border-radius: 5px; background: rgba(255,255,255,0.1); color: #fff; font-size: 12px;">
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                        <button id="pause-createStreamBtn" style="flex: 1; padding: 10px; background: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.3s;">Create Stream</button>
+                        <button id="pause-updateParamsBtn" style="flex: 1; padding: 10px; background: #2196F3; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.3s;" disabled>Update AI</button>
+                    </div>
+                    
+                    <div id="pause-streamStatus" style="padding: 8px; border-radius: 5px; text-align: center; background: rgba(255,255,255,0.1); margin-bottom: 10px; font-size: 12px;">
+                        Ready to create stream
+                    </div>
+                    
+                    <div>
+                        <label for="pause-pipelineParams" style="display: block; margin-bottom: 5px; color: #4CAF50; font-weight: bold; font-size: 12px;">Pipeline Parameters (JSON):</label>
+                        <textarea id="pause-pipelineParams" placeholder="Paste your pipeline_params JSON here..." style="width: 100%; height: 120px; padding: 8px; border: 1px solid #555; border-radius: 5px; background: rgba(255,255,255,0.1); color: #fff; font-family: monospace; font-size: 11px; resize: vertical;"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resume Button -->
+            <button id="resume-btn" style="width: 100%; padding: 18px; font-size: 20px; font-weight: 600; background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4); font-family: 'Dosis', sans-serif;">
+                Resume Game
+            </button>
+        </div>
     </div>
 
     <!-- Settings Icon -->
@@ -802,12 +1018,37 @@
             </div>
         </section>
 
-        <!-- Daydream AI -->
+        <!-- AI Integration -->
         <section>
-            <h4>🎨 Daydream AI Integration</h4>
+            <h4>🎨 AI Integration</h4>
             <div class="settings-content">
+                <!-- API Provider Selection -->
                 <div style="margin-bottom: 10px;">
-                    <input type="text" id="apiKey" placeholder="Enter your Daydream API key" style="width: 100%; padding: 6px; border: 1px solid #555; border-radius: 3px; background: rgba(255,255,255,0.1); color: #fff;">
+                    <label style="display: block; margin-bottom: 5px; color: #4CAF50; font-weight: bold;">AI Provider:</label>
+                    <div style="display: flex; gap: 10px;">
+                        <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; color: #ccc; font-size: 11px;">
+                            <input type="radio" name="settings-api-provider" value="daydream" checked style="cursor: pointer;">
+                            <span>Daydream</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; color: #ccc; font-size: 11px;">
+                            <input type="radio" name="settings-api-provider" value="streamdiffusion" style="cursor: pointer;">
+                            <span>StreamDiffusion</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Daydream Config -->
+                <div id="settings-daydream-config">
+                    <div style="margin-bottom: 10px;">
+                        <input type="text" id="apiKey" placeholder="Enter your Daydream API key" style="width: 100%; padding: 6px; border: 1px solid #555; border-radius: 3px; background: rgba(255,255,255,0.1); color: #fff;">
+                    </div>
+                </div>
+
+                <!-- StreamDiffusion Config -->
+                <div id="settings-streamdiffusion-config" style="display: none;">
+                    <div style="margin-bottom: 10px;">
+                        <input type="text" id="streamdiffusionUrl" placeholder="http://localhost:7860" value="http://localhost:7860" style="width: 100%; padding: 6px; border: 1px solid #555; border-radius: 3px; background: rgba(255,255,255,0.1); color: #fff;">
+                    </div>
                 </div>
                 
                 <div style="display: flex; gap: 7px; margin-bottom: 10px;">
@@ -825,14 +1066,12 @@
                 </div>
             </div>
         </section>
+    </div>
 
-        <!-- Original Canvas -->
-        <section id="original-canvas-section" style="display: none;">
-            <h4>🎮 Original Canvas</h4>
-            <div class="settings-content">
-                <canvas id="originalCanvas" style="width: 100%; height: 150px; border: 1px solid rgba(255,255,255,0.1); border-radius: 5px; background: rgba(0,0,0,0.3);"></canvas>
-            </div>
-        </section>
+    <!-- Original Canvas Overlay - Always visible in bottom right during gameplay -->
+    <div id="original-canvas-overlay">
+        <h4>🎮 Original Canvas</h4>
+        <canvas id="originalCanvas"></canvas>
     </div>
 
     <script>
@@ -841,47 +1080,118 @@
         const startGameBtn = document.getElementById('start-game-btn');
         const skipIntroBtn = document.getElementById('skip-intro-btn');
         const introApiKeyInput = document.getElementById('intro-api-key');
+        const introSdUrlInput = document.getElementById('intro-sd-url');
         const settingsApiKeyInput = document.getElementById('apiKey');
+        const settingsSdUrlInput = document.getElementById('streamdiffusionUrl');
 
         // Store game instance globally so we can access it from intro
         window.dreamroomsGame = null;
         window.pendingApiKey = null;
+        window.pendingStreamDiffusionUrl = null;
         window.shouldCreateStream = false;
+        window.shouldAutoStartGame = false; // Flag to auto-start game after intro
+        window.selectedApiProvider = 'daydream'; // default
+
+        // Handle API provider toggle in intro panel
+        const introProviderRadios = document.querySelectorAll('input[name="intro-api-provider"]');
+        introProviderRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const daydreamConfig = document.getElementById('intro-daydream-config');
+                const streamdiffusionConfig = document.getElementById('intro-streamdiffusion-config');
+                
+                if (e.target.value === 'daydream') {
+                    daydreamConfig.style.display = 'block';
+                    streamdiffusionConfig.style.display = 'none';
+                } else {
+                    daydreamConfig.style.display = 'none';
+                    streamdiffusionConfig.style.display = 'block';
+                }
+            });
+        });
 
         // Function to close intro and start game
         function closeIntroPanel() {
             introPanel.classList.add('hidden');
         }
 
-        // Start game with API key if provided
+        // Start game with API configuration
         startGameBtn.addEventListener('click', () => {
-            const apiKey = introApiKeyInput.value.trim();
-            if (apiKey) {
-                // Transfer API key to settings panel
-                settingsApiKeyInput.value = apiKey;
-                // Store in localStorage for future sessions
-                localStorage.setItem('daydreamApiKey', apiKey);
+            const selectedProvider = document.querySelector('input[name="intro-api-provider"]:checked').value;
+            window.selectedApiProvider = selectedProvider;
+
+            if (selectedProvider === 'daydream') {
+                const apiKey = introApiKeyInput.value.trim();
+                if (apiKey) {
+                    // Transfer API key to settings panel
+                    settingsApiKeyInput.value = apiKey;
+                    // Store in localStorage for future sessions
+                    localStorage.setItem('daydreamApiKey', apiKey);
+                    localStorage.setItem('selectedApiProvider', 'daydream');
+                    
+                    console.log('Daydream API key provided, checking if game is ready...');
+                    
+                    // Check if game is already initialized
+                    if (window.dreamroomsGame) {
+                        // Game is ready, trigger stream creation directly
+                        console.log('Game is ready, triggering stream creation...');
+                        window.dreamroomsGame.triggerStreamCreation();
+                    } else {
+                        // Game not ready yet, set flags for when it initializes
+                        console.log('Game not ready yet, setting flags...');
+                        window.pendingApiKey = apiKey;
+                        window.shouldCreateStream = true;
+                    }
+                }
+            } else if (selectedProvider === 'streamdiffusion') {
+                const sdUrl = introSdUrlInput.value.trim() || 'http://localhost:7860';
+                // Transfer URL to settings panel
+                settingsSdUrlInput.value = sdUrl;
+                // Store in localStorage
+                localStorage.setItem('streamdiffusionUrl', sdUrl);
+                localStorage.setItem('selectedApiProvider', 'streamdiffusion');
                 
-                console.log('API key provided, checking if game is ready...');
+                console.log('StreamDiffusion URL provided:', sdUrl);
                 
                 // Check if game is already initialized
                 if (window.dreamroomsGame) {
-                    // Game is ready, trigger stream creation directly
-                    console.log('Game is ready, triggering stream creation...');
+                    console.log('Game is ready, triggering StreamDiffusion connection...');
                     window.dreamroomsGame.triggerStreamCreation();
                 } else {
-                    // Game not ready yet, set flags for when it initializes
                     console.log('Game not ready yet, setting flags...');
-                    window.pendingApiKey = apiKey;
+                    window.pendingStreamDiffusionUrl = sdUrl;
                     window.shouldCreateStream = true;
                 }
             }
+            
+            // Close intro and immediately start gameplay
             closeIntroPanel();
+            
+            // Start game immediately (unpause and lock pointer)
+            if (window.dreamroomsGame) {
+                console.log('Starting game immediately...');
+                window.dreamroomsGame.shouldStartActive = true;
+                window.dreamroomsGame.isPaused = false;
+                window.dreamroomsGame.resumeGame();
+            } else {
+                // Game not ready yet, set flag to start when it loads
+                window.shouldAutoStartGame = true;
+            }
         });
 
-        // Skip intro and play without API key
+        // Skip intro and play without API
         skipIntroBtn.addEventListener('click', () => {
             closeIntroPanel();
+            
+            // Start game immediately (unpause and lock pointer)
+            if (window.dreamroomsGame) {
+                console.log('Skipping intro, starting game immediately...');
+                window.dreamroomsGame.shouldStartActive = true;
+                window.dreamroomsGame.isPaused = false;
+                window.dreamroomsGame.resumeGame();
+            } else {
+                // Game not ready yet, set flag to start when it loads
+                window.shouldAutoStartGame = true;
+            }
         });
 
         // Allow Enter key to submit
@@ -890,12 +1200,62 @@
                 startGameBtn.click();
             }
         });
+        
+        introSdUrlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                startGameBtn.click();
+            }
+        });
 
-        // Load saved API key if exists
+        // Load saved API configuration if exists
+        const savedProvider = localStorage.getItem('selectedApiProvider') || 'daydream';
         const savedApiKey = localStorage.getItem('daydreamApiKey');
+        const savedSdUrl = localStorage.getItem('streamdiffusionUrl');
+        
+        // Set saved provider
+        window.selectedApiProvider = savedProvider;
+        document.querySelector(`input[name="intro-api-provider"][value="${savedProvider}"]`).checked = true;
+        
+        // Trigger the change event to show correct config
+        const event = new Event('change');
+        document.querySelector(`input[name="intro-api-provider"][value="${savedProvider}"]`).dispatchEvent(event);
+        
         if (savedApiKey) {
             introApiKeyInput.value = savedApiKey;
             settingsApiKeyInput.value = savedApiKey;
+        }
+        
+        if (savedSdUrl) {
+            introSdUrlInput.value = savedSdUrl;
+            settingsSdUrlInput.value = savedSdUrl;
+        }
+
+        // Handle API provider toggle in settings panel
+        const settingsProviderRadios = document.querySelectorAll('input[name="settings-api-provider"]');
+        settingsProviderRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const daydreamConfig = document.getElementById('settings-daydream-config');
+                const streamdiffusionConfig = document.getElementById('settings-streamdiffusion-config');
+                
+                if (e.target.value === 'daydream') {
+                    daydreamConfig.style.display = 'block';
+                    streamdiffusionConfig.style.display = 'none';
+                    window.selectedApiProvider = 'daydream';
+                    localStorage.setItem('selectedApiProvider', 'daydream');
+                } else {
+                    daydreamConfig.style.display = 'none';
+                    streamdiffusionConfig.style.display = 'block';
+                    window.selectedApiProvider = 'streamdiffusion';
+                    localStorage.setItem('selectedApiProvider', 'streamdiffusion');
+                }
+            });
+        });
+
+        // Set initial settings panel provider from saved value
+        document.querySelector(`input[name="settings-api-provider"][value="${savedProvider}"]`).checked = true;
+        if (savedProvider === 'streamdiffusion') {
+            document.getElementById('settings-daydream-config').style.display = 'none';
+            document.getElementById('settings-streamdiffusion-config').style.display = 'block';
         }
     </script>
 

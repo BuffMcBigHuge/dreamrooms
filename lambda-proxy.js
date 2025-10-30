@@ -1,8 +1,6 @@
 // AWS Lambda handler for Daydream API proxy
 // Deploy this to AWS Lambda and set up API Gateway
 
-import fetch from 'node-fetch';
-
 export const handler = async (event) => {
     // Enable CORS
     const headers = {

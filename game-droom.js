@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { FurnitureFactory } from './furniture/furniture.js';
 import { config } from './config.js';
+import { DaydreamAPI } from './api/DaydreamAPI.js';
+import { StreamDiffusionAPI } from './api/StreamDiffusionAPI.js';
+import { UIManager } from './ui/UIManager.js';
 
 class DreamRoomsDroomGame {
     constructor() {
@@ -55,15 +58,11 @@ class DreamRoomsDroomGame {
         this.lastStatsUpdate = performance.now();
         this.fps = 0;
         
-        // Daydream API integration
-        this.stream = null;
-        this.streamId = null;
-        this.peerConnection = null;
-        this.animationId = null;
-        this.animationTime = 0;
-        this.originalCanvas = null;
-        this.originalCtx = null;
-        this.aiOutputVisible = false;
+        // API integration
+        this.apiProvider = 'daydream'; // 'daydream' or 'streamdiffusion'
+        this.daydreamAPI = null;
+        this.streamDiffusionAPI = null;
+        this.lastDelta = null;
         
         // Game timer
         this.timeRemaining = 60;
@@ -83,7 +82,6 @@ class DreamRoomsDroomGame {
             'drooms/western.droom',
             'drooms/underwater.droom',
             'drooms/haunted.droom',
-            // 'drooms/test-simple.droom'
         ];
         this.currentDroomIndex = 0;
         this.currentDroomPath = null;
@@ -91,71 +89,13 @@ class DreamRoomsDroomGame {
         // Start message shown flag
         this.startMessageShown = false;
 
-        // Default pipeline parameters
-        this.defaultParams = {
-            seed: 42,
-            delta: 0.7,
-            width: 512,
-            height: 512,
-            prompt: "room",
-            model_id: "stabilityai/sdxl-turbo",
-            lora_dict: null,
-            ip_adapter: {
-                type: "regular",
-                scale: 1,
-                enabled: false
-            },
-            controlnets: [
-                {
-                    enabled: true,
-                    model_id: "xinsir/controlnet-depth-sdxl-1.0",
-                    preprocessor: "depth_tensorrt",
-                    conditioning_scale: 0.58,
-                    preprocessor_params: {},
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                },
-                {
-                    enabled: false,
-                    model_id: "xinsir/controlnet-canny-sdxl-1.0",
-                    preprocessor: "canny",
-                    conditioning_scale: 0,
-                    preprocessor_params: {
-                        low_threshold: 100,
-                        high_threshold: 200
-                    },
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                },
-                {
-                    enabled: true,
-                    model_id: "xinsir/controlnet-tile-sdxl-1.0",
-                    preprocessor: "feedback",
-                    conditioning_scale: 0.21,
-                    preprocessor_params: {
-                        feedback_strength: 0.5
-                    },
-                    control_guidance_end: 1,
-                    control_guidance_start: 0
-                }
-            ],
-            acceleration: "tensorrt",
-            do_add_noise: true,
-            t_index_list: [40],
-            use_lcm_lora: true,
-            guidance_scale: 1,
-            negative_prompt: "blurry, low quality",
-            num_inference_steps: 50,
-            use_denoising_batch: true,
-            normalize_seed_weights: true,
-            normalize_prompt_weights: true,
-            seed_interpolation_method: "linear",
-            ip_adapter_style_image_url: "https://storage.googleapis.com/thom-vod-testing/style-presets/default_preset.png",
-            enable_similar_image_filter: false,
-            prompt_interpolation_method: "linear",
-            similar_image_filter_threshold: 0.98,
-            similar_image_filter_max_skip_frame: 10
-        };
+        // Game state management
+        this.isPaused = true; // Start paused until intro is dismissed
+        this.isGameActive = false; // Track if we're in active gameplay mode
+        this.shouldStartActive = false; // Flag to start active on first pointer lock
+
+        // UI Manager
+        this.uiManager = new UIManager(this.renderer);
         
         this.init();
     }
@@ -177,19 +117,25 @@ class DreamRoomsDroomGame {
         // Setup controls
         this.controls = new PointerLockControls(this.camera, document.body);
         
-        // Pointer lock events
-        document.body.addEventListener('click', () => {
-            if (this.spzData) { // Only lock if environment is loaded
-                this.controls.lock();
-            }
-        });
-        
+        // Pointer lock events - updated to work with pause state
         this.controls.addEventListener('lock', () => {
             console.log('Pointer locked');
+            // If shouldStartActive flag is set, start game immediately
+            if (this.shouldStartActive) {
+                this.shouldStartActive = false; // Clear flag
+                this.setGameActive();
+            } else if (!this.isPaused) {
+                // Otherwise only activate if not paused
+                this.setGameActive();
+            }
         });
         
         this.controls.addEventListener('unlock', () => {
             console.log('Pointer unlocked');
+            // Only pause if we were actively playing (not during intro or game over)
+            if (this.isGameActive && !this.gameOver) {
+                this.pauseGame();
+            }
         });
         
         this.scene.add(this.controls.object);
@@ -197,18 +143,22 @@ class DreamRoomsDroomGame {
         // Setup lights
         this.setupLights();
         
+        // Initialize API clients
+        this.initializeAPIClients();
+        
         // Event listeners
         this.setupEventListeners();
         this.setupRestartButton();
+        this.setupPauseResume();
         
         // Setup Daydream API controls
-        this.setupDaydreamControls();
+        this.setupAPIControls();
+        
+        // Setup pause menu controls (sync with settings)
+        this.setupPauseMenuControls();
         
         // Setup original canvas for display
-        this.setupOriginalCanvas();
-        
-        // Setup settings icon
-        this.setupSettingsIcon();
+        this.uiManager.setupOriginalCanvas();
         
         // Set default API key and auto-create stream
         this.setDefaultAPIKeyAndCreateStream();
@@ -230,6 +180,15 @@ class DreamRoomsDroomGame {
         this.scene.add(dirLight);
     }
     
+    /**
+     * Initialize API clients
+     */
+    initializeAPIClients() {
+        const updateStatus = (message, type) => this.uiManager.updateStreamStatus(message, type);
+        
+        this.daydreamAPI = new DaydreamAPI(this.renderer, updateStatus);
+        this.streamDiffusionAPI = new StreamDiffusionAPI(this.renderer, updateStatus);
+    }
 
     async loadNextDroom(index = null) {
         if (index !== null) {
@@ -237,14 +196,14 @@ class DreamRoomsDroomGame {
         }
         if (this.availableDrooms.length === 0) {
             console.error('No droom files available');
-            this.showToast('No droom files available!');
+            this.uiManager.showToast('No droom files available!');
             return;
         }
 
         // Check if we've completed all drooms
         if (this.currentDroomIndex >= this.availableDrooms.length) {
             console.log('All drooms completed!');
-            this.showToast('Congratulations! You completed all levels!');
+            this.uiManager.showToast('Congratulations! You completed all levels!');
             this.endGame();
             return;
         }
@@ -264,7 +223,7 @@ class DreamRoomsDroomGame {
             const data = await response.json();
             this.currentDroomPath = droomPath;
             await this.loadEnvironment(data);
-            this.showToast(`Entered: ${data.name || 'Unknown Droom'}`);
+            this.uiManager.showToast(`Entered: ${data.name || 'Unknown Droom'}`);
 
             // Don't start timer for the first droom (apartments)
             if (this.currentDroomIndex > 0) {
@@ -273,7 +232,7 @@ class DreamRoomsDroomGame {
 
             // Show start message on first load only
             if (!this.startMessageShown) {
-                this.showCenterToast('Explore as many rooms as you can before you wake up');
+                this.uiManager.showCenterToast('Explore as many rooms as you can before you wake up');
                 this.startMessageShown = true;
             }
 
@@ -281,7 +240,7 @@ class DreamRoomsDroomGame {
             this.currentDroomIndex++;
         } catch (error) {
             console.error('Error loading droom:', error);
-            this.showToast('Error loading droom!');
+            this.uiManager.showToast('Error loading droom!');
             alert('Error loading droom: ' + error.message);
         } finally {
             document.getElementById('loading-screen').classList.add('hidden');
@@ -306,10 +265,16 @@ class DreamRoomsDroomGame {
         this.timeRemaining = 60;
         this.timerActive = false;
         this.currentDroomIndex = 0; // Reset to start of sequence
+        
+        // Ensure we start paused
+        this.isPaused = true;
+        this.isGameActive = false;
 
         // Reset game over screen title/message back to default
-        document.getElementById('game-over-title').textContent = 'Game Over';
-        document.getElementById('game-over-message').textContent = 'Time\'s up! Better luck next time.';
+        const gameOverTitle = document.getElementById('game-over-title');
+        const gameOverMessage = document.getElementById('game-over-message');
+        if (gameOverTitle) gameOverTitle.textContent = 'Game Over';
+        if (gameOverMessage) gameOverMessage.textContent = 'Time\'s up! Better luck next time.';
 
         // Load the first droom in sequence
         this.loadNextDroom();
@@ -327,10 +292,8 @@ class DreamRoomsDroomGame {
         // Store SPZ data
         this.spzData = spzData;
         
-        // Update UI with environment info (in settings panel)
-        document.getElementById('settings-env-name').textContent = spzData.name || 'Unnamed';
-        document.getElementById('settings-env-author').textContent = spzData.author || 'Unknown';
-        document.getElementById('settings-env-rooms').textContent = spzData.rooms.length;
+        // Update UI with environment info
+        this.uiManager.updateEnvironmentInfo(spzData);
         
         // Initialize asset geometries
         this.initializeAssetGeometries();
@@ -350,12 +313,33 @@ class DreamRoomsDroomGame {
             );
             this.currentRoomIndex = 0;
             this.roomsVisited = 1;
-            document.getElementById('settings-room-number').textContent = this.roomsVisited;
+            this.uiManager.updateRoomCounter(this.roomsVisited);
             
             // Update AI prompt for the first room
-            if (this.streamId && firstRoom.prompt) {
+            if (this.isAPIConnected() && firstRoom.prompt) {
                 console.log('Setting initial room prompt:', firstRoom.prompt);
                 await this.updateParameters(firstRoom.prompt);
+            }
+        }
+        
+        // Check if we should auto-start the game (from intro panel)
+        if (window.shouldAutoStartGame) {
+            console.log('Auto-starting game from intro panel flag...');
+            window.shouldAutoStartGame = false; // Clear flag
+            this.isPaused = false;
+            this.isGameActive = true;
+            this.shouldStartActive = true;
+            
+            // Lock pointer immediately if environment is loaded
+            setTimeout(() => {
+                if (this.spzData && !this.gameOver) {
+                    this.resumeGame();
+                }
+            }, 100);
+        } else {
+            // Start in paused state only if this is the first load and not auto-starting
+        if (!this.isGameActive) {
+            this.pauseGame();
             }
         }
         
@@ -379,20 +363,15 @@ class DreamRoomsDroomGame {
     
     createRoomFromSPZ(roomData) {
         const roomSize = roomData.size || 10;
-        const wallThickness = 0.3; // Increased for better visibility and doorframe alignment
+        const wallThickness = 0.3;
         const position = roomData.position || { x: 0, y: 0, z: 0 };
 
-        // Spacing calculation:
-        // - Inner room size: roomSize
-        // - Wall thickness on each side: wallThickness * 2
-        // - Gap between adjacent rooms: wallThickness + 0.1 (allows doorframe to bridge and prevents visual artifacts)
-        // Total spacing = roomSize + wallThickness * 3 + 0.1
         const roomSpacing = roomSize + wallThickness * 3 + 0.1;
         
         const room = {
             id: roomData.id,
             name: roomData.name || `Room ${roomData.id}`,
-            prompt: roomData.prompt || "Room", // Store room prompt for Daydream API
+            prompt: roomData.prompt || "Room",
             offsetX: position.x,
             offsetY: position.y,
             offsetZ: position.z,
@@ -535,7 +514,6 @@ class DreamRoomsDroomGame {
         while (u1 === 0) u1 = Math.random();
         const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
         const result = z0 * stdDev + mean;
-        // Validate the result is a valid number
         return isFinite(result) ? result : 0;
     }
     
@@ -550,7 +528,6 @@ class DreamRoomsDroomGame {
             const combinedNoise = noise1 + noise2;
             const newZ = vertex.z + combinedNoise;
             
-            // Validate the new position is a valid number
             if (isFinite(newZ)) {
                 positionAttribute.setZ(i, newZ);
             }
@@ -576,32 +553,22 @@ class DreamRoomsDroomGame {
     
     createWall(room, x, y, z, width, height, depth, material, side, doorWidth = 0, doorHeight = 0, noiseIntensity = 0, noiseFrequency = 1, isExitDoor = false) {
         if (doorWidth > 0 && doorHeight > 0) {
-            // Determine if this is a north/south wall or east/west wall
             const isNorthSouth = (side === 'north' || side === 'south');
-            
-            // For north/south: door cuts into width dimension (horizontal)
-            // For east/west: door cuts into depth dimension (horizontal along wall)
             const wallSpan = isNorthSouth ? width : depth;
             const wallThick = isNorthSouth ? depth : width;
-            
-            // Padding to prevent z-fighting with doorframe (gap between wall and frame)
             const doorPadding = 0.02;
             
-            // Calculate wall segments around the door with padding
             const leftSpan = (wallSpan - doorWidth) / 2 - doorPadding;
             const rightSpan = leftSpan;
             const topHeight = height - doorHeight - doorPadding;
             
-            // Create wall segments with correct orientation
             let leftGeometry, rightGeometry, topGeometry;
             
             if (isNorthSouth) {
-                // North/South walls: door cuts horizontally (X axis)
                 leftGeometry = new THREE.BoxGeometry(leftSpan, height, wallThick, Math.max(1, Math.floor(leftSpan * 2)), Math.max(1, Math.floor(height * 2)), 1);
                 rightGeometry = new THREE.BoxGeometry(rightSpan, height, wallThick, Math.max(1, Math.floor(rightSpan * 2)), Math.max(1, Math.floor(height * 2)), 1);
                 topGeometry = new THREE.BoxGeometry(doorWidth, topHeight, wallThick, Math.max(1, Math.floor(doorWidth * 2)), Math.max(1, Math.floor(topHeight * 2)), 1);
             } else {
-                // East/West walls: door cuts horizontally (Z axis)
                 leftGeometry = new THREE.BoxGeometry(wallThick, height, leftSpan, Math.max(1, Math.floor(wallThick * 2)), Math.max(1, Math.floor(height * 2)), Math.max(1, Math.floor(leftSpan * 2)));
                 rightGeometry = new THREE.BoxGeometry(wallThick, height, rightSpan, Math.max(1, Math.floor(wallThick * 2)), Math.max(1, Math.floor(height * 2)), Math.max(1, Math.floor(rightSpan * 2)));
                 topGeometry = new THREE.BoxGeometry(wallThick, topHeight, doorWidth, Math.max(1, Math.floor(wallThick * 2)), Math.max(1, Math.floor(topHeight * 2)), Math.max(1, Math.floor(doorWidth * 2)));
@@ -613,18 +580,15 @@ class DreamRoomsDroomGame {
                 this.applyGaussianNoise(topGeometry, noiseIntensity, noiseFrequency);
             }
             
-            // Position wall segments
             const leftWall = new THREE.Mesh(leftGeometry, material);
             const rightWall = new THREE.Mesh(rightGeometry, material);
             const topWall = new THREE.Mesh(topGeometry, material);
             
             if (isNorthSouth) {
-                // North/South: segments along X axis, with padding
                 leftWall.position.set(x - doorWidth/2 - doorPadding - leftSpan/2, y, z);
                 rightWall.position.set(x + doorWidth/2 + doorPadding + rightSpan/2, y, z);
                 topWall.position.set(x, y + doorHeight/2 + doorPadding + topHeight/2, z);
             } else {
-                // East/West: segments along Z axis, with padding
                 leftWall.position.set(x, y, z - doorWidth/2 - doorPadding - leftSpan/2);
                 rightWall.position.set(x, y, z + doorWidth/2 + doorPadding + rightSpan/2);
                 topWall.position.set(x, y + doorHeight/2 + doorPadding + topHeight/2, z);
@@ -645,7 +609,7 @@ class DreamRoomsDroomGame {
             this.scene.add(topWall);
             room.meshes.push(topWall);
             
-            // Create doorframe that bridges the gap between rooms
+            // Create doorframe
             const frameColor = isExitDoor ? 0x000000 : 0x8B4513;
             const doorFrameMaterial = this.getSharedMaterial(isExitDoor ? 'exitDoorFrame' : 'doorFrame', () => {
                 return new THREE.MeshLambertMaterial({ 
@@ -654,36 +618,28 @@ class DreamRoomsDroomGame {
                 });
             });
             
-            // Frame dimensions
             const frameThickness = 0.15;
-            // Frame depth should bridge the gap: current wall + gap + adjacent wall
             const frameDepth = wallThick + room.wallThickness * 2;
             
-            // Create frame geometries based on orientation
             let frameSideGeometry, frameTopGeometry;
             
             if (isNorthSouth) {
-                // North/South: frame extends in Z direction
                 frameSideGeometry = new THREE.BoxGeometry(frameThickness, doorHeight, frameDepth);
                 frameTopGeometry = new THREE.BoxGeometry(doorWidth + frameThickness * 2, frameThickness, frameDepth);
             } else {
-                // East/West: frame extends in X direction
                 frameSideGeometry = new THREE.BoxGeometry(frameDepth, doorHeight, frameThickness);
                 frameTopGeometry = new THREE.BoxGeometry(frameDepth, frameThickness, doorWidth + frameThickness * 2);
             }
             
-            // Position frames - fix positioning to avoid interference with door opening
             const frameLeft = new THREE.Mesh(frameSideGeometry, doorFrameMaterial);
             const frameRight = new THREE.Mesh(frameSideGeometry.clone(), doorFrameMaterial);
             const frameTop = new THREE.Mesh(frameTopGeometry, doorFrameMaterial);
 
             if (isNorthSouth) {
-                // North/South: frame sides along X axis, positioned outside door opening
                 frameLeft.position.set(x - doorWidth/2 - frameThickness/2, y - height/2 + doorHeight/2, z);
                 frameRight.position.set(x + doorWidth/2 + frameThickness/2, y - height/2 + doorHeight/2, z);
                 frameTop.position.set(x, y - height/2 + doorHeight + frameThickness/2, z);
             } else {
-                // East/West: frame sides along Z axis, positioned outside door opening
                 frameLeft.position.set(x, y - height/2 + doorHeight/2, z - doorWidth/2 - frameThickness/2);
                 frameRight.position.set(x, y - height/2 + doorHeight/2, z + doorWidth/2 + frameThickness/2);
                 frameTop.position.set(x, y - height/2 + doorHeight + frameThickness/2, z);
@@ -704,23 +660,12 @@ class DreamRoomsDroomGame {
             this.scene.add(frameTop);
             room.meshes.push(frameTop);
             
-            // Store door info - fix door position for proper collision detection
-            let doorX = x, doorZ = z;
-            if (isNorthSouth) {
-                // North/South walls: door is centered on X axis at wall position
-                doorX = x;
-                doorZ = z;
-            } else {
-                // East/West walls: door is centered on Z axis at wall position
-                doorX = x;
-                doorZ = z;
-            }
-
+            // Store door info
             room.doors.push({
                 side: side,
-                x: doorX,
+                x: x,
                 y: y - height/2 + doorHeight/2,
-                z: doorZ,
+                z: z,
                 width: doorWidth,
                 height: doorHeight,
                 isExit: isExitDoor
@@ -744,6 +689,16 @@ class DreamRoomsDroomGame {
     
     setupEventListeners() {
         const onKeyDown = (event) => {
+            if (event.code === 'Escape') {
+                event.preventDefault();
+                if (this.isGameActive && !this.gameOver) {
+                    this.pauseGame();
+                }
+                return;
+            }
+
+            if (!this.isGameActive || this.isPaused) return;
+
             switch (event.code) {
                 case 'ArrowUp':
                 case 'KeyW':
@@ -765,6 +720,8 @@ class DreamRoomsDroomGame {
         };
         
         const onKeyUp = (event) => {
+            if (!this.isGameActive || this.isPaused) return;
+
             switch (event.code) {
                 case 'ArrowUp':
                 case 'KeyW':
@@ -788,6 +745,13 @@ class DreamRoomsDroomGame {
         document.addEventListener('keydown', onKeyDown);
         document.addEventListener('keyup', onKeyUp);
         
+        // Canvas click to enter active mode
+        this.renderer.domElement.addEventListener('click', () => {
+            if (this.spzData && !this.gameOver && this.isPaused) {
+                this.resumeGame();
+            }
+        });
+        
         window.addEventListener('resize', () => {
             this.camera.aspect = window.innerWidth / window.innerHeight;
             this.camera.updateProjectionMatrix();
@@ -796,12 +760,11 @@ class DreamRoomsDroomGame {
     }
     
     checkDoorCollision() {
-        if (!this.spzData || this.gameOver) return; // No environment loaded or game over
+        if (!this.spzData || this.gameOver) return;
         
-        // Check cooldown - prevent rapid re-triggering
         const now = performance.now();
         if (this.transitionCooldown && (now - this.lastTransitionTime) < this.transitionCooldownDuration) {
-            return; // Still in cooldown
+            return;
         }
  
         const currentRoom = this.rooms[this.currentRoomIndex];
@@ -812,35 +775,29 @@ class DreamRoomsDroomGame {
             const distZ = Math.abs(playerPos.z - door.z);
             const distY = Math.abs(playerPos.y - door.y);
             
-
-            // Tighter threshold for more precise door detection
-            const alignmentThreshold = door.width / 2 + 0.5; // Must be aligned with door width
-            const depthThreshold = 0.5; // Must be very close to door plane
+            const alignmentThreshold = door.width / 2 + 0.5;
+            const depthThreshold = 0.5;
             
             if (distY < door.height / 2 + 0.5) {
                 let shouldTransition = false;
                 let transitionDirection = null;
                 
                 if (door.side === 'north') {
-                    // For north doors: check X alignment and Z crossing
                     if (distX < alignmentThreshold && Math.abs(playerPos.z - door.z) < depthThreshold) {
                         shouldTransition = true;
                         transitionDirection = 'north';
                     }
                 } else if (door.side === 'south') {
-                    // For south doors: check X alignment and Z crossing
                     if (distX < alignmentThreshold && Math.abs(playerPos.z - door.z) < depthThreshold) {
                         shouldTransition = true;
                         transitionDirection = 'south';
                     }
                 } else if (door.side === 'east') {
-                    // For east doors: check Z alignment and X crossing
                     if (distZ < alignmentThreshold && Math.abs(playerPos.x - door.x) < depthThreshold) {
                         shouldTransition = true;
                         transitionDirection = 'east';
                     }
                 } else if (door.side === 'west') {
-                    // For west doors: check Z alignment and X crossing
                     if (distZ < alignmentThreshold && Math.abs(playerPos.x - door.x) < depthThreshold) {
                         shouldTransition = true;
                         transitionDirection = 'west';
@@ -848,7 +805,6 @@ class DreamRoomsDroomGame {
                 }
                 
                 if (shouldTransition) {
-                    // Set cooldown
                     this.transitionCooldown = true;
                     this.lastTransitionTime = now;
                     
@@ -860,7 +816,6 @@ class DreamRoomsDroomGame {
                         this.tryEnterAdjacentRoom(door.side, currentRoom);
                     }
                     
-                    // Reset cooldown after duration
                     setTimeout(() => {
                         this.transitionCooldown = false;
                     }, this.transitionCooldownDuration);
@@ -870,70 +825,49 @@ class DreamRoomsDroomGame {
     }
     
     async exitDroom() {
-        // Stop the timer
         this.timerActive = false;
-
-        // Show transition overlay with "You hit snooze..." message
-        await this.showTransition('You hit snooze...');
-
-        // Load the next droom in sequence
+        await this.uiManager.showTransition('You hit snooze...');
         this.loadNextDroom();
     }
     
-
     async tryEnterAdjacentRoom(doorSide, currentRoom) {
-        // Find adjacent room based on door direction
-        // Instead of using calculated spacing, search for the nearest room in the direction of the door
         let targetRooms = [];
-        const searchTolerance = 0.2; // Tolerance for alignment perpendicular to door direction
+        const searchTolerance = 0.2;
         
         switch (doorSide) {
             case 'north':
-                // Find rooms with same X, but smaller Z (north is negative Z)
                 targetRooms = this.rooms.filter(room => 
                     Math.abs(room.offsetX - currentRoom.offsetX) < searchTolerance && 
-                    room.offsetZ < currentRoom.offsetZ - 1 // Must be at least 1 unit away
+                    room.offsetZ < currentRoom.offsetZ - 1
                 );
-                // Sort by Z descending (closest to current room first)
                 targetRooms.sort((a, b) => b.offsetZ - a.offsetZ);
                 break;
             case 'south':
-                // Find rooms with same X, but larger Z (south is positive Z)
                 targetRooms = this.rooms.filter(room => 
                     Math.abs(room.offsetX - currentRoom.offsetX) < searchTolerance && 
                     room.offsetZ > currentRoom.offsetZ + 1
                 );
-                // Sort by Z ascending (closest to current room first)
                 targetRooms.sort((a, b) => a.offsetZ - b.offsetZ);
                 break;
             case 'east':
-                // Find rooms with same Z, but larger X (east is positive X)
                 targetRooms = this.rooms.filter(room => 
                     Math.abs(room.offsetZ - currentRoom.offsetZ) < searchTolerance && 
                     room.offsetX > currentRoom.offsetX + 1
                 );
-                // Sort by X ascending (closest to current room first)
                 targetRooms.sort((a, b) => a.offsetX - b.offsetX);
                 break;
             case 'west':
-                // Find rooms with same Z, but smaller X (west is negative X)
                 targetRooms = this.rooms.filter(room => 
                     Math.abs(room.offsetZ - currentRoom.offsetZ) < searchTolerance && 
                     room.offsetX < currentRoom.offsetX - 1
                 );
-                // Sort by X descending (closest to current room first)
                 targetRooms.sort((a, b) => b.offsetX - a.offsetX);
                 break;
         }
         
-        console.log(`Looking for room ${doorSide} of ${currentRoom.name} at (${currentRoom.offsetX}, ${currentRoom.offsetZ})`);
-        console.log(`Found ${targetRooms.length} potential rooms:`, targetRooms.map(r => `${r.name} at (${r.offsetX}, ${r.offsetZ})`));
-        
-        // Take the closest room in the direction (first in sorted array)
         const adjacentRoom = targetRooms[0];
         
         if (adjacentRoom) {
-            // Verify the adjacent room has a connecting door on the opposite side
             const oppositeSide = {
                 'north': 'south',
                 'south': 'north',
@@ -948,99 +882,82 @@ class DreamRoomsDroomGame {
                 if (newIndex !== this.currentRoomIndex) {
                     this.currentRoomIndex = newIndex;
                     this.roomsVisited++;
-                    document.getElementById('settings-room-number').textContent = this.roomsVisited;
-                    this.showToast(`Entered: ${adjacentRoom.name}`);
+                    this.uiManager.updateRoomCounter(this.roomsVisited);
+                    this.uiManager.showToast(`Entered: ${adjacentRoom.name}`);
 
                     console.log('Entered room:', adjacentRoom.name);                
                     // Update AI prompt based on room's prompt field
-                    if (this.streamId && adjacentRoom.prompt) {
+                    if (this.isAPIConnected() && adjacentRoom.prompt) {
                         console.log('Updating AI prompt to:', adjacentRoom.prompt);
                         this.updateParameters(adjacentRoom.prompt);
                     }
                 }
-            } else {
-                console.log(`Adjacent room ${adjacentRoom.name} found but no connecting door on ${oppositeSide} side`);
             }
-        } else {
-            console.log(`No adjacent room found ${doorSide} of ${currentRoom.name}`);
         }
     }
     
-    showToast(message) {
-        const toastContainer = document.getElementById('toast-container');
-        const toast = document.createElement('div');
-        toast.className = 'toast';
-        toast.textContent = message;
-        toastContainer.appendChild(toast);
-        
-        setTimeout(() => {
-            toast.remove();
-        }, 3000);
+    setupPauseResume() {
+        const resumeBtn = document.getElementById('resume-btn');
+        if (resumeBtn) {
+            resumeBtn.addEventListener('click', () => {
+                this.resumeGame();
+            });
+        }
     }
     
-    showCenterToast(message) {
-        const toast = document.createElement('div');
-        toast.className = 'center-toast';
-        toast.textContent = message;
-        document.body.appendChild(toast);
+    pauseGame() {
+        console.log('Pausing game...');
+        this.isPaused = true;
+        this.isGameActive = false;
         
-        setTimeout(() => {
-            toast.remove();
-        }, 4000);
+        if (this.controls.isLocked) {
+            this.controls.unlock();
+        }
+        
+        document.body.classList.remove('game-active');
+        document.body.classList.add('game-paused');
+        
+        this.timerActive = false;
+        
+        console.log('Game paused - API connections remain active');
     }
     
-    async showTransition(message) {
-        const overlay = document.getElementById('transition-overlay');
-        const text = document.getElementById('transition-text');
+    resumeGame() {
+        console.log('Resuming game...');
         
-        text.textContent = message;
-        overlay.classList.add('show');
+        if (!this.spzData || this.gameOver) {
+            console.log('Cannot resume - no environment loaded or game over');
+            return;
+        }
         
-        // Fade in
-        await this.fadeElement(overlay, 0, 1, 500);
+        this.isPaused = false;
+        this.isGameActive = true;
         
-        // Show text
-        await this.fadeElement(text, 0, 1, 500);
+        document.body.classList.remove('game-paused');
+        document.body.classList.add('game-active');
         
-        // Hold for dramatic effect
-        await this.delay(1500);
+        if (this.currentDroomIndex > 1) {
+            this.timerActive = true;
+            this.lastTimerUpdate = performance.now();
+        }
         
-        // Fade out text
-        await this.fadeElement(text, 1, 0, 500);
+        this.controls.lock();
         
-        // Fade out overlay
-        await this.fadeElement(overlay, 1, 0, 500);
-        
-        overlay.classList.remove('show');
+        console.log('Game resumed - API connections continue streaming');
     }
     
-    fadeElement(element, startOpacity, endOpacity, duration) {
-        return new Promise((resolve) => {
-            const startTime = performance.now();
-            const animate = (currentTime) => {
-                const elapsed = currentTime - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-                element.style.opacity = startOpacity + (endOpacity - startOpacity) * progress;
-                
-                if (progress < 1) {
-                    requestAnimationFrame(animate);
-                } else {
-                    resolve();
-                }
-            };
-            requestAnimationFrame(animate);
-        });
-    }
-    
-    delay(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
+    setGameActive() {
+        this.isGameActive = true;
+        this.isPaused = false;
+        document.body.classList.remove('game-paused');
+        document.body.classList.add('game-active');
     }
     
     startTimer() {
         this.timeRemaining = 60;
         this.timerActive = true;
         this.lastTimerUpdate = performance.now();
-        this.updateTimerDisplay();
+        this.uiManager.updateTimerDisplay(this.timeRemaining);
     }
     
     updateTimer(currentTime) {
@@ -1057,49 +974,18 @@ class DreamRoomsDroomGame {
             this.triggerGameOver();
         }
         
-        this.updateTimerDisplay();
-        this.updateVignette();
+        this.uiManager.updateTimerDisplay(this.timeRemaining);
+        this.uiManager.updateVignette(this.timeRemaining);
         this.updateDenoiseParameter();
     }
     
-    updateTimerDisplay() {
-        const timerValue = document.getElementById('timer-value');
-        const seconds = Math.ceil(this.timeRemaining);
-        timerValue.textContent = seconds;
-        
-        // Change color based on time remaining
-        const timerDisplay = document.getElementById('timer-display');
-        if (seconds <= 5) {
-            timerDisplay.style.color = '#ff0000';
-            timerDisplay.style.borderColor = 'rgba(255, 0, 0, 0.5)';
-        } else if (seconds <= 10) {
-            timerDisplay.style.color = '#ff9900';
-            timerDisplay.style.borderColor = 'rgba(255, 153, 0, 0.5)';
-        } else {
-            timerDisplay.style.color = '#ffffff';
-            timerDisplay.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-        }
-    }
-    
-    updateVignette() {
-        if (this.timeRemaining <= 5) {
-            // Scale from 0 to 1 as time goes from 5 to 0
-            const vignetteStrength = 1 - (this.timeRemaining / 5);
-            document.getElementById('vignette-overlay').style.opacity = vignetteStrength.toString();
-        } else {
-            document.getElementById('vignette-overlay').style.opacity = '0';
-        }
-    }
-    
     updateDenoiseParameter() {
-        if (!this.streamId) return;
+        if (!this.isAPIConnected()) return;
         
         // Calculate delta based on time: 0.2 at 60s, 1.0 at 0s
-        // Linear interpolation: delta = 0.2 + (1.0 - 0.2) * (1 - timeRemaining/60)
         const normalizedTime = Math.max(0, Math.min(1, this.timeRemaining / 60));
         const delta = 0.2 + (1.0 - 0.2) * (1 - normalizedTime);
         
-        // Only update if delta changed significantly (avoid too many API calls)
         if (!this.lastDelta || Math.abs(delta - this.lastDelta) > 0.05) {
             this.lastDelta = delta;
             this.updateParametersWithDelta(delta);
@@ -1107,81 +993,39 @@ class DreamRoomsDroomGame {
     }
     
     async updateParametersWithDelta(delta) {
-        if (!this.streamId) return;
-        
-        const apiKey = document.getElementById('apiKey').value.trim();
-        if (!apiKey) return;
-        
-        const pipelineParamsText = document.getElementById('pipelineParams').value.trim();
-        
-        let pipelineParams = this.defaultParams;
-        
-        if (pipelineParamsText) {
-            try {
-                const customParams = JSON.parse(pipelineParamsText);
-                pipelineParams = { ...pipelineParams, ...customParams, delta: delta };
-            } catch (error) {
-                console.error('Error parsing custom pipeline parameters:', error);
-            }
-        }
-        
-        const params = {
-            model_id: 'streamdiffusion-sdxl',
-            pipeline: 'live-video-to-video',
-            params: pipelineParams
-        };
-        
-        try {
-            // Use local proxy server to avoid CORS issues
-            const response = await fetch(
-                `${config.PROXY_URL}/streams/${this.streamId}/prompts`,
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${apiKey}`,
-                    },
-                    body: JSON.stringify(params),
-                }
-            );
-            
-            if (!response.ok) {
-                const errorText = await response.text();
-                console.error('Parameter update failed:', errorText);
-            }
-        } catch (error) {
-            console.error('Error updating parameters:', error);
+        if (this.apiProvider === 'streamdiffusion') {
+            await this.streamDiffusionAPI.updateParametersWithDelta(delta);
+        } else {
+            await this.daydreamAPI.updateParametersWithDelta(delta);
         }
     }
     
     async triggerGameOver() {
         this.gameOver = true;
         this.timerActive = false;
-
-        // Show "You woke up" transition
-        await this.showTransition('You woke up');
-
-        // Redirect to loading.html
-        // window.location.href = 'loading.html';
-        // GOTO first droom
+        await this.uiManager.showTransition('You woke up');
         this.loadNextDroom(0);
     }
 
     endGame() {
         this.gameOver = true;
         this.timerActive = false;
+        
+        this.isPaused = true;
+        this.isGameActive = false;
 
-        // Show victory/game complete screen (reuse game over screen but with different message)
-        document.getElementById('game-over-screen').style.display = 'flex';
-        document.getElementById('game-over-title').textContent = 'Congratulations!';
-        document.getElementById('game-over-message').textContent = 'You have completed all dream environments!';
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const gameOverTitle = document.getElementById('game-over-title');
+        const gameOverMessage = document.getElementById('game-over-message');
+        
+        if (gameOverScreen) gameOverScreen.style.display = 'flex';
+        if (gameOverTitle) gameOverTitle.textContent = 'Congratulations!';
+        if (gameOverMessage) gameOverMessage.textContent = 'You have completed all dream environments!';
 
-        // Unlock pointer controls
         if (this.controls.isLocked) {
             this.controls.unlock();
         }
 
-        // Load the first droom in sequence
         this.loadNextDroom(0);
     }
     
@@ -1193,30 +1037,25 @@ class DreamRoomsDroomGame {
         const roomSize = currentRoom.size;
         const halfSize = roomSize / 2;
         
-        // Base collision bounds
         const minX = currentRoom.offsetX - halfSize + this.collisionRadius;
         const maxX = currentRoom.offsetX + halfSize - this.collisionRadius;
         const minZ = currentRoom.offsetZ - halfSize + this.collisionRadius;
         const maxZ = currentRoom.offsetZ + halfSize - this.collisionRadius;
         
-        // Check if player is in a doorway with tighter, more precise bounds
         let inDoorway = false;
-        const doorwayDepthThreshold = 1.5; // How far from door plane to allow passage
-        const doorwayWidthMargin = 0.8; // Extra margin beyond door width
+        const doorwayDepthThreshold = 1.5;
+        const doorwayWidthMargin = 0.8;
         
-        // Check current room's doors
         currentRoom.doors.forEach(door => {
             const distX = Math.abs(playerPos.x - door.x);
             const distZ = Math.abs(playerPos.z - door.z);
             
             if (door.side === 'north' || door.side === 'south') {
-                // For north/south doors, check X alignment (width) and Z proximity (depth)
                 if (distX < (door.width / 2 + doorwayWidthMargin) && 
                     distZ < doorwayDepthThreshold) {
                     inDoorway = true;
                 }
             } else {
-                // For east/west doors, check Z alignment (width) and X proximity (depth)
                 if (distZ < (door.width / 2 + doorwayWidthMargin) && 
                     distX < doorwayDepthThreshold) {
                     inDoorway = true;
@@ -1224,24 +1063,20 @@ class DreamRoomsDroomGame {
             }
         });
         
-        // Also check adjacent rooms' doors to allow entry from outside
         if (!inDoorway) {
             const spacing = currentRoom.spacing || (currentRoom.size + currentRoom.wallThickness * 3 + 0.1);
             const tolerance = 0.1;
             
-            // Check all adjacent rooms
             this.rooms.forEach(room => {
                 if (room === currentRoom) return;
                 
-                // Check if this room is adjacent to current room
                 const isAdjacent = 
-                    (Math.abs(room.offsetX - currentRoom.offsetX) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ - spacing) < tolerance) || // south
-                    (Math.abs(room.offsetX - currentRoom.offsetX) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ + spacing) < tolerance) || // north
-                    (Math.abs(room.offsetX - currentRoom.offsetX - spacing) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ) < tolerance) || // east
-                    (Math.abs(room.offsetX - currentRoom.offsetX + spacing) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ) < tolerance);   // west
+                    (Math.abs(room.offsetX - currentRoom.offsetX) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ - spacing) < tolerance) ||
+                    (Math.abs(room.offsetX - currentRoom.offsetX) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ + spacing) < tolerance) ||
+                    (Math.abs(room.offsetX - currentRoom.offsetX - spacing) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ) < tolerance) ||
+                    (Math.abs(room.offsetX - currentRoom.offsetX + spacing) < tolerance && Math.abs(room.offsetZ - currentRoom.offsetZ) < tolerance);
                 
                 if (isAdjacent) {
-                    // Check this adjacent room's doors
                     room.doors.forEach(door => {
                         const distX = Math.abs(playerPos.x - door.x);
                         const distZ = Math.abs(playerPos.z - door.z);
@@ -1262,7 +1097,6 @@ class DreamRoomsDroomGame {
             });
         }
         
-        // Only apply wall collisions if not in a doorway
         if (!inDoorway) {
             if (playerPos.x < minX) playerPos.x = minX;
             if (playerPos.x > maxX) playerPos.x = maxX;
@@ -1282,265 +1116,64 @@ class DreamRoomsDroomGame {
             this.lastStatsUpdate = now;
             
             const info = this.renderer.info;
-            
-            // Update stats in settings panel
-            document.getElementById('settings-fps').textContent = this.fps;
-            document.getElementById('settings-calls').textContent = info.render.calls;
-            document.getElementById('settings-triangles').textContent = info.render.triangles;
-            
-            // Also update old stats div if visible
-            const statsDiv = document.getElementById('stats');
-            if (statsDiv && statsDiv.style.display !== 'none') {
-                statsDiv.innerHTML = `
-                    FPS: ${this.fps}<br>
-                    Draw Calls: ${info.render.calls}<br>
-                    Triangles: ${info.render.triangles}<br>
-                    Geometries: ${info.memory.geometries}<br>
-                    Textures: ${info.memory.textures}
-                `;
-            }
+            this.uiManager.updateStats(this.fps, info);
         }
     }
     
-    // Daydream API Integration Methods
+    /**
+     * API Integration Methods
+     */
     
-    // Animation function to keep canvas stream alive
-    animateCanvas() {
-        this.animationTime += 0.016; // ~60fps
-        
-        // For Three.js WebGL renderer, we don't need to manually draw anything
-        // The renderer already produces frames continuously
-        // We just need to ensure the animation loop keeps running
-        
-        this.animationId = requestAnimationFrame(() => this.animateCanvas());
-    }
-    
-    // Start canvas streaming
-    startCanvasStream() {
-        try {
-            // Check if we're in a secure context (required for WebRTC)
-            if (!window.isSecureContext) {
-                throw new Error(
-                    'WebRTC requires HTTPS or localhost. Please serve this page over HTTPS or from localhost.'
-                );
-            }
-            
-            // Start continuous animation to keep stream alive
-            this.animateCanvas();
-            
-            // Create the stream - simplified like working example
-            this.stream = this.renderer.domElement.captureStream(30); // 30 FPS
-            console.log('Canvas stream created successfully with continuous animation');
-        } catch (error) {
-            console.error('Failed to create canvas stream:', error);
-            this.updateStreamStatus(`Failed to create canvas stream: ${error.message}`, 'error');
+    isAPIConnected() {
+        if (this.apiProvider === 'streamdiffusion') {
+            return this.streamDiffusionAPI && this.streamDiffusionAPI.isConnected();
+        } else {
+            return this.daydreamAPI && this.daydreamAPI.isConnected();
         }
     }
     
-    // WebRTC streaming setup
-    async setupWebRTCStreaming(whipUrl) {
-        try {
-            console.log('Setting up WebRTC streaming to:', whipUrl);
-            
-            // Capture the canvas as a stream
-            this.stream = this.renderer.domElement.captureStream(30); // 30 FPS
-            console.log('Canvas stream created with tracks:', this.stream.getTracks().length);
-            
-            // Create peer connection
-            this.peerConnection = new RTCPeerConnection({
-                iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
-            });
-            
-            // Add the canvas stream tracks to peer connection
-            this.stream.getTracks().forEach((track) => {
-                console.log('Adding track to peer connection:', track.kind, track.label);
-                this.peerConnection.addTrack(track, this.stream);
-            });
-            
-            // Create offer and set local description
-            const offer = await this.peerConnection.createOffer();
-            await this.peerConnection.setLocalDescription(offer);
-            console.log('Created WebRTC offer');
-            
-            // Send offer to WHIP endpoint
-            console.log('Sending offer to WHIP endpoint...');
-            const response = await fetch(whipUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/sdp',
-                },
-                body: offer.sdp,
-            });
-            
-            console.log('WHIP response status:', response.status);
-            
-            if (!response.ok) {
-                const errorText = await response.text();
-                console.error('WHIP error response:', errorText);
-                throw new Error(`WHIP error! status: ${response.status} - ${errorText}`);
-            }
-            
-            const answerSdp = await response.text();
-            console.log('Received WHIP answer, setting remote description...');
-            await this.peerConnection.setRemoteDescription({
-                type: 'answer',
-                sdp: answerSdp,
-            });
-            
-            console.log('WebRTC connection established successfully');
-            this.updateStreamStatus('Canvas streaming to AI pipeline active!', 'success');
-        } catch (error) {
-            console.error('WebRTC setup error:', error);
-            this.updateStreamStatus('Canvas streaming setup failed: ' + error.message, 'error');
-        }
-    }
-    
-    // Create Daydream stream
     async createStream() {
-        const apiKey = document.getElementById('apiKey').value.trim();
+        // Get the selected API provider
+        this.apiProvider = window.selectedApiProvider || localStorage.getItem('selectedApiProvider') || 'daydream';
         
-        if (!apiKey || apiKey === 'Enter your Daydream API key') {
-            this.updateStreamStatus('Please enter a valid API key', 'error');
-            return;
+        console.log('Creating stream with provider:', this.apiProvider);
+        
+        let playbackUrl = null;
+        
+        if (this.apiProvider === 'streamdiffusion') {
+            playbackUrl = await this.streamDiffusionAPI.createStream();
+        } else {
+            // Start canvas stream first for Daydream
+            this.daydreamAPI.startCanvasStream();
+            playbackUrl = await this.daydreamAPI.createStream();
         }
         
-        this.updateStreamStatus('Creating AI stream...', 'warning');
-        
-        try {
-            // Use local proxy server to avoid CORS issues
-            const proxyUrl = `${config.PROXY_URL}/streams`;
-            const response = await fetch(proxyUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${apiKey}`,
-                },
-                body: JSON.stringify({
-                    pipeline_id: 'pip_SDXL-turbo',
-                }),
-            });
+        if (playbackUrl) {
+            // Show AI output in main canvas
+            this.uiManager.showAIOutputInMainCanvas(playbackUrl);
             
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            
-            const streamData = await response.json();
-            this.streamId = streamData.id;
-            const outputPlaybackId = streamData.output_playback_id;
-            
-            this.updateStreamStatus('Stream created! Setting up canvas streaming...', 'success');
-            
-            // Set up WebRTC streaming to send canvas to StreamDiffusion
-            await this.setupWebRTCStreaming(streamData.whip_url);
-            
-            // Show AI output in main canvas area
-            const playbackUrl = `https://lvpr.tv/?v=${outputPlaybackId}&lowLatency=force`;
-            console.log('Setting AI output to main canvas:', playbackUrl);
-            
-            this.showAIOutputInMainCanvas(playbackUrl);
-            
+            // Enable update buttons
             document.getElementById('updateParamsBtn').disabled = false;
+            const pauseUpdateBtn = document.getElementById('pause-updateParamsBtn');
+            if (pauseUpdateBtn) pauseUpdateBtn.disabled = false;
             
             // Set initial parameters after a short delay
-            console.log('Will submit initial parameters in 2 seconds...');
             setTimeout(async () => {
                 console.log('Submitting initial parameters...');
                 await this.updateParameters();
-            }, 2000);
-            
-        } catch (error) {
-            console.error('Error creating stream:', error);
-            this.updateStreamStatus('Failed to create stream: ' + error.message, 'error');
+            }, this.apiProvider === 'streamdiffusion' ? 1000 : 2000);
         }
     }
     
-    // Update AI parameters
     async updateParameters(customPrompt = null) {
-        if (!this.streamId) {
-            this.updateStreamStatus('No active stream to update', 'error');
-            return;
-        }
-        
-        const apiKey = document.getElementById('apiKey').value.trim();
-        const pipelineParamsText = document.getElementById('pipelineParams').value.trim();
-        
-        console.log('updateParameters called with:', {
-            streamId: this.streamId,
-            hasCustomParams: !!pipelineParamsText,
-            customPrompt: customPrompt
-        });
-        
-        // Default pipeline parameters (SDXL-turbo)
-        let pipelineParams = this.defaultParams;
-        
-        // If custom JSON is provided, parse and merge it
-        if (pipelineParamsText) {
-            try {
-                const customParams = JSON.parse(pipelineParamsText);
-                // Merge custom params with defaults, custom takes precedence
-                pipelineParams = { ...customParams, ...pipelineParams };
-                console.log('Using custom pipeline parameters:', customParams);
-            } catch (error) {
-                console.error('Error parsing custom pipeline parameters:', error);
-                this.updateStreamStatus('Invalid JSON in pipeline parameters', 'error');
-                return;
-            }
-        }
-        
-        const params = {
-            model_id: 'streamdiffusion-sdxl',
-            pipeline: 'live-video-to-video',
-            params: pipelineParams
-        };
-        
-        try {
-            this.updateStreamStatus('Updating parameters...', 'warning');
-            console.log('Sending parameters to stream:', params);
-            
-            // Use local proxy server to avoid CORS issues
-            const response = await fetch(
-                `${config.PROXY_URL}/streams/${this.streamId}/prompts`,
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${apiKey}`,
-                    },
-                    body: JSON.stringify(params),
-                }
-            );
-            
-            console.log('Parameter update response status:', response.status);
-            
-            if (!response.ok) {
-                const errorText = await response.text();
-                console.error('Parameter update failed:', errorText);
-                throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
-            }
-            
-            const responseData = await response.json();
-            console.log('Parameter update response:', responseData);
-            this.updateStreamStatus('Parameters updated successfully!', 'success');
-            
-        } catch (error) {
-            console.error('Error updating parameters:', error);
-            this.updateStreamStatus('Failed to update parameters: ' + error.message, 'error');
+        if (this.apiProvider === 'streamdiffusion') {
+            await this.streamDiffusionAPI.updateParameters(customPrompt);
+        } else {
+            await this.daydreamAPI.updateParameters(customPrompt);
         }
     }
     
-    // Update stream status display
-    updateStreamStatus(message, type) {
-        const statusEl = document.getElementById('streamStatus');
-        statusEl.textContent = message;
-        statusEl.className = `status ${type}`;
-        statusEl.style.background = type === 'success' ? 'rgba(76, 175, 80, 0.2)' : 
-                                   type === 'error' ? 'rgba(244, 67, 54, 0.2)' : 
-                                   type === 'warning' ? 'rgba(255, 152, 0, 0.2)' : 
-                                   'rgba(255,255,255,0.1)';
-    }
-    
-    // Setup Daydream API event listeners
-    setupDaydreamControls() {
+    setupAPIControls() {
         document.getElementById('createStreamBtn').addEventListener('click', () => {
             this.createStream();
         });
@@ -1551,148 +1184,137 @@ class DreamRoomsDroomGame {
         
         // Populate default pipeline parameters
         this.populateDefaultParams();
-        
-        // Start canvas streaming when game initializes
-        this.startCanvasStream();
     }
     
-    // Set default API key and automatically create stream
     setDefaultAPIKeyAndCreateStream() {
         // Store game instance globally for access from intro panel
         window.dreamroomsGame = this;
         
-        // Check if API key was provided from intro panel (in case button was clicked before game loaded)
-        if (window.shouldCreateStream && window.pendingApiKey) {
-            console.log('API key provided from intro panel (early), auto-creating stream...');
+        // Check if we should auto-create stream from intro panel
+        if (window.shouldCreateStream && (window.pendingApiKey || window.pendingStreamDiffusionUrl)) {
+            console.log('API configuration provided from intro panel (early), auto-creating stream...');
             
-            // Wait a short moment for everything to be initialized, then create stream
             setTimeout(() => {
                 this.createStream();
             }, 1500);
             
-            // Reset the flags
             window.shouldCreateStream = false;
             window.pendingApiKey = null;
+            window.pendingStreamDiffusionUrl = null;
         }
     }
     
-    // Method to trigger stream creation from intro panel (called after game is ready)
     triggerStreamCreation() {
         console.log('triggerStreamCreation called, creating stream...');
         
-        // Wait a short moment for everything to be initialized, then create stream
         setTimeout(() => {
             this.createStream();
         }, 1500);
     }
     
-    // Populate the textarea with default pipeline parameters
     populateDefaultParams() {
-        const defaultParams = this.defaultParams;
+        const defaultParams = this.daydreamAPI.getDefaultParams();
         
         const textarea = document.getElementById('pipelineParams');
         textarea.value = JSON.stringify(defaultParams, null, 2);
-    }
-    
-    // Setup original canvas for display
-    setupOriginalCanvas() {
-        this.originalCanvas = document.getElementById('originalCanvas');
-        this.originalCtx = this.originalCanvas.getContext('2d');
-        // Set canvas resolution (will be scaled by CSS)
-        this.originalCanvas.width = 400;
-        this.originalCanvas.height = 300;
-    }
-    
-    // Setup settings icon toggle
-    setupSettingsIcon() {
-        const settingsIcon = document.getElementById('settings-icon');
-        const settingsPanel = document.getElementById('settings-panel');
         
-        settingsIcon.addEventListener('click', () => {
-            settingsPanel.classList.toggle('show');
+        const pauseTextarea = document.getElementById('pause-pipelineParams');
+        if (pauseTextarea) {
+            pauseTextarea.value = JSON.stringify(defaultParams, null, 2);
+        }
+    }
+    
+    setupPauseMenuControls() {
+        // Sync API provider selection
+        const pauseProviderRadios = document.querySelectorAll('input[name="pause-api-provider"]');
+        pauseProviderRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const daydreamConfig = document.getElementById('pause-daydream-config');
+                const streamdiffusionConfig = document.getElementById('pause-streamdiffusion-config');
+                
+                if (e.target.value === 'daydream') {
+                    daydreamConfig.style.display = 'block';
+                    streamdiffusionConfig.style.display = 'none';
+                    window.selectedApiProvider = 'daydream';
+                    localStorage.setItem('selectedApiProvider', 'daydream');
+                    
+                    // Sync to settings panel
+                    document.querySelector('input[name="settings-api-provider"][value="daydream"]').checked = true;
+                    document.getElementById('settings-daydream-config').style.display = 'block';
+                    document.getElementById('settings-streamdiffusion-config').style.display = 'none';
+                } else {
+                    daydreamConfig.style.display = 'none';
+                    streamdiffusionConfig.style.display = 'block';
+                    window.selectedApiProvider = 'streamdiffusion';
+                    localStorage.setItem('selectedApiProvider', 'streamdiffusion');
+                    
+                    // Sync to settings panel
+                    document.querySelector('input[name="settings-api-provider"][value="streamdiffusion"]').checked = true;
+                    document.getElementById('settings-daydream-config').style.display = 'none';
+                    document.getElementById('settings-streamdiffusion-config').style.display = 'block';
+                }
+            });
         });
         
-        // Close settings panel when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!settingsPanel.contains(e.target) && !settingsIcon.contains(e.target)) {
-                settingsPanel.classList.remove('show');
-            }
+        // Sync inputs between pause menu and settings
+        const pauseApiKey = document.getElementById('pause-apiKey');
+        const settingsApiKey = document.getElementById('apiKey');
+        const pauseSdUrl = document.getElementById('pause-streamdiffusionUrl');
+        const settingsSdUrl = document.getElementById('streamdiffusionUrl');
+        const pausePipelineParams = document.getElementById('pause-pipelineParams');
+        const settingsPipelineParams = document.getElementById('pipelineParams');
+        
+        if (pauseApiKey && settingsApiKey) {
+            pauseApiKey.addEventListener('input', (e) => {
+                settingsApiKey.value = e.target.value;
+            });
+            settingsApiKey.addEventListener('input', (e) => {
+                pauseApiKey.value = e.target.value;
+            });
+        }
+        
+        if (pauseSdUrl && settingsSdUrl) {
+            pauseSdUrl.addEventListener('input', (e) => {
+                settingsSdUrl.value = e.target.value;
+            });
+            settingsSdUrl.addEventListener('input', (e) => {
+                pauseSdUrl.value = e.target.value;
+            });
+        }
+        
+        if (pausePipelineParams && settingsPipelineParams) {
+            pausePipelineParams.addEventListener('input', (e) => {
+                settingsPipelineParams.value = e.target.value;
+            });
+            settingsPipelineParams.addEventListener('input', (e) => {
+                pausePipelineParams.value = e.target.value;
+            });
+        }
+        
+        // Wire up pause menu buttons
+        document.getElementById('pause-createStreamBtn').addEventListener('click', () => {
+            this.createStream();
         });
-    }
-    
-    // Copy main canvas to original canvas
-    copyCanvasToOriginal() {
-        if (this.originalCtx && this.renderer.domElement) {
-            try {
-                // Use toDataURL to get image data from WebGL canvas
-                const imageData = this.renderer.domElement.toDataURL();
-                const img = new Image();
-                img.onload = () => {
-                    this.originalCtx.drawImage(img, 0, 0, this.originalCanvas.width, this.originalCanvas.height);
-                };
-                img.src = imageData;
-            } catch (error) {
-                // Fallback: try direct drawImage
-                try {
-                    this.originalCtx.drawImage(this.renderer.domElement, 0, 0, this.originalCanvas.width, this.originalCanvas.height);
-                } catch (e) {
-                    // If both fail, skip this frame
-                }
-            }
+        
+        document.getElementById('pause-updateParamsBtn').addEventListener('click', () => {
+            this.updateParameters();
+        });
+        
+        // Load saved values from localStorage
+        const savedProvider = localStorage.getItem('selectedApiProvider') || 'daydream';
+        const savedApiKey = localStorage.getItem('daydreamApiKey');
+        const savedSdUrl = localStorage.getItem('streamdiffusionUrl');
+        
+        if (pauseApiKey && savedApiKey) pauseApiKey.value = savedApiKey;
+        if (pauseSdUrl && savedSdUrl) pauseSdUrl.value = savedSdUrl;
+        
+        // Set initial provider
+        const pauseProviderRadio = document.querySelector(`input[name="pause-api-provider"][value="${savedProvider}"]`);
+        if (pauseProviderRadio) {
+            pauseProviderRadio.checked = true;
+            const event = new Event('change');
+            pauseProviderRadio.dispatchEvent(event);
         }
-    }
-    
-    // Show AI output in main canvas area
-    showAIOutputInMainCanvas(playbackUrl) {
-        const canvasContainer = document.getElementById('canvas-container');
-        const originalCanvas = this.renderer.domElement;
-        
-        // Hide the original Three.js canvas
-        originalCanvas.style.display = 'none';
-        
-        // Create or update AI output iframe
-        let aiIframe = document.getElementById('mainAIOutput');
-        if (!aiIframe) {
-            aiIframe = document.createElement('iframe');
-            aiIframe.id = 'mainAIOutput';
-            aiIframe.style.width = '100%';
-            aiIframe.style.height = '100%';
-            aiIframe.style.border = 'none';
-            aiIframe.style.position = 'absolute';
-            aiIframe.style.top = '0';
-            aiIframe.style.left = '0';
-            aiIframe.style.zIndex = '10';
-            canvasContainer.appendChild(aiIframe);
-        }
-        
-        aiIframe.src = playbackUrl;
-        this.aiOutputVisible = true;
-        
-        // Show original canvas section in settings panel
-        const originalSection = document.getElementById('original-canvas-section');
-        if (originalSection) {
-            originalSection.style.display = 'block';
-        }
-        
-        // Start copying canvas to original panel
-        this.startCanvasCopying();
-    }
-    
-    // Start copying main canvas to original canvas panel
-    startCanvasCopying() {
-        let lastCopyTime = 0;
-        const copyCanvas = () => {
-            if (this.aiOutputVisible) {
-                const now = performance.now();
-                // Copy every 100ms to avoid performance issues
-                if (now - lastCopyTime > 100) {
-                    this.copyCanvasToOriginal();
-                    lastCopyTime = now;
-                }
-                requestAnimationFrame(copyCanvas);
-            }
-        };
-        copyCanvas();
     }
     
     async animate() {
@@ -1700,10 +1322,13 @@ class DreamRoomsDroomGame {
         
         const time = performance.now();
         
-        // Update timer
-        this.updateTimer(time);
+        // Update timer only when not paused
+        if (!this.isPaused) {
+            this.updateTimer(time);
+        }
         
-        if (this.controls.isLocked && this.spzData && !this.gameOver) {
+        // Only update player movement when game is active and not paused
+        if (this.controls.isLocked && this.spzData && !this.gameOver && !this.isPaused && this.isGameActive) {
             const delta = (time - this.prevTime) / 1000;
             
             this.velocity.x -= this.velocity.x * 10.0 * delta;
@@ -1739,4 +1364,3 @@ class DreamRoomsDroomGame {
 window.addEventListener('DOMContentLoaded', () => {
     new DreamRoomsDroomGame();
 });
-
